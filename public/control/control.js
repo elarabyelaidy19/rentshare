@@ -9,7 +9,7 @@
   const D = 864e5;
   const ago = (t) => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 60 ? `من ${fmt(m)} دقيقة` : m < 1440 ? `من ${fmt(Math.round(m / 60))} ساعة` : `من ${fmt(Math.round(m / 1440))} يوم`; };
 
-  const S = { me: null, data: null, tab: 'ov', range: 30, lview: 'board', lf: { src: '', city: '', q: '', st: '' }, listF: { st: '', q: '' }, accF: { role: '', q: '' }, armed: null, drawer: null, rejecting: null, map: null };
+  const S = { me: null, data: null, tab: 'ov', range: 30, lview: 'board', lf: { src: '', city: '', q: '', st: '' }, listF: { st: '', q: '' }, accF: { role: '', q: '' }, armed: null, drawer: null, rejecting: null };
 
   const api = async (path, opts = {}) => {
     const r = await fetch(path, { method: opts.method || 'GET', headers: opts.body ? { 'Content-Type': 'application/json' } : {}, body: opts.body ? JSON.stringify(opts.body) : undefined, credentials: 'same-origin' });
@@ -25,7 +25,8 @@
   const BST = { pending_payment: ['لم يكمل الدفع', ''], pending_owner: ['بانتظار المالك', 'wait'], approved: ['وافق المالك', 'ok'], declined: ['رفض المالك', 'bad'], expired: ['انتهت المهلة', 'bad'], cancelled: ['ملغي', 'bad'], moved_in: ['تم الاستلام', 'vio'] };
   const ROLE = { tenant: 'مستأجر', owner: 'مالك', admin: 'مسؤول الموقع' };
   const st = (map, s) => { const x = map[s] || [s, '']; return `<span class="st ${x[1]}">${esc(x[0])}</span>`; };
-  const LEADC = { 'جديد': '#2563eb', 'تم التواصل': '#7c4dff', 'متابعة': '#db2777', 'تم التسكين': '#0e9f6e', 'مستبعد': '#94a3b8' };
+  const STAGEC = { 'مهتم': '#2563eb', 'دفع العمولة': '#b7791f', 'تم الحجز': '#0e9f6e', 'مغلقة': '#94a3b8' };
+  const stageTag = (l) => `<span class="st" style="background:${STAGEC[l.stage]}22;color:${STAGEC[l.stage]}">${esc(l.stage)}</span>`;
   const CH = ['#2563eb', '#0e9f6e', '#7c4dff', '#db2777'];
   const SEQ = ['#e7f8f1', '#b5ead3', '#6fd3ab', '#22b07f', '#0b7a55'];
 
@@ -35,17 +36,17 @@
     const out = [];
     d.bookings.forEach((b) => out.push({
       key: b.key, kind: 'b', src: b.guest ? 'guest' : 'acc', srcLabel: b.guest ? 'حجز من الرابط (بدون حساب)' : 'حجز بحساب', name: b.name || '—', contact: b.email || '', city: b.city,
-      listing_id: b.listing_id, listing: b.listing_title, at: ts(b.created_at), match: b.match_pct, status: b.status, lead: b.lead, raw: b,
+      listing_id: b.listing_id, listing: b.listing_title, at: ts(b.created_at), match: b.match_pct, status: b.status, lead: b.lead, stage: b.stage, step: b.step, reason: b.reason, raw: b,
       line: `${b.age ? fmt(b.age) + ' سنة · ' : ''}${esc(b.job || '')}${b.move_date ? ' · انتقال ' + esc(b.move_date) : ''}`,
     }));
     d.requests.forEach((r) => out.push({
       key: r.key, kind: 'r', src: 'req', srcLabel: r.account ? 'طلب سكن بحساب' : 'طلب سكن من الرابط', name: r.name || '—', contact: r.contact || r.email || '', city: r.city,
-      listing_id: null, listing: 'يبحث عن سكن', at: ts(r.created_at), match: null, status: r.status, lead: r.lead, raw: r,
+      listing_id: null, listing: 'يبحث عن سكن', at: ts(r.created_at), match: null, status: r.status, lead: r.lead, stage: r.stage, step: r.step, reason: r.reason, raw: r,
       line: `${r.budget_max ? 'ميزانية ' + fmt(r.budget_max) + ' ريال' : ''}${r.room_pref ? ' · ' + esc(r.room_pref) : ''}`,
     }));
     d.inquiries.forEach((i) => out.push({
       key: i.key, kind: 'i', src: 'inq', srcLabel: 'استفسار على إعلان', name: i.name || '—', contact: i.email || '', city: i.city,
-      listing_id: i.listing_id, listing: i.listing_title, at: ts(i.created_at), match: null, status: null, lead: i.lead, raw: i,
+      listing_id: i.listing_id, listing: i.listing_title, at: ts(i.created_at), match: null, status: null, lead: i.lead, stage: i.stage, step: i.step, reason: i.reason, raw: i,
       line: esc((i.message || '').slice(0, 80)),
     }));
     return out.sort((a, b) => b.at - a.at);
@@ -94,21 +95,6 @@
     svg.addEventListener('mousemove', move); svg.addEventListener('touchmove', move, { passive: true });
     svg.addEventListener('mouseleave', () => { tt.hidden = true; xh.setAttribute('opacity', '0'); xd.setAttribute('opacity', '0'); });
   };
-  const drawMap = (el, rows) => {
-    if (!el || !window.L) return;
-    if (S.map) { S.map.remove(); S.map = null; }
-    const m = window.L.map(el, { scrollWheelZoom: false }).setView([24.2, 45.1], 5);
-    window.L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; OpenStreetMap' }).addTo(m);
-    const pts = [];
-    rows.filter((l) => l.lat != null).forEach((l) => {
-      const c = l.status === 'pending_review' ? '#b7791f' : ['active', 'full'].includes(l.display_status) ? '#0e9f6e' : '#94a3b8';
-      window.L.circleMarker([l.lat, l.lng], { radius: 8, color: '#fff', weight: 2, fillColor: c, fillOpacity: 0.9 }).addTo(m)
-        .bindPopup(`<b>${esc(l.title)}</b><br>${esc(l.district || '')}، ${esc(l.city || '')}<br>${st(LST, l.display_status)} · ${fmt(l.price)} ريال<br><span class="small">${fmt(l.inquiries)} استفسار · ${fmt(l.views)} مشاهدة</span>`);
-      pts.push([l.lat, l.lng]);
-    });
-    if (pts.length) m.fitBounds(pts, { padding: [30, 30], maxZoom: 12 });
-    S.map = m;
-  };
 
   /* ---------- overview ---------- */
   const renderOverview = () => {
@@ -127,7 +113,7 @@
     const prevRevenue = d.payments.filter((p) => p.status === 'paid' && inP(p.paid_at || p.created_at)).reduce((n, p) => n + p.amount, 0);
     const newUsers = d.users.filter((u) => inR(u.created_at)), prevUsers = d.users.filter((u) => inP(u.created_at));
     const newListings = d.listings.filter((l) => inR(l.created_at)).length, prevListings = d.listings.filter((l) => inP(l.created_at)).length;
-    const untouched = all.filter((l) => l.lead.status === 'جديد');
+    const waiting = all.filter((l) => l.step === 1), stale = all.filter((l) => l.step === 0 && l.at < now - 3 * D);
     const guests = cur.filter((l) => l.src === 'guest' || (l.kind === 'r' && !l.raw.account)).length;
     const kpi = [
       [fmt(cur.length), 'عميل جديد · ' + rlabel, delta(cur.length, prev.length)],
@@ -138,14 +124,13 @@
       [fmt(paidB.length), 'حجز مدفوع · ' + rlabel, `<em>${fmt(bk.length - paidB.length)} ما كملوش الدفع</em>`],
       [decided.length ? fmt(Math.round(okB.length / decided.length * 100)) + '%' : '—', 'نسبة موافقة الملاك', `<em>${fmt(okB.length)} من ${fmt(decided.length)} اتحسم أمرهم</em>`],
       [fmt(revenue) + ' ر.س', 'الإيراد · ' + rlabel, delta(revenue, prevRevenue)],
-      [fmt(untouched.length), 'عميل لسه ما اتواصلتش معاه', ''],
+      [fmt(waiting.length), 'عميل دفع ومستني رد المؤجر', `<em>${fmt(all.filter((l) => l.step === 2).length)} تم حجزهم · ${fmt(all.filter((l) => l.step === 3).length)} مغلقة</em>`],
     ];
     const al = [];
     if (pend.length) al.push(['hi', `${fmt(pend.length)} إعلان مستني موافقتك قبل ما يظهر للناس.`, '<button class="sm" data-tab="appr">راجعهم</button>']);
     const soon = d.bookings.filter((b) => b.status === 'pending_owner' && b.owner_deadline && ts(b.owner_deadline) - now < 12 * 3600e3);
     if (soon.length) al.push(['hi', `${fmt(soon.length)} حجز مهلة المالك فيه بتخلص خلال ١٢ ساعة.`, '<button class="ghost sm" data-tab="leads">افتح العملاء</button>']);
-    const oldNew = untouched.filter((l) => l.at < now - 3 * D);
-    if (oldNew.length) al.push(['', `${fmt(oldNew.length)} عميل بقالهم أكتر من ٣ أيام من غير متابعة.`, '<button class="ghost sm" data-tab="leads">تابعهم</button>']);
+    if (stale.length) al.push(['', `${fmt(stale.length)} عميل مهتم من أكتر من ٣ أيام ولسه ما دفعش.`, '<button class="ghost sm" data-tab="leads">شوفهم</button>']);
     const openReports = d.reports.filter((r) => ['open', 'reviewing'].includes(r.status));
     if (openReports.length) al.push(['', `${fmt(openReports.length)} بلاغ مفتوح من المستخدمين.`, '']);
     live.filter((l) => !l.inquiries && ts(l.published_at || l.created_at) < now - 7 * D).forEach((l) => al.push(['', `«${esc(l.title)}» منشور من أكتر من أسبوع ومفيش عليه استفسارات.`, `<button class="ghost sm" data-open-listing="${l.id}">تفاصيل</button>`]));
@@ -166,7 +151,7 @@
     const byCity = {}; cur.forEach((l) => { const c = l.city || 'غير محدد'; byCity[c] = (byCity[c] || 0) + 1; });
     const lCity = {}; live.forEach((l) => { lCity[l.city || '—'] = (lCity[l.city || '—'] || 0) + 1; });
     const ownersTop = {}; cur.forEach((l) => { if (l.raw.owner_name) ownersTop[l.raw.owner_name] = (ownersTop[l.raw.owner_name] || 0) + 1; else if (l.listing_id) { const x = d.listings.find((y) => y.id === l.listing_id); if (x) ownersTop[x.owner_name] = (ownersTop[x.owner_name] || 0) + 1; } });
-    const leadSt = d.lead_statuses.map((s) => ({ k: s, v: all.filter((l) => l.lead.status === s).length, c: LEADC[s] }));
+    const leadSt = d.stages.map((s) => ({ k: s, v: all.filter((l) => l.stage === s).length, c: STAGEC[s] }));
 
     return `
     <div class="sh"><div><h2>${cur.length ? `${fmt(cur.length)} عميل · ${rlabel}` : 'متابعة المنصة'}</h2><p>المنصة فيها ${fmt(live.length)} إعلان منشور في ${fmt(new Set(live.map((l) => l.city)).size)} مدينة، و${fmt(d.users.length)} حساب، و${fmt(all.length)} عميل من البداية.</p></div>
@@ -175,10 +160,9 @@
     <div class="cgrid">
       <div class="panel wide"><h3>العملاء يوم بيوم</h3><p class="pp">حجوزات وطلبات سكن واستفسارات · ${rlabel} · حرّك الماوس على الرسم</p><div class="area" id="areaC"></div></div>
       <div class="panel"><h3>رحلة الحجز</h3><p class="pp">من بداية الحجز لاستلام السكن · ${rlabel}</p>${bk.length ? funnel([['بدأوا الحجز', bk.length], ['دفعوا العمولة', paidB.length], ['وافق المالك', okB.length], ['استلموا السكن', bk.filter((b) => b.status === 'moved_in').length]]) : '<p class="small">مفيش حجوزات في الفترة دي.</p>'}</div>
-      <div class="panel"><h3>متابعة العملاء</h3><p class="pp">الحالة اللي إنت حاططها لكل عميل</p>${donut(leadSt, all.length, 'عميل')}</div>
+      <div class="panel"><h3>مراحل العملاء</h3><p class="pp">بتتحدّث لوحدها حسب اللي العميل والمؤجر عملوه</p>${donut(leadSt, all.length, 'عميل')}</div>
       <div class="panel"><h3>مصدر العملاء</h3><p class="pp">${rlabel}</p>${Object.keys(bySrc).length ? bars(Object.entries(bySrc).sort((a, b) => b[1] - a[1]), 'v') : '<p class="small">لسه مفيش عملاء.</p>'}</div>
       <div class="panel"><h3>أوقات الطلبات</h3><p class="pp">أكتر الأيام والأوقات اللي الناس بتطلب فيها</p>${cur.length ? heat(cur.map((l) => l.at)) : '<p class="small">لسه مفيش بيانات.</p>'}</div>
-      <div class="panel wide"><h3>الخريطة</h3><p class="pp">كل الإعلانات · أخضر منشور · برتقالي بانتظار موافقتك · رمادي متوقف</p><div class="cmap" id="ctlMap"></div></div>
       <div class="panel"><h3>يحتاج انتباهك</h3><p class="pp">${al[0][0] === 'ok' ? 'مفيش تنبيهات' : fmt(al.length) + ' تنبيه'}</p><div class="alerts">${al.map((a) => `<div class="alert ${a[0]}"><span>${a[1]}</span>${a[2]}</div>`).join('')}</div></div>
       <div class="panel"><h3>آخر النشاط</h3><p class="pp">آخر ١٥ حدث على المنصة</p><div class="feed">${ev.slice(0, 15).map((e) => `<div><i class="${e[1]}"></i><span>${e[2]}</span><span class="small">${e[0] ? ago(e[0]) : ''}</span></div>`).join('') || '<p class="small">مفيش نشاط لسه.</p>'}</div></div>
       <div class="panel"><h3>أكتر الإعلانات طلبًا</h3><p class="pp">عدد العملاء · ${rlabel}</p>${topL.length ? bars(topL, 'm') : '<p class="small">لسه مفيش طلبات.</p>'}</div>
@@ -198,7 +182,6 @@
     const days = []; for (let i = nd - 1; i >= 0; i--) { const d0 = new Date(now - i * D); d0.setHours(0, 0, 0, 0); days.push({ t: d0.getTime(), v: 0 }); }
     all.forEach((l) => { for (let i = days.length - 1; i >= 0; i--) if (l.at >= days[i].t) { if (l.at < days[i].t + D) days[i].v++; break; } });
     areaChart($('#areaC'), days, 'عميل');
-    drawMap($('#ctlMap'), S.data.listings);
   };
 
   /* ---------- approvals ---------- */
@@ -233,31 +216,28 @@
   /* ---------- leads (clients) ---------- */
   const leadRows = () => {
     const f = S.lf, q = f.q.trim().toLowerCase();
-    return leads().filter((l) => (!f.src || l.src === f.src) && (!f.city || l.city === f.city) && (!f.st || l.lead.status === f.st) && (!q || [l.name, l.contact, l.listing, l.city, l.raw.ref, l.raw.notes, l.raw.message].join(' ').toLowerCase().includes(q)));
+    return leads().filter((l) => (!f.src || l.src === f.src) && (!f.city || l.city === f.city) && (!f.st || l.stage === f.st) && (!q || [l.name, l.contact, l.listing, l.city, l.raw.ref, l.raw.notes, l.raw.message].join(' ').toLowerCase().includes(q)));
   };
-  const leadCard = (l, i) => {
-    const sts = S.data.lead_statuses;
-    return `<div class="kcard" draggable="true" data-key="${esc(l.key)}"><div class="row" style="justify-content:space-between"><b>${esc(l.name)}</b>${mBadge(l.match)}</div>
-      <div>${srcTag(l)} ${l.kind === 'b' ? st(BST, l.status) : ''}</div>
+  const leadCard = (l) => `<div class="kcard"><div class="row" style="justify-content:space-between"><b>${esc(l.name)}</b>${mBadge(l.match)}</div>
+      <div>${srcTag(l)}</div>
+      <div class="small" style="color:var(--head)">${esc(l.reason)}</div>
       <div class="small">${esc(l.listing)}${l.city ? ' · ' + esc(l.city) : ''}</div>
       ${l.line ? `<div class="small">${l.line}</div>` : ''}
       ${l.contact ? `<div class="small" dir="ltr" style="text-align:right">${esc(l.contact)}</div>` : ''}
       ${l.lead.note ? `<div class="small" style="color:var(--head)">📝 ${esc(l.lead.note.slice(0, 90))}</div>` : ''}
-      <div class="row" style="justify-content:space-between"><span class="small">${ago(l.at)}</span><button class="ghost sm" data-open-lead="${esc(l.key)}">تفاصيل</button></div>
-      <div class="row">${i > 0 ? `<button class="ghost sm" data-move="${esc(l.key)}" data-to="${sts[i - 1]}">→ ${sts[i - 1]}</button>` : ''}${i < sts.length - 1 ? `<button class="ghost sm" data-move="${esc(l.key)}" data-to="${sts[i + 1]}">${sts[i + 1]} ←</button>` : ''}</div></div>`;
-  };
+      <div class="row" style="justify-content:space-between"><span class="small">${ago(l.at)}</span><button class="ghost sm" data-open-lead="${esc(l.key)}">تفاصيل</button></div></div>`;
   const renderLeads = () => {
-    const rows = leadRows(), all = leads(), sts = S.data.lead_statuses;
+    const rows = leadRows(), all = leads(), sts = S.data.stages;
     const cities = [...new Set(all.map((l) => l.city).filter(Boolean))];
     const view = S.lview === 'board'
-      ? `<div class="kb">${sts.map((s, i) => { const col = rows.filter((l) => l.lead.status === s); return `<div class="kcol" data-st="${esc(s)}"><div class="khead"><span class="st" style="background:${LEADC[s]}22;color:${LEADC[s]}">${esc(s)}</span><b>${fmt(col.length)}</b></div>${col.map((l) => leadCard(l, i)).join('') || '<div class="kempty">اسحب عميل هنا</div>'}</div>`; }).join('')}</div>`
-      : `<div class="panel scroll">${rows.length ? `<table><thead><tr><th>العميل</th><th>المصدر</th><th>الإعلان / الطلب</th><th>التواصل</th><th>التاريخ</th><th>الحجز</th><th>متابعتك</th></tr></thead><tbody>${rows.map((l) => `<tr><td><a href="#" data-open-lead="${esc(l.key)}"><b>${esc(l.name)}</b></a> ${mBadge(l.match)}${l.line ? `<div class="small">${l.line}</div>` : ''}</td><td>${srcTag(l)}</td><td>${esc(l.listing)}<div class="small">${esc(l.city || '')}</div></td><td dir="ltr" style="text-align:right">${esc(l.contact || '—')}</td><td class="small">${dstr(new Date(l.at).toISOString())}</td><td>${l.kind === 'b' ? st(BST, l.status) : '—'}</td><td><select data-lead-st="${esc(l.key)}" aria-label="حالة المتابعة">${sts.map((s) => `<option ${s === l.lead.status ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></td></tr>`).join('')}</tbody></table>` : '<div class="empty">مفيش عملاء بالفلتر ده.</div>'}</div>`;
-    return `<div class="sh"><div><h2>كل العملاء</h2><p>كل اللي قدّموا: حجوزات بحساب، حجوزات من الرابط بدون حساب، طلبات سكن، واستفسارات. ${fmt(all.length)} عميل.</p></div>
+      ? `<div class="kb">${sts.map((s, i) => { const col = rows.filter((l) => l.stage === s); return `<div class="kcol"><div class="khead"><span class="st" style="background:${STAGEC[s]}22;color:${STAGEC[s]}">${esc(s)}</span><b>${fmt(col.length)}</b></div>${col.map(leadCard).join('') || '<div class="kempty">مفيش عملاء في المرحلة دي</div>'}</div>`; }).join('')}</div>`
+      : `<div class="panel scroll">${rows.length ? `<table><thead><tr><th>العميل</th><th>المصدر</th><th>الإعلان / الطلب</th><th>التواصل</th><th>التاريخ</th><th>المرحلة</th></tr></thead><tbody>${rows.map((l) => `<tr><td><a href="#" data-open-lead="${esc(l.key)}"><b>${esc(l.name)}</b></a> ${mBadge(l.match)}${l.line ? `<div class="small">${l.line}</div>` : ''}</td><td>${srcTag(l)}</td><td>${esc(l.listing)}<div class="small">${esc(l.city || '')}</div></td><td dir="ltr" style="text-align:right">${esc(l.contact || '—')}</td><td class="small">${dstr(new Date(l.at).toISOString())}</td><td>${stageTag(l)}<div class="small">${esc(l.reason)}</div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">مفيش عملاء بالفلتر ده.</div>'}</div>`;
+    return `<div class="sh"><div><h2>كل العملاء</h2><p>كل اللي قدّموا: حجوزات بحساب، حجوزات من الرابط بدون حساب، طلبات سكن، واستفسارات. ${fmt(all.length)} عميل. المرحلة بتتحدّث لوحدها: مهتم ← دفع العمولة ← تم الحجز ← مغلقة.</p></div>
       <div class="row"><div class="seg">${[['board', 'لوحة'], ['table', 'جدول']].map((v) => `<button class="${S.lview === v[0] ? 'on' : ''}" data-lview="${v[0]}">${v[1]}</button>`).join('')}</div><button class="ghost sm" data-act="csv">تنزيل Excel (CSV)</button></div></div>
       <div class="filters">
         <label>المصدر<select data-f="lf.src"><option value="">الكل</option>${Object.entries(SRC).map(([k, v]) => `<option value="${k}" ${S.lf.src === k ? 'selected' : ''}>${v} (${fmt(all.filter((l) => l.src === k).length)})</option>`).join('')}</select></label>
         <label>المدينة<select data-f="lf.city"><option value="">كل المدن</option>${cities.map((c) => `<option ${S.lf.city === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select></label>
-        <label>المتابعة<select data-f="lf.st"><option value="">الكل</option>${sts.map((s) => `<option ${S.lf.st === s ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+        <label>المرحلة<select data-f="lf.st"><option value="">الكل</option>${sts.map((s) => `<option ${S.lf.st === s ? 'selected' : ''}>${esc(s)} (${fmt(all.filter((l) => l.stage === s).length)})</option>`).join('')}</select></label>
         <label>بحث<input data-f="lf.q" value="${esc(S.lf.q)}" placeholder="اسم، إيميل، رقم حجز…"></label>
       </div>${view}`;
   };
@@ -285,8 +265,7 @@
         : l.kind === 'r'
           ? [['التواصل', r.contact], ['المدينة', r.city], ['الأحياء', Array.isArray(r.districts) ? r.districts.join('، ') : r.districts], ['الميزانية', r.budget_max ? fmt(r.budget_max) + ' ريال' : null], ['نوع الغرفة', r.room_pref], ['تاريخ الانتقال', r.move_date], ['المدة', r.duration_months ? fmt(r.duration_months) + ' شهر' : null], ['العمر', r.age], ['الوظيفة', r.job], ['الصفات', (r.traits || []).join('، ')], ['ملاحظات', r.notes], ['مشاهدات', fmt(r.views)], ['حالة الطلب', r.status === 'active' ? 'نشط' : 'مقفول'], ['بحساب؟', r.account ? `نعم · ${r.email || ''}` : 'لا، من الرابط'], ['تاريخ الطلب', dstr(r.created_at)]]
           : [['الإعلان', r.listing_title], ['الإيميل', r.email], ['الرسالة', r.message], ['التاريخ', dstr(r.created_at)]];
-      body = `<div class="row" style="justify-content:space-between"><h2>${esc(l.name)}</h2><button class="ghost sm" data-act="closeDrawer">إغلاق</button></div><div>${srcTag(l)}</div>${kv(rows)}
-        <label>حالة المتابعة<select data-lead-st="${esc(l.key)}">${S.data.lead_statuses.map((s) => `<option ${s === l.lead.status ? 'selected' : ''}>${esc(s)}</option>`).join('')}</select></label>
+      body = `<div class="row" style="justify-content:space-between"><h2>${esc(l.name)}</h2><button class="ghost sm" data-act="closeDrawer">إغلاق</button></div><div class="row">${srcTag(l)} ${stageTag(l)}</div><p class="small" style="margin:0;color:var(--head)">${esc(l.reason)}</p>${kv(rows)}
         <label>ملاحظاتك الخاصة (محدش بيشوفها غيرك)<textarea id="leadNote">${esc(l.lead.note || '')}</textarea></label><div class="row"><button data-act="saveNote" data-key="${esc(l.key)}">حفظ الملاحظة</button>${l.lead.at ? `<span class="small">آخر تحديث ${ago(ts(l.lead.at))}</span>` : ''}</div>`;
     } else {
       const l = S.data.listings.find((x) => x.id === S.drawer.id); if (!l) return '';
@@ -317,7 +296,7 @@
 
   const render = () => {
     if (!S.data) return;
-    const pc = pending().length, newLeads = leads().filter((l) => l.lead.status === 'جديد').length;
+    const pc = pending().length, newLeads = leads().filter((l) => l.step === 1).length;
     const tabs = [['ov', 'المتابعة'], ['appr', 'الموافقات', pc], ['leads', 'العملاء', newLeads], ['listings', 'الإعلانات'], ['acc', 'الحسابات']];
     const body = S.tab === 'appr' ? renderApprovals() : S.tab === 'leads' ? renderLeads() : S.tab === 'listings' ? renderListings() : S.tab === 'acc' ? renderAccounts() : renderOverview();
     const focusF = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null;
@@ -326,20 +305,7 @@
       <div class="row"><span class="small" dir="ltr">${esc(S.me.email || '')}</span><button class="ghost sm" data-act="logout">خروج</button></div></div></header>
       <main class="wrap">${body}<p class="foot">اللوحة دي خاصة بيك: الدخول بإيميل وكلمة مرور من إعدادات الخادم ومنفصل عن حسابات الموقع. آخر تحديث للبيانات ${new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}.</p></main>${renderDrawer()}`;
     if (focusF) { const el = $(`[data-f="${focusF}"]`); if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } }
-    if (S.tab === 'ov') requestAnimationFrame(afterOverview); else if (S.map) { S.map.remove(); S.map = null; }
-    bindBoard();
-  };
-
-  const bindBoard = () => {
-    $$('.kcard').forEach((c) => {
-      c.addEventListener('dragstart', (e) => { c.classList.add('dragging'); e.dataTransfer.setData('text/plain', c.dataset.key); });
-      c.addEventListener('dragend', () => c.classList.remove('dragging'));
-    });
-    $$('.kcol').forEach((col) => {
-      col.addEventListener('dragover', (e) => { e.preventDefault(); col.classList.add('over'); });
-      col.addEventListener('dragleave', () => col.classList.remove('over'));
-      col.addEventListener('drop', (e) => { e.preventDefault(); col.classList.remove('over'); const k = e.dataTransfer.getData('text/plain'); if (k) setLead(k, { status: col.dataset.st }); });
-    });
+    if (S.tab === 'ov') requestAnimationFrame(afterOverview);
   };
 
   const load = async () => {
@@ -351,23 +317,23 @@
     try {
       const r = await api('/api/control/leads/' + encodeURIComponent(key), { method: 'PATCH', body: patch });
       const all = [...S.data.bookings, ...S.data.requests, ...S.data.inquiries]; const x = all.find((y) => y.key === key); if (x) x.lead = r.lead;
-      render(); toast(patch.note !== undefined ? 'اتحفظت الملاحظة' : `اتنقل لـ «${r.lead.status}»`);
+      render(); toast('اتحفظت الملاحظة');
     } catch (err) { toast(err.message, 1); }
   };
   const act = async (fn, ok) => { try { await fn(); await load(); if (ok) toast(ok); } catch (err) { toast(err.message, 1); if (err.status === 401) renderLogin(); } };
 
   const csv = () => {
     const rows = leadRows();
-    const head = ['النوع', 'الاسم', 'التواصل', 'الإعلان/الطلب', 'المدينة', 'حالة الحجز', 'المتابعة', 'ملاحظاتك', 'التطابق', 'التاريخ'];
+    const head = ['النوع', 'الاسم', 'التواصل', 'الإعلان/الطلب', 'المدينة', 'حالة الحجز', 'المرحلة', 'التفاصيل', 'ملاحظاتك', 'التطابق', 'التاريخ'];
     const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
-    const lines = [head.map(q).join(',')].concat(rows.map((l) => [l.srcLabel, l.name, l.contact, l.listing, l.city, l.kind === 'b' ? (BST[l.status] || [l.status])[0] : '', l.lead.status, l.lead.note, l.match ?? '', new Date(l.at).toISOString().slice(0, 16).replace('T', ' ')].map(q).join(',')));
+    const lines = [head.map(q).join(',')].concat(rows.map((l) => [l.srcLabel, l.name, l.contact, l.listing, l.city, l.kind === 'b' ? (BST[l.status] || [l.status])[0] : '', l.stage, l.reason, l.lead.note, l.match ?? '', new Date(l.at).toISOString().slice(0, 16).replace('T', ' ')].map(q).join(',')));
     const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `rentshare-clients-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
 
   /* ---------- events ---------- */
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-tab],[data-range],[data-lview],[data-act],[data-open-lead],[data-open-listing],[data-move]');
+    const t = e.target.closest('[data-tab],[data-range],[data-lview],[data-act],[data-open-lead],[data-open-listing]');
     if (!t) return;
     if (t.dataset.act === 'closeDrawerBg') { if (e.target === t) { S.drawer = null; render(); } return; }
     if (t.tagName === 'A' && !t.dataset.openLead && !t.dataset.openListing) return;
@@ -377,7 +343,6 @@
     if (t.dataset.lview) { S.lview = t.dataset.lview; render(); return; }
     if (t.dataset.openLead) { S.drawer = { type: 'lead', key: t.dataset.openLead }; render(); return; }
     if (t.dataset.openListing) { S.drawer = { type: 'listing', id: +t.dataset.openListing }; render(); return; }
-    if (t.dataset.move) { setLead(t.dataset.move, { status: t.dataset.to }); return; }
     const id = t.dataset.id;
     switch (t.dataset.act) {
       case 'refresh': act(() => Promise.resolve(), 'اتحدثت البيانات'); break;
@@ -399,7 +364,6 @@
   });
   document.addEventListener('change', (e) => {
     const t = e.target;
-    if (t.dataset.leadSt) { setLead(t.dataset.leadSt, { status: t.value }); return; }
     if (t.tagName === 'SELECT' && t.dataset.f) { const [o, k] = t.dataset.f.split('.'); S[o][k] = t.value; render(); }
   });
   document.addEventListener('input', (e) => {

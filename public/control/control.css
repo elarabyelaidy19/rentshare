@@ -89,7 +89,6 @@ label{display:grid;gap:4px;font-weight:600;font-size:14px}
 .feed div:last-child{border-bottom:0}
 .feed i{width:10px;height:10px;border-radius:50%;background:var(--mint);display:inline-block}
 .feed i.l{background:var(--navy)}.feed i.u{background:var(--violet)}.feed i.r{background:var(--amber)}
-.cmap{height:360px;border-radius:14px;overflow:hidden;background:var(--soft)}
 
 /* tables */
 .scroll{overflow-x:auto}
@@ -116,11 +115,11 @@ tr:last-child td{border-bottom:0}
 @media(max-width:640px){.acard{grid-template-columns:minmax(0,1fr)}}
 
 /* lead board */
-.kb{display:grid;grid-template-columns:repeat(5,minmax(240px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
+.kb{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:12px;overflow-x:auto;padding-bottom:8px}
 .kcol{background:var(--soft);border-radius:18px;padding:10px;display:flex;flex-direction:column;gap:10px;min-height:220px;border:2px dashed transparent}
 .kcol.over{border-color:var(--mint)}
 .khead{display:flex;justify-content:space-between;align-items:center;padding:4px 6px}
-.kcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:4px;cursor:grab;font-size:13.5px}
+.kcard{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:4px;font-size:13.5px}
 .kcard.dragging{opacity:.4}
 .kcard b{color:var(--head)}
 .kempty{text-align:center;padding:20px 0;font-size:13px;color:var(--muted)}
