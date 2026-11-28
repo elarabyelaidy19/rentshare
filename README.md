@@ -24,6 +24,15 @@ Node 18+ required. No `npm install` needed.
 
 Other owners (`abdullah`, `noura`, `faisal`, `reem`, `sultan`, `lama`, `haya` `@demo.sa`) use `Owner123!`.
 
+## Production
+
+Deployed on Cranl from this repo (Dockerfile build). Environment (see `.env.example`):
+
+- `ADMIN_PASSWORD` — replaces the seed admin password on every boot.
+- `LOCK_DEMO_ACCOUNTS=true` — gives every `@demo.sa` account a random password and ends its sessions, so the demo logins above do not work in production; their listings stay visible.
+- `DATA_DIR=/data` — `db.json` and uploads, on a persistent volume. Run a single instance only (JSON-file database).
+- Health check: `GET /healthz`.
+
 ## Layout
 
 - `public/` — `index.html` + `static/` assets. `static/styles.css` is the single stylesheet (Airbnb-style design system: tokens, components, responsive rules); `static/core.js` holds the shared UI pieces (nav, tab bar, cards, rails, icons).

@@ -18,6 +18,15 @@ if (process.env.ADMIN_PASSWORD) {
   console.warn('WARNING: ADMIN_PASSWORD is not set; the admin account keeps its seed password.');
 }
 
+if (process.env.LOCK_DEMO_ACCOUNTS === 'true') {
+  const demo = db.users.filter((u) => /@demo\.sa$/i.test(u.email));
+  const ids = new Set(demo.map((u) => u.id));
+  demo.forEach((u) => { u.password = hashPassword(crypto.randomBytes(32).toString('hex')); });
+  Object.keys(db.sessions).forEach((sid) => { if (ids.has(db.sessions[sid])) delete db.sessions[sid]; });
+  save();
+  console.log(`Locked ${demo.length} demo accounts`);
+}
+
 const SECURITY_HEADERS = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'SAMEORIGIN',
