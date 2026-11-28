@@ -1,0 +1,13 @@
+{
+  "name": "rentshare-clone",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "seed": "node scripts/build-seed.js",
+    "reset": "node -e \"require('./lib/db').reset()\" && rm -rf data/uploads"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

@@ -1,0 +1,116 @@
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+const { db, save, flush, STATE, hashPassword } = require('./lib/db');
+const { handle, HttpError } = require('./lib/api');
+
+const PORT = Number(process.env.PORT) || 3000;
+const HOST = process.env.HOST || '0.0.0.0';
+const PROD = process.env.NODE_ENV === 'production';
+const PUBLIC = path.join(__dirname, 'public');
+const UPLOADS = path.join(STATE, 'uploads');
+
+if (process.env.ADMIN_PASSWORD) {
+  const admin = db.users.find((u) => u.role === 'admin');
+  if (admin) { admin.password = hashPassword(process.env.ADMIN_PASSWORD); save(); }
+} else if (PROD) {
+  console.warn('WARNING: ADMIN_PASSWORD is not set; the admin account keeps its seed password.');
+}
+
+const SECURITY_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'X-Frame-Options': 'SAMEORIGIN',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(self)',
+  ...(PROD ? { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } : {}),
+};
+const COOKIE = 'rs_sid';
+const MAX_BODY = 25 * 1024 * 1024;
+
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon' };
+
+const send = (res, status, body, type = MIME['.json'], headers = {}) => {
+  res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', ...SECURITY_HEADERS, ...headers });
+  res.end(typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body));
+};
+
+const readCookies = (req) => Object.fromEntries((req.headers.cookie || '').split(';').map((c) => c.trim().split('=')).filter(([k]) => k).map(([k, ...v]) => [k, decodeURIComponent(v.join('='))]));
+
+const readBody = (req) => new Promise((resolve, reject) => {
+  const chunks = [];
+  let size = 0;
+  req.on('data', (c) => { size += c.length; if (size > MAX_BODY) { reject(new HttpError(413, 'الملف كبير جداً')); req.destroy(); } else chunks.push(c); });
+  req.on('end', () => resolve(Buffer.concat(chunks)));
+  req.on('error', reject);
+});
+
+const serveFile = (res, root, rel) => {
+  const file = path.normalize(path.join(root, rel));
+  if (!file.startsWith(root) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return send(res, 404, 'Not found', 'text/plain; charset=utf-8');
+  send(res, 200, fs.readFileSync(file), MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', { 'Cache-Control': 'no-cache' });
+};
+
+const handleApi = async (req, res, url) => {
+  const cookies = readCookies(req);
+  const sid = cookies[COOKIE];
+  const userId = sid && db.sessions[sid];
+  const setCookie = [];
+  const secure = PROD || String(req.headers['x-forwarded-proto']).startsWith('https') ? '; Secure' : '';
+  const ctx = {
+    req,
+    method: req.method,
+    path: url.pathname,
+    query: url.searchParams,
+    origin: `${String(req.headers['x-forwarded-proto']).startsWith('https') ? 'https' : 'http'}://${req.headers.host}`,
+    user: userId ? db.users.find((u) => u.id === userId) || null : null,
+    body: {},
+    raw: null,
+    login(u) {
+      const token = crypto.randomBytes(24).toString('hex');
+      db.sessions[token] = u.id;
+      save();
+      this.user = u;
+      setCookie.push(`${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${60 * 60 * 24 * 30}${secure}`);
+    },
+    logout() {
+      if (sid) { delete db.sessions[sid]; save(); }
+      this.user = null;
+      setCookie.push(`${COOKIE}=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${secure}`);
+    },
+  };
+  try {
+    if (!['GET', 'HEAD'].includes(req.method)) {
+      ctx.raw = await readBody(req);
+      if ((req.headers['content-type'] || '').includes('application/json') && ctx.raw.length) {
+        try { ctx.body = JSON.parse(ctx.raw.toString('utf8')); } catch { throw new HttpError(400, 'طلب غير صالح'); }
+      }
+    }
+    const out = await handle(ctx);
+    send(res, 200, out, MIME['.json'], setCookie.length ? { 'Set-Cookie': setCookie } : {});
+  } catch (err) {
+    if (err instanceof HttpError) return send(res, err.status, { error: err.extra.error || 'error', message: err.message, ...err.extra }, MIME['.json'], setCookie.length ? { 'Set-Cookie': setCookie } : {});
+    console.error(err);
+    send(res, 500, { error: 'server', message: 'حدث خطأ في الخادم' });
+  }
+};
+
+const server = http
+  .createServer((req, res) => {
+    const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+    if (url.pathname === '/healthz') return send(res, 200, { ok: true });
+    if (url.pathname.startsWith('/api/')) return handleApi(req, res, url);
+    if (url.pathname.startsWith('/static/')) return serveFile(res, PUBLIC, url.pathname);
+    if (url.pathname.startsWith('/uploads/')) return serveFile(res, UPLOADS, url.pathname.slice('/uploads/'.length));
+    if (url.pathname === '/favicon.ico') return serveFile(res, PUBLIC, '/static/favicon.svg');
+    send(res, 200, fs.readFileSync(path.join(PUBLIC, 'index.html')), MIME['.html']);
+  })
+  .listen(PORT, HOST, () => console.log(`RentShare running on http://${HOST}:${PORT}`));
+
+const shutdown = (sig) => {
+  console.log(`${sig} received, shutting down`);
+  server.close(() => { flush(); process.exit(0); });
+  setTimeout(() => { flush(); process.exit(0); }, 8000).unref();
+};
+process.on('SIGTERM', () => shutdown('SIGTERM'));
+process.on('SIGINT', () => shutdown('SIGINT'));

@@ -1,0 +1,10 @@
+node_modules
+.git
+.playwright-mcp
+data/cap
+data/db.json
+data/db.json.tmp
+data/uploads
+data/listing
+.env
+.env.*

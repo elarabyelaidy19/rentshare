@@ -1,0 +1,1419 @@
+{
+ "users": [
+  {
+   "id": 1,
+   "email": "admin@rentshare.sa",
+   "name": "إدارة رينت شير",
+   "role": "admin",
+   "gender": null,
+   "verified": 1,
+   "age": null,
+   "job": null,
+   "traits": [],
+   "bio": null,
+   "workplace": null,
+   "suspended_until": null,
+   "accepted_terms_at": null,
+   "created_at": "2026-10-27 23:30:21",
+   "password": "b7f510bed7f6cb27:815ac2aa972164696f05f9497eb8065de8476af9130ec4a5fd855c65725ea241",
+   "suspend_reason": null,
+   "referral_code": null
+  },
+  {
+   "id": 2,
+   "email": "abdullah@demo.sa",
+   "name": "عبدالله",
+   "role": "owner",
+   "gender": "m",
+   "verified": 1,
+   "age": 29,
+   "job": "مهندس برمجيات",
+   "traits": [],
+   "bio": null,
+   "workplace": null,
+   "suspended_until": null,
+   "accepted_terms_at": null,
+   "created_at": "2026-10-27 23:30:21",
+   "password": "9b285ed779bf86d4:7b633f92515548c0eb3c14b6c8a0ffd944ed77846ef6eb97df3ece05f65b0b9e",
+   "suspend_reason": null,
+   "referral_code": null
+  },
+  {
+   "id": 3,
+   "email": "noura@demo.sa",
+   "name": "نورة",
+   "role": "owner",
+   "gender": "f",
+   "verified": 1,
+   "age": 23,
+   "job": "طالبة طب",
+   "traits": [],
+   "bio": null,
+   "workplace": null,
+   "suspended_until": null,
+   "accepted_terms_at": null,
+   "created_at": "2026-10-27 23:30:21",
+   "password": "e6e16629dfb8ebf8:7f7dcd3abb0d1a916f60d4187ffa47df6db798a94144ca7f6b2fe069f7623938",
+   "suspend_reason": null,
+   "referral_code": null
+  },
+  {
+   "id": 4,
+   "email": "faisal@demo.sa",
+   "name": "فيصل",
+   "role": "owner",
+   "gender": "m",
+   "verified": 0,
+   "age": 31,
+   "job": "محاسب",
+   "traits": [],
+   "bio": null,
+   "workplace": null,
+   "suspended_until": null,
+   "accepted_terms_at": null,
+   "created_at": "2026-10-27 23:30:21",
+   "password": "9edc3878cad6d2aa:1912a2bd8d2d07703432affc72b2d6ef382b60f0d919424bf503f647136b1f5e",
+   "suspend_reason": null,
+   "referral_code": null
+  },
+  {
+   "id": 5,
+   "email": "reem@demo.sa",
+   "name": "ريم",
+   "role": "owner",
+   "gender": "f",
+   "verified": 1,
+   "age": 27,
+   "job": "مصممة",
+   "traits": [],
+   "bio": null,
+   "workplace": null,
+   "suspended_until": null,
+   "accepted_terms_at": null,
+   "created_at": "2026-10-27 23:30:21",
+   "password": "42fd0588ab21b542:37c5461b7ac8251a6c65c456d6a07a0aab504b0dc67d40282c3be7b9bd8a4aba",
+   "suspend_reason": null,
+   "referral_code": null
+  },
+  {
+   "id": 6,
+   "email": "sultan@demo.sa",
+   "name": "سلطان",
+   "role": "owner",
+   "gender": "m",
+   "verified": 1,
+   "age": 26,
+   "job": "مهندس كهرباء",
+   "traits": [],
+   "bio": null,
+   "workplace": null,
+   "suspended_until": null,
+   "accepted_terms_at": null,
+   "created_at": "2026-10-27 23:30:21",
+   "password": "c9f2613cf4b65720:21118e93214f9a8add7374097c99a03d6ef7298af7c6bb8ac779a408dea11a89",
+   "suspend_reason": null,
+   "referral_code": null
+  },
+  {
+   "id": 7,
+   "email": "lama@demo.sa",
+   "name": "لمى",
+   "role": "owner",
+   "gender": "f",
+   "verified": 1,
+   "age": 28,
+   "job": "طبيبة مقيمة",
+   "traits": [],
+   "bio": null,
+   "workplace": null,
+   "suspended_until": null,
+   "accepted_terms_at": null,
+   "created_at": "2026-10-27 23:30:21",
+   "password": "0f8988eea47fca5d:54dfdd9228d90341f11f11f149abc274887be242215bc284259a7ace23574cd7",
+   "suspend_reason": null,
+   "referral_code": null
+  },
+  {
+   "id": 8,
+   "email": "khalid@demo.sa",
+   "name": "خالد",
+   "role": "owner",
+   "gender": "m",
+   "verified": 1,
+   "age": 33,
+   "job": "محلل مالي",
+   "traits": [],
+   "bio": null,
+   "workplace": null,
+   "suspended_until": null,
+   "accepted_terms_at": null,
+   "created_at": "2026-10-27 23:30:21",
+   "password": "f02d3a3505d34322:1fb29ce86b75ff545d503e9acfa3c2995f93c51acdd15484d7d8607924b97c32",
+   "suspend_reason": null,
+   "referral_code": null
+  },
+  {
+   "id": 9,
+   "email": "haya@demo.sa",
+   "name": "هيا",
+   "role": "owner",
+   "gender": "f",
+   "verified": 0,
+   "age": 30,
+   "job": "معلمة",
+   "traits": [],
+   "bio": null,
+   "workplace": null,
+   "suspended_until": null,
+   "accepted_terms_at": null,
+   "created_at": "2026-10-27 23:30:21",
+   "password": "53121b9c3f1542bd:faed0295e06825a0ec728dc2cad755e5e4e09db08c11918573b4b7ddb80409fc",
+   "suspend_reason": null,
+   "referral_code": null
+  },
+  {
+   "id": 10,
+   "email": "ahmed@demo.sa",
+   "name": "أحمد",
+   "role": "tenant",
+   "gender": "m",
+   "verified": 0,
+   "age": 27,
+   "job": "محاسب",
+   "traits": [
+    "غير مدخن",
+    "هادئ",
+    "موظف"
+   ],
+   "bio": "مهندس هادئ أعمل عن بعد",
+   "workplace": {
+    "label": "KAFD",
+    "lat": 24.7676,
+    "lng": 46.6428
+   },
+   "suspended_until": null,
+   "accepted_terms_at": null,
+   "created_at": "2026-10-27 23:30:21",
+   "password": "e4956a34815d1128:2c12ac15e63df37d57dbb972351d12fe17feb7b9b676eb632cb1fea3fc557b47",
+   "suspend_reason": null,
+   "referral_code": null
+  }
+ ],
+ "subscriptions": [
+  {
+   "id": 1,
+   "owner_id": 2,
+   "plan_key": "pro",
+   "period": "month",
+   "status": "active",
+   "starts_at": "2026-10-17 23:30:21",
+   "ends_at": "2026-11-16 23:30:21",
+   "auto_renew": 0,
+   "created_at": "2026-10-27 23:30:21"
+  },
+  {
+   "id": 2,
+   "owner_id": 3,
+   "plan_key": "basic",
+   "period": "month",
+   "status": "active",
+   "starts_at": "2026-10-02 23:30:21",
+   "ends_at": "2026-11-01 23:30:21",
+   "auto_renew": 0,
+   "created_at": "2026-10-27 23:30:21"
+  },
+  {
+   "id": 3,
+   "owner_id": 4,
+   "plan_key": "basic",
+   "period": "month",
+   "status": "expired",
+   "starts_at": "2026-08-28 23:30:21",
+   "ends_at": "2026-09-27 23:30:21",
+   "auto_renew": 0,
+   "created_at": "2026-10-27 23:30:21"
+  },
+  {
+   "id": 4,
+   "owner_id": 5,
+   "plan_key": "pro",
+   "period": "year",
+   "status": "active",
+   "starts_at": "2026-09-17 23:30:21",
+   "ends_at": "2027-09-17 23:30:21",
+   "auto_renew": 0,
+   "created_at": "2026-10-27 23:30:21"
+  },
+  {
+   "id": 5,
+   "owner_id": 6,
+   "plan_key": "basic",
+   "period": "month",
+   "status": "active",
+   "starts_at": "2026-10-24 23:30:21",
+   "ends_at": "2026-11-23 23:30:21",
+   "auto_renew": 0,
+   "created_at": "2026-10-27 23:30:21"
+  },
+  {
+   "id": 6,
+   "owner_id": 7,
+   "plan_key": "basic",
+   "period": "month",
+   "status": "active",
+   "starts_at": "2026-10-15 23:30:21",
+   "ends_at": "2026-11-14 23:30:21",
+   "auto_renew": 0,
+   "created_at": "2026-10-27 23:30:21"
+  },
+  {
+   "id": 7,
+   "owner_id": 8,
+   "plan_key": "business",
+   "period": "month",
+   "status": "active",
+   "starts_at": "2026-10-22 23:30:21",
+   "ends_at": "2026-11-21 23:30:21",
+   "auto_renew": 0,
+   "created_at": "2026-10-27 23:30:21"
+  },
+  {
+   "id": 8,
+   "owner_id": 9,
+   "plan_key": "basic",
+   "period": "month",
+   "status": "active",
+   "starts_at": "2026-10-07 23:30:21",
+   "ends_at": "2026-11-06 23:30:21",
+   "auto_renew": 0,
+   "created_at": "2026-10-27 23:30:21"
+  }
+ ],
+ "units": [
+  {
+   "id": 1,
+   "owner_id": 2,
+   "title": "شقة الملقا — ٣ غرف",
+   "gender": "m",
+   "city": "الرياض",
+   "district": "حي الملقا",
+   "lat": 24.801003,
+   "lng": 46.6007246,
+   "geo_source": "nominatim",
+   "bedrooms": 3,
+   "bathrooms": 2,
+   "total_rent": 5400,
+   "size_m2": 140,
+   "amenities": [
+    "حمام خاص",
+    "مكيف",
+    "إنترنت",
+    "موقف سيارة"
+   ],
+   "about": "شقة جديدة في الدور الثاني، فيها ٣ غرف. نبحث عن شخص ثالث موظف، غير مدخن، ويحب الهدوء. الشقة قريبة من طريق الملك فهد.",
+   "pro_photos": 1,
+   "created_at": "2026-10-27 23:30:21",
+   "house_rules": []
+  },
+  {
+   "id": 2,
+   "owner_id": 3,
+   "title": "شقة الروضة — غرفتان",
+   "gender": "f",
+   "city": "جدة",
+   "district": "حي الروضة",
+   "lat": 21.5659012,
+   "lng": 39.1572904,
+   "geo_source": "nominatim",
+   "bedrooms": 2,
+   "bathrooms": 1,
+   "total_rent": 3000,
+   "size_m2": 95,
+   "amenities": [
+    "مفروشة",
+    "مكيف",
+    "غسالة",
+    "إنترنت"
+   ],
+   "about": "غرفة مفروشة بالكامل في شقة هادئة، قريبة من جامعة الملك عبدالعزيز. أبحث عن طالبة أو موظفة غير مدخنة.",
+   "pro_photos": 0,
+   "created_at": "2026-10-27 23:30:21",
+   "house_rules": []
+  },
+  {
+   "id": 3,
+   "owner_id": 4,
+   "title": "سكن موظفين الشاطئ — ٤ غرف",
+   "gender": "m",
+   "city": "الدمام",
+   "district": "حي الشاطئ",
+   "lat": 26.4742335,
+   "lng": 50.1211324,
+   "geo_source": "nominatim",
+   "bedrooms": 4,
+   "bathrooms": 2,
+   "total_rent": 5200,
+   "size_m2": 160,
+   "amenities": [
+    "مطبخ مشترك",
+    "إنترنت",
+    "غسالة"
+   ],
+   "about": "سكن لموظفين، كل واحد له غرفته. نفضل المحاسبين أو الإداريين لأن الدوام متقارب.",
+   "pro_photos": 0,
+   "created_at": "2026-10-27 23:30:21",
+   "house_rules": []
+  },
+  {
+   "id": 4,
+   "owner_id": 5,
+   "title": "شقة النرجس — غرفتان",
+   "gender": "f",
+   "city": "الرياض",
+   "district": "حي النرجس",
+   "lat": 24.8340701,
+   "lng": 46.6801706,
+   "geo_source": "nominatim",
+   "bedrooms": 2,
+   "bathrooms": 2,
+   "total_rent": 4200,
+   "size_m2": 120,
+   "amenities": [
+    "حمام خاص",
+    "مفروشة",
+    "موقف سيارة",
+    "مكيف"
+   ],
+   "about": "شقة واسعة بإضاءة ممتازة. أشتغل من البيت أغلب الأيام، فأبحث عن شريكة سكن هادئة ومرتبة.",
+   "pro_photos": 1,
+   "created_at": "2026-10-27 23:30:21",
+   "house_rules": []
+  },
+  {
+   "id": 5,
+   "owner_id": 6,
+   "title": "شقة العقربية — ٣ غرف",
+   "gender": "m",
+   "city": "الخبر",
+   "district": "حي العقربية",
+   "lat": 26.2950611,
+   "lng": 50.1924715,
+   "geo_source": "nominatim",
+   "bedrooms": 3,
+   "bathrooms": 2,
+   "total_rent": 4800,
+   "size_m2": 130,
+   "amenities": [
+    "مكيف",
+    "إنترنت",
+    "قريبة من المترو",
+    "غسالة"
+   ],
+   "about": "نحن مهندسان في شركة واحدة، نبحث عن ثالث مهندس أو تقني. الأجواء ودية والشقة نظيفة.",
+   "pro_photos": 0,
+   "created_at": "2026-10-27 23:30:21",
+   "house_rules": []
+  },
+  {
+   "id": 6,
+   "owner_id": 7,
+   "title": "شقة الشاطئ — ٣ غرف",
+   "gender": "f",
+   "city": "جدة",
+   "district": "حي الشاطئ",
+   "lat": 21.6009391,
+   "lng": 39.113731,
+   "geo_source": "nominatim",
+   "bedrooms": 3,
+   "bathrooms": 2,
+   "total_rent": 5700,
+   "size_m2": 150,
+   "amenities": [
+    "حمام خاص",
+    "مكيف",
+    "مطبخ مشترك"
+   ],
+   "about": "شقة قريبة من المستشفى، مناسبة للعاملات في القطاع الصحي بدوام مناوبات.",
+   "pro_photos": 0,
+   "created_at": "2026-10-27 23:30:21",
+   "house_rules": []
+  },
+  {
+   "id": 7,
+   "owner_id": 8,
+   "title": "شقة العليا — غرفتان",
+   "gender": "m",
+   "city": "الرياض",
+   "district": "حي العليا",
+   "lat": 24.693086,
+   "lng": 46.684508,
+   "geo_source": "nominatim",
+   "bedrooms": 2,
+   "bathrooms": 2,
+   "total_rent": 4600,
+   "size_m2": 110,
+   "amenities": [
+    "حمام خاص",
+    "مفروشة",
+    "قريبة من المترو",
+    "إنترنت"
+   ],
+   "about": "غرفة ماستر مفروشة بجانب محطة المترو. مناسبة لموظف في منطقة العليا والمركز المالي.",
+   "pro_photos": 1,
+   "created_at": "2026-10-27 23:30:21",
+   "house_rules": [
+    "ممنوع التدخين داخل الشقة",
+    "هدوء بعد ١١ مساءً",
+    "تنظيف المطبخ بالتناوب"
+   ]
+  },
+  {
+   "id": 9,
+   "owner_id": 8,
+   "title": "شقة جديدة حي الملك فهد — ٣ غرف",
+   "gender": "m",
+   "city": "الرياض",
+   "district": "حي الملك فهد",
+   "lat": 24.741389,
+   "lng": 46.6725,
+   "geo_source": "nominatim",
+   "bedrooms": 3,
+   "bathrooms": 2,
+   "total_rent": 6000,
+   "size_m2": 150,
+   "amenities": [
+    "مكيف",
+    "إنترنت",
+    "موقف سيارة",
+    "قريبة من المترو"
+   ],
+   "about": "شقة كاملة فاضية، أبحث عن شريكين نسكن فيها سوا ونقسم الإيجار. قريبة من محطة مترو حي الملك فهد.",
+   "pro_photos": 0,
+   "created_at": "2026-10-27 23:30:21",
+   "house_rules": [
+    "ممنوع التدخين داخل الشقة",
+    "هدوء بعد ١١ مساءً",
+    "تنظيف المطبخ بالتناوب"
+   ]
+  },
+  {
+   "id": 8,
+   "owner_id": 9,
+   "title": "سكن معلمات الفيصلية — ٣ غرف",
+   "gender": "f",
+   "city": "الدمام",
+   "district": "حي الفيصلية",
+   "lat": 26.3931486,
+   "lng": 50.0635346,
+   "geo_source": "nominatim",
+   "bedrooms": 3,
+   "bathrooms": 1,
+   "total_rent": 3600,
+   "size_m2": 120,
+   "amenities": [
+    "مكيف",
+    "غسالة",
+    "مطبخ مشترك"
+   ],
+   "about": "سكن معلمات قريب من المدارس، أجواء هادئة ومنظمة.",
+   "pro_photos": 0,
+   "created_at": "2026-10-27 23:30:21",
+   "house_rules": []
+  }
+ ],
+ "rooms": [
+  {
+   "id": 1,
+   "unit_id": 1,
+   "name": "غرفة ماستر",
+   "room_type": "غرفة ماستر",
+   "size_m2": 22,
+   "share": 1800,
+   "private_bath": 1,
+   "status": "available",
+   "sort": 0
+  },
+  {
+   "id": 2,
+   "unit_id": 1,
+   "name": "غرفة ٢",
+   "room_type": "غرفة مفردة",
+   "size_m2": 16,
+   "share": 1800,
+   "private_bath": 0,
+   "status": "rented",
+   "sort": 0
+  },
+  {
+   "id": 3,
+   "unit_id": 1,
+   "name": "غرفة ٣",
+   "room_type": "غرفة مفردة",
+   "size_m2": 16,
+   "share": 1800,
+   "private_bath": 0,
+   "status": "rented",
+   "sort": 0
+  },
+  {
+   "id": 4,
+   "unit_id": 2,
+   "name": "غرفة مفردة",
+   "room_type": "غرفة مفردة",
+   "size_m2": 16,
+   "share": 1500,
+   "private_bath": 0,
+   "status": "available",
+   "sort": 0
+  },
+  {
+   "id": 5,
+   "unit_id": 2,
+   "name": "غرفة نورة",
+   "room_type": "غرفة ماستر",
+   "size_m2": 20,
+   "share": 1500,
+   "private_bath": 1,
+   "status": "rented",
+   "sort": 0
+  },
+  {
+   "id": 6,
+   "unit_id": 3,
+   "name": "غرفة مفردة",
+   "room_type": "غرفة مفردة",
+   "size_m2": 14,
+   "share": 1300,
+   "private_bath": 0,
+   "status": "available",
+   "sort": 0
+  },
+  {
+   "id": 7,
+   "unit_id": 3,
+   "name": "غرفة ٢",
+   "room_type": "غرفة مفردة",
+   "size_m2": 14,
+   "share": 1300,
+   "private_bath": 0,
+   "status": "rented",
+   "sort": 0
+  },
+  {
+   "id": 8,
+   "unit_id": 3,
+   "name": "غرفة ٣",
+   "room_type": "غرفة مفردة",
+   "size_m2": 14,
+   "share": 1300,
+   "private_bath": 0,
+   "status": "rented",
+   "sort": 0
+  },
+  {
+   "id": 9,
+   "unit_id": 3,
+   "name": "غرفة ٤",
+   "room_type": "غرفة مفردة",
+   "size_m2": 14,
+   "share": 1300,
+   "private_bath": 0,
+   "status": "rented",
+   "sort": 0
+  },
+  {
+   "id": 10,
+   "unit_id": 4,
+   "name": "غرفة ماستر",
+   "room_type": "غرفة ماستر",
+   "size_m2": 24,
+   "share": 2100,
+   "private_bath": 1,
+   "status": "available",
+   "sort": 0
+  },
+  {
+   "id": 11,
+   "unit_id": 4,
+   "name": "غرفة ريم",
+   "room_type": "غرفة ماستر",
+   "size_m2": 24,
+   "share": 2100,
+   "private_bath": 1,
+   "status": "rented",
+   "sort": 0
+  },
+  {
+   "id": 12,
+   "unit_id": 5,
+   "name": "غرفة مفردة",
+   "room_type": "غرفة مفردة",
+   "size_m2": 18,
+   "share": 1600,
+   "private_bath": 0,
+   "status": "available",
+   "sort": 0
+  },
+  {
+   "id": 13,
+   "unit_id": 5,
+   "name": "غرفة ٢",
+   "room_type": "غرفة مفردة",
+   "size_m2": 18,
+   "share": 1600,
+   "private_bath": 0,
+   "status": "rented",
+   "sort": 0
+  },
+  {
+   "id": 14,
+   "unit_id": 5,
+   "name": "غرفة ٣",
+   "room_type": "غرفة مفردة",
+   "size_m2": 18,
+   "share": 1600,
+   "private_bath": 0,
+   "status": "rented",
+   "sort": 0
+  },
+  {
+   "id": 15,
+   "unit_id": 6,
+   "name": "غرفة ماستر",
+   "room_type": "غرفة ماستر",
+   "size_m2": 20,
+   "share": 1900,
+   "private_bath": 1,
+   "status": "available",
+   "sort": 0
+  },
+  {
+   "id": 16,
+   "unit_id": 6,
+   "name": "غرفة ٢",
+   "room_type": "غرفة مفردة",
+   "size_m2": 16,
+   "share": 1900,
+   "private_bath": 0,
+   "status": "rented",
+   "sort": 0
+  },
+  {
+   "id": 17,
+   "unit_id": 6,
+   "name": "غرفة ٣",
+   "room_type": "غرفة مفردة",
+   "size_m2": 16,
+   "share": 1900,
+   "private_bath": 0,
+   "status": "rented",
+   "sort": 0
+  },
+  {
+   "id": 18,
+   "unit_id": 7,
+   "name": "غرفة ماستر",
+   "room_type": "غرفة ماستر",
+   "size_m2": 26,
+   "share": 2300,
+   "private_bath": 1,
+   "status": "available",
+   "sort": 0
+  },
+  {
+   "id": 19,
+   "unit_id": 7,
+   "name": "غرفة خالد",
+   "room_type": "غرفة ماستر",
+   "size_m2": 26,
+   "share": 2300,
+   "private_bath": 1,
+   "status": "rented",
+   "sort": 0
+  },
+  {
+   "id": 23,
+   "unit_id": 9,
+   "name": "غرفة ماستر",
+   "room_type": "غرفة ماستر",
+   "size_m2": 24,
+   "share": 2400,
+   "private_bath": 1,
+   "status": "available",
+   "sort": 0
+  },
+  {
+   "id": 24,
+   "unit_id": 9,
+   "name": "غرفة ٢",
+   "room_type": "غرفة مفردة",
+   "size_m2": 16,
+   "share": 1800,
+   "private_bath": 0,
+   "status": "available",
+   "sort": 0
+  },
+  {
+   "id": 25,
+   "unit_id": 9,
+   "name": "غرفة ٣",
+   "room_type": "غرفة مفردة",
+   "size_m2": 16,
+   "share": 1800,
+   "private_bath": 0,
+   "status": "available",
+   "sort": 0
+  },
+  {
+   "id": 20,
+   "unit_id": 8,
+   "name": "غرفة مفردة",
+   "room_type": "غرفة مفردة",
+   "size_m2": 13,
+   "share": 1200,
+   "private_bath": 0,
+   "status": "available",
+   "sort": 0
+  },
+  {
+   "id": 21,
+   "unit_id": 8,
+   "name": "غرفة ٢",
+   "room_type": "غرفة مفردة",
+   "size_m2": 13,
+   "share": 1200,
+   "private_bath": 0,
+   "status": "rented",
+   "sort": 0
+  },
+  {
+   "id": 22,
+   "unit_id": 8,
+   "name": "غرفة ٣",
+   "room_type": "غرفة مفردة",
+   "size_m2": 13,
+   "share": 1200,
+   "private_bath": 0,
+   "status": "rented",
+   "sort": 0
+  }
+ ],
+ "listings": [
+  {
+   "id": 1,
+   "owner_id": 2,
+   "unit_id": 1,
+   "room_id": 1,
+   "kind": "room",
+   "partners_needed": 1,
+   "traits": [
+    "غير مدخن",
+    "موظف",
+    "هادئ"
+   ],
+   "age_from": 23,
+   "age_to": 35,
+   "available_from": null,
+   "status": "active",
+   "views": 156,
+   "published_at": "2026-10-26 23:30:21",
+   "created_at": "2026-10-26 23:30:21",
+   "partners_joined": 0,
+   "inquiries_count": 7,
+   "sort_key": 1
+  },
+  {
+   "id": 2,
+   "owner_id": 3,
+   "unit_id": 2,
+   "room_id": 4,
+   "kind": "room",
+   "partners_needed": 1,
+   "traits": [
+    "غير مدخن",
+    "طالب جامعي"
+   ],
+   "age_from": 20,
+   "age_to": 30,
+   "available_from": null,
+   "status": "active",
+   "views": 93,
+   "published_at": "2026-10-25 23:30:21",
+   "created_at": "2026-10-25 23:30:21",
+   "partners_joined": 0,
+   "inquiries_count": 3,
+   "sort_key": 3
+  },
+  {
+   "id": 3,
+   "owner_id": 4,
+   "unit_id": 3,
+   "room_id": 6,
+   "kind": "room",
+   "partners_needed": 1,
+   "traits": [
+    "محاسب",
+    "موظف"
+   ],
+   "age_from": 24,
+   "age_to": 40,
+   "available_from": null,
+   "status": "active",
+   "views": 62,
+   "published_at": "2026-10-24 23:30:21",
+   "created_at": "2026-10-24 23:30:21",
+   "partners_joined": 0,
+   "inquiries_count": 2,
+   "sort_key": 5
+  },
+  {
+   "id": 4,
+   "owner_id": 5,
+   "unit_id": 4,
+   "room_id": 10,
+   "kind": "room",
+   "partners_needed": 1,
+   "traits": [
+    "غير مدخن",
+    "موظف",
+    "يعمل عن بُعد"
+   ],
+   "age_from": 24,
+   "age_to": 35,
+   "available_from": null,
+   "status": "active",
+   "views": 206,
+   "published_at": "2026-10-26 23:30:21",
+   "created_at": "2026-10-26 23:30:21",
+   "partners_joined": 0,
+   "inquiries_count": 9,
+   "sort_key": 2
+  },
+  {
+   "id": 5,
+   "owner_id": 6,
+   "unit_id": 5,
+   "room_id": 12,
+   "kind": "room",
+   "partners_needed": 1,
+   "traits": [
+    "مهندس",
+    "غير مدخن"
+   ],
+   "age_from": 23,
+   "age_to": 32,
+   "available_from": null,
+   "status": "active",
+   "views": 78,
+   "published_at": "2026-10-22 23:30:21",
+   "created_at": "2026-10-22 23:30:21",
+   "partners_joined": 0,
+   "inquiries_count": 4,
+   "sort_key": 7
+  },
+  {
+   "id": 6,
+   "owner_id": 7,
+   "unit_id": 6,
+   "room_id": 15,
+   "kind": "room",
+   "partners_needed": 1,
+   "traits": [
+    "طبيب/ة",
+    "غير مدخن",
+    "هادئ"
+   ],
+   "age_from": 24,
+   "age_to": 36,
+   "available_from": null,
+   "status": "active",
+   "views": 111,
+   "published_at": "2026-10-25 23:30:21",
+   "created_at": "2026-10-25 23:30:21",
+   "partners_joined": 0,
+   "inquiries_count": 5,
+   "sort_key": 4
+  },
+  {
+   "id": 9,
+   "owner_id": 8,
+   "unit_id": 9,
+   "room_id": null,
+   "kind": "apartment",
+   "partners_needed": 2,
+   "traits": [
+    "غير مدخن",
+    "موظف"
+   ],
+   "age_from": 24,
+   "age_to": 38,
+   "available_from": null,
+   "status": "active",
+   "views": 80,
+   "published_at": "2026-10-26 23:30:21",
+   "created_at": "2026-10-26 23:30:21",
+   "partners_joined": 1,
+   "inquiries_count": 4,
+   "sort_key": 0
+  },
+  {
+   "id": 7,
+   "owner_id": 8,
+   "unit_id": 7,
+   "room_id": 18,
+   "kind": "room",
+   "partners_needed": 1,
+   "traits": [
+    "موظف",
+    "غير مدخن"
+   ],
+   "age_from": 25,
+   "age_to": 40,
+   "available_from": null,
+   "status": "active",
+   "views": 177,
+   "published_at": "2026-10-23 23:30:21",
+   "created_at": "2026-10-23 23:30:21",
+   "partners_joined": 0,
+   "inquiries_count": 8,
+   "sort_key": 6
+  },
+  {
+   "id": 8,
+   "owner_id": 9,
+   "unit_id": 8,
+   "room_id": 20,
+   "kind": "room",
+   "partners_needed": 1,
+   "traits": [
+    "معلم/ة",
+    "هادئ"
+   ],
+   "age_from": 23,
+   "age_to": 40,
+   "available_from": null,
+   "status": "active",
+   "views": 45,
+   "published_at": "2026-10-21 23:30:21",
+   "created_at": "2026-10-21 23:30:21",
+   "partners_joined": 0,
+   "inquiries_count": 1,
+   "sort_key": 8
+  }
+ ],
+ "listingExtras": {
+  "1": {
+   "nearest_metro": [
+    {
+     "name": "د. سليمان الحبيب",
+     "name_en": "Dr. Sulaiman Al Habib Group",
+     "lines": [
+      "1"
+     ],
+     "distance_km": 2.8
+    },
+    {
+     "name": "مركز الملك عبدالله المالي",
+     "name_en": "King Abdullah Financial District",
+     "lines": [
+      "1",
+      "4",
+      "6"
+     ],
+     "distance_km": 5.7
+    },
+    {
+     "name": "الربيع",
+     "name_en": "Ar Rabi",
+     "lines": [
+      "4",
+      "6"
+     ],
+     "distance_km": 6.2
+    }
+   ],
+   "occupants": []
+  },
+  "2": {
+   "nearest_metro": [],
+   "occupants": []
+  },
+  "3": {
+   "nearest_metro": [],
+   "occupants": []
+  },
+  "4": {
+   "nearest_metro": [
+    {
+     "name": "محطة جامعة الاميره نوره 1",
+     "name_en": "PNU 1",
+     "lines": [
+      "4"
+     ],
+     "distance_km": 3.8
+    },
+    {
+     "name": "محطة جامعة الاميره نوره 2",
+     "name_en": "PNU 2",
+     "lines": [
+      "4"
+     ],
+     "distance_km": 3.8
+    },
+    {
+     "name": "طريق عثمان بن عفان",
+     "name_en": "Uthman Bin Affan Road",
+     "lines": [
+      "4",
+      "6"
+     ],
+     "distance_km": 4
+    }
+   ],
+   "occupants": []
+  },
+  "5": {
+   "nearest_metro": [],
+   "occupants": []
+  },
+  "6": {
+   "nearest_metro": [],
+   "occupants": []
+  },
+  "7": {
+   "nearest_metro": [
+    {
+     "name": "مكتبة الملك فهد",
+     "name_en": "King Fahad Library",
+     "lines": [
+      "1"
+     ],
+     "distance_km": 0.4
+    },
+    {
+     "name": "بنك البلاد",
+     "name_en": "Bank Al Bilad",
+     "lines": [
+      "1"
+     ],
+     "distance_km": 0.4
+    },
+    {
+     "name": "مصرف الانماء",
+     "name_en": "Al Inma Bank",
+     "lines": [
+      "1"
+     ],
+     "distance_km": 1.2
+    }
+   ],
+   "occupants": []
+  },
+  "8": {
+   "nearest_metro": [],
+   "occupants": []
+  },
+  "9": {
+   "nearest_metro": [
+    {
+     "name": "الورود",
+     "name_en": "Al Wurud",
+     "lines": [
+      "2"
+     ],
+     "distance_km": 1
+    },
+    {
+     "name": "حي الملك فهد 2",
+     "name_en": "King Fahad District 2",
+     "lines": [
+      "1"
+     ],
+     "distance_km": 1.1
+    },
+    {
+     "name": "حي الملك فهد",
+     "name_en": "King Fahad District",
+     "lines": [
+      "1"
+     ],
+     "distance_km": 1.4
+    }
+   ],
+   "occupants": [
+    {
+     "job": "محلل مالي",
+     "age_band": "30–34"
+    }
+   ]
+  }
+ },
+ "photos": [],
+ "favorites": [],
+ "bookings": [],
+ "payments": [],
+ "photo_jobs": [],
+ "conversations": [
+  {
+   "id": 1,
+   "listing_id": 9,
+   "request_id": null,
+   "booking_id": null,
+   "user_a": 10,
+   "user_b": 8,
+   "last_message_at": "2026-10-27 23:58:19",
+   "created_at": "2026-10-27 23:58:19"
+  }
+ ],
+ "messages": [
+  {
+   "id": 1,
+   "conversation_id": 1,
+   "sender_id": 10,
+   "body": "هل الغرفة متاحة؟",
+   "blocked": 0,
+   "block_reason": null,
+   "created_at": "2026-10-27 23:58:19",
+   "read_at": null
+  },
+  {
+   "id": 2,
+   "conversation_id": 1,
+   "sender_id": 10,
+   "body": "[محجوب] [محجوب]كلمني",
+   "blocked": 1,
+   "block_reason": "phone_number,asks_for_number",
+   "created_at": "2026-10-27 23:58:19",
+   "read_at": null
+  },
+  {
+   "id": 3,
+   "conversation_id": 1,
+   "sender_id": 10,
+   "body": "[محجوب] [محجوب]كلمني",
+   "blocked": 1,
+   "block_reason": "phone_number,asks_for_number",
+   "created_at": "2026-10-27 23:58:19",
+   "read_at": null
+  },
+  {
+   "id": 4,
+   "conversation_id": 1,
+   "sender_id": 10,
+   "body": "[محجوب] [محجوب]كلمني",
+   "blocked": 1,
+   "block_reason": "phone_number,asks_for_number",
+   "created_at": "2026-10-27 23:58:19",
+   "read_at": null
+  }
+ ],
+ "notifications": [
+  {
+   "id": 1,
+   "user_id": 10,
+   "type": "report_received",
+   "title": "استلمنا بلاغك",
+   "body": "سيراجعه فريق الثقة والأمان خلال ٢٤ ساعة ويصلك الرد هنا.",
+   "link": "/notifications",
+   "ref_table": null,
+   "ref_id": null,
+   "read_at": "2026-10-28 00:27:15",
+   "created_at": "2026-10-27 23:58:05"
+  },
+  {
+   "id": 2,
+   "user_id": 10,
+   "type": "suspension",
+   "title": "تم رفع تعليق المراسلة",
+   "body": "نذكّرك: كل التواصل يتم داخل المنصة فقط.",
+   "link": "/messages",
+   "ref_table": null,
+   "ref_id": null,
+   "read_at": "2026-10-28 00:27:15",
+   "created_at": "2026-10-27 23:58:05"
+  },
+  {
+   "id": 3,
+   "user_id": 8,
+   "type": "inquiry",
+   "title": "استفسار جديد من أحمد",
+   "body": "هل الغرفة متاحة؟",
+   "link": "/messages/1",
+   "ref_table": "conversations",
+   "ref_id": 1,
+   "read_at": null,
+   "created_at": "2026-10-27 23:58:19"
+  },
+  {
+   "id": 4,
+   "user_id": 10,
+   "type": "blocked_attempt",
+   "title": "تم حجب رسالتك",
+   "body": "تبادل أرقام الجوال أو وسائل التواصل الخارجية غير مسموح. كل التواصل داخل المنصة لحمايتك.",
+   "link": "/messages",
+   "ref_table": null,
+   "ref_id": null,
+   "read_at": "2026-10-28 00:27:15",
+   "created_at": "2026-10-27 23:58:19"
+  },
+  {
+   "id": 5,
+   "user_id": 8,
+   "type": "message",
+   "title": "رسالة جديدة من أحمد",
+   "body": "[محجوب] [محجوب]كلمني",
+   "link": "/messages/1",
+   "ref_table": "conversations",
+   "ref_id": 1,
+   "read_at": null,
+   "created_at": "2026-10-27 23:58:19"
+  },
+  {
+   "id": 6,
+   "user_id": 10,
+   "type": "blocked_attempt",
+   "title": "تم حجب رسالتك",
+   "body": "تبادل أرقام الجوال أو وسائل التواصل الخارجية غير مسموح. كل التواصل داخل المنصة لحمايتك.",
+   "link": "/messages",
+   "ref_table": null,
+   "ref_id": null,
+   "read_at": "2026-10-28 00:27:15",
+   "created_at": "2026-10-27 23:58:19"
+  },
+  {
+   "id": 7,
+   "user_id": 8,
+   "type": "message",
+   "title": "رسالة جديدة من أحمد",
+   "body": "[محجوب] [محجوب]كلمني",
+   "link": "/messages/1",
+   "ref_table": "conversations",
+   "ref_id": 1,
+   "read_at": null,
+   "created_at": "2026-10-27 23:58:19"
+  },
+  {
+   "id": 8,
+   "user_id": 10,
+   "type": "blocked_attempt",
+   "title": "تم حجب رسالتك",
+   "body": "تبادل أرقام الجوال أو وسائل التواصل الخارجية غير مسموح. كل التواصل داخل المنصة لحمايتك.",
+   "link": "/messages",
+   "ref_table": null,
+   "ref_id": null,
+   "read_at": "2026-10-28 00:27:15",
+   "created_at": "2026-10-27 23:58:19"
+  },
+  {
+   "id": 9,
+   "user_id": 10,
+   "type": "suspension",
+   "title": "تم تعليق المراسلة لمدة ٤٨ ساعة",
+   "body": "تكرار محاولات تبادل أرقام الجوال (٣ محاولات خلال ٧ أيام). يمكنك متابعة حجوزاتك، لكن إرسال الرسائل متوقف مؤقتاً.",
+   "link": "/trust",
+   "ref_table": null,
+   "ref_id": null,
+   "read_at": "2026-10-28 00:27:15",
+   "created_at": "2026-10-27 23:58:19"
+  },
+  {
+   "id": 10,
+   "user_id": 8,
+   "type": "message",
+   "title": "رسالة جديدة من أحمد",
+   "body": "[محجوب] [محجوب]كلمني",
+   "link": "/messages/1",
+   "ref_table": "conversations",
+   "ref_id": 1,
+   "read_at": null,
+   "created_at": "2026-10-27 23:58:19"
+  },
+  {
+   "id": 11,
+   "user_id": 10,
+   "type": "suspension",
+   "title": "تم رفع تعليق المراسلة",
+   "body": "نذكّرك: كل التواصل يتم داخل المنصة فقط.",
+   "link": "/messages",
+   "ref_table": null,
+   "ref_id": null,
+   "read_at": "2026-10-28 00:27:15",
+   "created_at": "2026-10-27 23:58:20"
+  }
+ ],
+ "inquiries": [
+  {
+   "id": 1,
+   "listing_id": 9,
+   "user_id": 10,
+   "message": "هل الغرفة متاحة؟",
+   "created_at": "2026-10-27 23:58:19",
+   "conversation_id": 1
+  }
+ ],
+ "reports": [
+  {
+   "id": 1,
+   "reporter_id": 10,
+   "target_type": "listing",
+   "target_id": 9,
+   "reason": "off_platform",
+   "details": "طلب مني تحويل خارج المنصة",
+   "status": "open",
+   "admin_note": null,
+   "created_at": "2026-10-27 23:58:05",
+   "resolved_at": null
+  }
+ ],
+ "blocked": [
+  {
+   "id": 1,
+   "user_id": 10,
+   "context": "message",
+   "reason": "phone_number,asks_for_number",
+   "snippet": "[محجوب] [محجوب]كلمني",
+   "created_at": "2026-10-27 23:58:19"
+  },
+  {
+   "id": 2,
+   "user_id": 10,
+   "context": "message",
+   "reason": "phone_number,asks_for_number",
+   "snippet": "[محجوب] [محجوب]كلمني",
+   "created_at": "2026-10-27 23:58:19"
+  },
+  {
+   "id": 3,
+   "user_id": 10,
+   "context": "message",
+   "reason": "phone_number,asks_for_number",
+   "snippet": "[محجوب] [محجوب]كلمني",
+   "created_at": "2026-10-27 23:58:19"
+  }
+ ],
+ "requests": [
+  {
+   "id": 1,
+   "user_id": null,
+   "name": "نواف",
+   "gender": "m",
+   "age": null,
+   "job": null,
+   "city": "الرياض",
+   "districts": null,
+   "budget_max": 1600,
+   "move_date": null,
+   "duration_months": null,
+   "room_pref": "أي نوع",
+   "traits": [],
+   "notes": "قريب من المترو",
+   "contact": "nawaf@example.com",
+   "status": "active",
+   "views": 9,
+   "created_at": "2026-10-28 00:27:36"
+  }
+ ],
+ "request_messages": [],
+ "outbox": [],
+ "sessions": {}
+}
