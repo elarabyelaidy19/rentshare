@@ -4,6 +4,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { db, save, flush, STATE, hashPassword } = require('./lib/db');
 const { handle, HttpError } = require('./lib/api');
+const control = require('./lib/control');
 
 const PORT = Number(process.env.PORT) || 3000;
 const HOST = process.env.HOST || '0.0.0.0';
@@ -17,6 +18,9 @@ if (process.env.ADMIN_PASSWORD) {
 } else if (PROD) {
   console.warn('WARNING: ADMIN_PASSWORD is not set; the admin account keeps its seed password.');
 }
+
+control.migrate();
+if (PROD && !(process.env.CONTROL_EMAIL && process.env.CONTROL_PASSWORD)) console.warn('WARNING: CONTROL_EMAIL / CONTROL_PASSWORD are not set; the /control panel is disabled.');
 
 if (process.env.LOCK_DEMO_ACCOUNTS === 'true') {
   const demo = db.users.filter((u) => /@demo\.sa$/i.test(u.email));
@@ -35,6 +39,8 @@ const SECURITY_HEADERS = {
   ...(PROD ? { 'Strict-Transport-Security': 'max-age=31536000; includeSubDomains' } : {}),
 };
 const COOKIE = 'rs_sid';
+const CONTROL_COOKIE = 'rs_ctl';
+const CONTROL_DIR = path.join(PUBLIC, 'control');
 const MAX_BODY = 25 * 1024 * 1024;
 
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon' };
@@ -64,6 +70,7 @@ const handleApi = async (req, res, url) => {
   const cookies = readCookies(req);
   const sid = cookies[COOKIE];
   const userId = sid && db.sessions[sid];
+  const ctlToken = cookies[CONTROL_COOKIE];
   const setCookie = [];
   const secure = PROD || String(req.headers['x-forwarded-proto']).startsWith('https') ? '; Secure' : '';
   const ctx = {
@@ -72,7 +79,16 @@ const handleApi = async (req, res, url) => {
     path: url.pathname,
     query: url.searchParams,
     origin: `${String(req.headers['x-forwarded-proto']).startsWith('https') ? 'https' : 'http'}://${req.headers.host}`,
-    user: userId ? db.users.find((u) => u.id === userId) || null : null,
+    user: userId ? db.users.find((u) => u.id === userId && !u.disabled) || null : null,
+    controlToken: ctlToken || null,
+    controlLogin(token, maxAge) {
+      this.controlToken = token;
+      setCookie.push(`${CONTROL_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${maxAge}${secure}`);
+    },
+    controlLogout() {
+      this.controlToken = null;
+      setCookie.push(`${CONTROL_COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${secure}`);
+    },
     body: {},
     raw: null,
     login(u) {
@@ -111,6 +127,8 @@ const server = http
     if (url.pathname.startsWith('/api/')) return handleApi(req, res, url);
     if (url.pathname.startsWith('/static/')) return serveFile(res, PUBLIC, url.pathname);
     if (url.pathname.startsWith('/uploads/')) return serveFile(res, UPLOADS, url.pathname.slice('/uploads/'.length));
+    if (url.pathname === '/control' || url.pathname === '/control/') return send(res, 200, fs.readFileSync(path.join(CONTROL_DIR, 'index.html')), MIME['.html'], { 'X-Robots-Tag': 'noindex, nofollow', 'X-Frame-Options': 'DENY' });
+    if (url.pathname.startsWith('/control/')) return serveFile(res, CONTROL_DIR, url.pathname.slice('/control'.length));
     if (url.pathname === '/favicon.ico') return serveFile(res, PUBLIC, '/static/favicon.svg');
     send(res, 200, fs.readFileSync(path.join(PUBLIC, 'index.html')), MIME['.html']);
   })
