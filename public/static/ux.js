@@ -1,4 +1,4 @@
-/* RentShare — UX layer: one-click demo account fill on the login page */
+/* ShareRent — UX layer: one-click demo account fill on the login page */
 document.addEventListener('click', (e) => {
   const b = e.target.closest('#login-form .alert.info b[dir="ltr"]');
   if (!b) return;

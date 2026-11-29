@@ -1,4 +1,4 @@
-/* RentShare — frontend core: helpers, auth state, nav, routing, shared components */
+/* ShareRent — frontend core: helpers, auth state, nav, routing, shared components */
 window.RS = (() => {
   'use strict';
   const $app = document.getElementById('app');
@@ -161,8 +161,8 @@ window.RS = (() => {
     return `<svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true"><path d="M3 37 V15 a8 8 0 0 1 16 0 V37 Z" fill="${a}"/><path d="M21 37 V15 a8 8 0 0 1 16 0 V37 Z" fill="${b}"/><circle cx="15" cy="26" r="1.8" fill="${k}"/><circle cx="25" cy="26" r="1.8" fill="${k}"/></svg>`;
   };
   const Logo = ({ size = 22, dark = false, ar = true } = {}) => `
-    <span class="logo ${dark ? 'dark' : ''}" aria-label="RentShare · رينت شير">${MarkDoors(size * 1.25, dark)}
-      <span class="logo-text"><span class="wordmark" style="font-size:${size}px">rent<span class="dot">·</span>share</span>${ar ? `<span class="logo-ar" style="font-size:${Math.round(size * 0.44)}px">رينت شير</span>` : ''}</span></span>`;
+    <span class="logo ${dark ? 'dark' : ''}" aria-label="ShareRent · شير رنت">${MarkDoors(size * 1.25, dark)}
+      <span class="logo-text"><span class="wordmark" style="font-size:${size}px">share<span class="dot">·</span>rent</span>${ar ? `<span class="logo-ar" style="font-size:${Math.round(size * 0.44)}px">شير رنت</span>` : ''}</span></span>`;
   // Real photo if available, otherwise the design placeholder
   const boxStyle = (hgt, r) => (hgt != null || r != null) ? ` style="${hgt != null ? `height:${hgt}px;` : ''}${r != null ? `border-radius:${r}px` : ''}"` : '';
   const Img = (url, alt, hgt, r, tone, label) => url ? `<img class="img" src="${esc(url)}" alt="${esc(alt || '')}" loading="lazy"${boxStyle(hgt, r)}>` : Ph(label, hgt, r, tone);
@@ -184,7 +184,7 @@ window.RS = (() => {
     return osm;
   };
   const GenderBadge = (g) => `<span class="gbadge ${g === 'f' ? 'f' : 'm'}">${g === 'f' ? 'للبنات' : 'للشباب'}</span>`;
-  const ProBadge = (big) => `<span class="probadge ${big ? 'big' : ''}">تصوير رينت شير</span>`;
+  const ProBadge = (big) => `<span class="probadge ${big ? 'big' : ''}">تصوير شير رنت</span>`;
   const Verified = () => `<span class="vbadge">مؤجر موثّق</span>`;
   const KindBadge = (l) => l.kind === 'apartment' ? `<span class="kbadge apt">شقة كاملة · ${fmt(l.bedrooms)} غرف</span>` : `<span class="kbadge">غرفة في شقة مشتركة</span>`;
   const Slots = (l) => {
@@ -196,9 +196,9 @@ window.RS = (() => {
 
   const TabBar = () => {
     const u = user(); const p = location.pathname;
-    const items = !u ? [['/', 'search', 'استكشف'], ['/map', 'map', 'الخريطة'], ['/requests', 'message', 'الطلبات'], ['/login', 'user', 'دخول']]
+    const items = !u ? [['/', 'search', 'استكشف'], ['/map', 'map', 'الخريطة'], ['/requests/new', 'message', 'اطلب سكن'], ['/login', 'user', 'دخول']]
       : u.role === 'tenant' ? [['/', 'search', 'استكشف'], ['/favorites', 'heart', 'المفضلة'], ['/my/bookings', 'key', 'حجوزاتي'], ['/messages', 'message', 'الوارد', 'msgs'], ['/profile', 'user', 'حسابي']]
-      : u.role === 'owner' ? [['/', 'search', 'استكشف'], ['/dashboard', 'dashboard', 'لوحتي'], ['/requests', 'clipboard', 'الطلبات'], ['/messages', 'message', 'الوارد', 'msgs'], ['/profile', 'user', 'حسابي']]
+      : u.role === 'owner' ? [['/', 'search', 'استكشف'], ['/dashboard', 'dashboard', 'لوحتي'], ['/post/owner', 'plus', 'أضف إعلان'], ['/messages', 'message', 'الوارد', 'msgs'], ['/profile', 'user', 'حسابي']]
       : [['/', 'search', 'استكشف'], ['/admin', 'shield', 'الإدارة'], ['/dashboard', 'dashboard', 'لوحتي'], ['/messages', 'message', 'الوارد', 'msgs'], ['/profile', 'user', 'حسابي']];
     const active = (href) => href === '/' ? (p === '/' || p.startsWith('/browse') || p.startsWith('/listing')) : href === '/messages' ? (p.startsWith('/messages') || p.startsWith('/notifications')) : p.startsWith(href);
     return `<nav class="tabbar" aria-label="تنقل سريع">${items.map(([href, ic, label, badge]) => `<a href="${href}" class="${active(href) ? 'on' : ''}"${active(href) ? ' aria-current="page"' : ''}>${icon(ic, 24)}<span>${label}</span>${badge ? `<span class="badge-n hide" data-badge="${badge}">0</span>` : ''}</a>`).join('')}</nav>`;
@@ -210,17 +210,17 @@ window.RS = (() => {
     const promo = META.promo && META.promo.active ? `<div class="launch-bar">${icon('tag', 14)}<span><b>${esc(META.promo.label)}</b> · عمولة الحجز <s>${fmt(META.fees.commission_list)}</s> <b>${fmt(META.fees.commission)} ر.س</b></span><span class="lb-more">· باقات الملاك بخصم يصل إلى ٦٠٪ · عرض طلب السكن <b>مجاني</b></span></div>` : '';
     const tab = (href, on, label, art) => `<a href="${href}" class="nav-tab ${on ? 'on' : ''}"${on ? ' aria-current="page"' : ''}>${art}<span>${label}</span></a>`;
     const host = !u ? `<a class="host-link" href="/post/owner">اعرض غرفتك</a>`
-      : u.role === 'tenant' ? `<a class="host-link" href="/requests/new">اعرض طلبك مجاناً</a>`
+      : u.role === 'tenant' ? `<a class="host-link" href="/requests/new">اطلب سكن</a>`
       : page === 'dashboard' ? `<a class="host-link" href="/browse">التبديل إلى التصفّح</a>` : `<a class="host-link" href="/dashboard">لوحة المالك</a>`;
     return promo + `
     <header class="nav nav--${mode}" id="site-nav">
       <div class="wrap wide nav-in">
-        <a class="brand" href="/" aria-label="رينت شير — الرئيسية">${Logo({ size: 21, ar: false })}</a>
+        <a class="brand" href="/" aria-label="شير رنت — الرئيسية">${Logo({ size: 21, ar: false })}</a>
         <div class="nav-center">
           <nav class="nav-tabs" aria-label="التنقل الرئيسي">
             ${tab('/browse', page === 'home' || page === 'browse', 'الغرف', TAB_ART.rooms)}
             ${tab('/map', page === 'map', 'الخريطة', TAB_ART.map)}
-            ${tab('/requests', page === 'requests', 'طلبات السكن', TAB_ART.requests)}
+            ${tab('/requests/new', page === 'requests', 'اطلب سكن', TAB_ART.requests)}
           </nav>
           <a class="nav-pill" id="nav-pill" href="/browse" aria-label="ابدأ البحث عن سكن">
             <span class="np-mob">${icon('search', 18)}<span><b>ابحث عن سكن</b><small>أي مدينة · غرفة أو شقة</small></span></span>
@@ -232,6 +232,7 @@ window.RS = (() => {
           ${host}
           ${u ? `<a class="nav-icon ${page === 'messages' ? 'on' : ''}" href="/messages" aria-label="الرسائل" title="الرسائل">${icon('message', 20)}<span class="badge-n hide" data-badge="msgs">0</span></a>
           <a class="nav-icon ${page === 'notifications' ? 'on' : ''}" href="/notifications" aria-label="الإشعارات" title="الإشعارات">${icon('bell', 20)}<span class="badge-n hide" data-badge="bell">0</span></a>` : ''}
+          <button type="button" class="lang-top" data-lang-toggle data-no-tr aria-label="${document.documentElement.lang === 'en' ? 'العربية' : 'English'}" title="${document.documentElement.lang === 'en' ? 'العربية' : 'English'}">${icon('globe', 18)}<span>${document.documentElement.lang === 'en' ? 'ع' : 'EN'}</span></button>
           <button type="button" class="menu-btn" id="user-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${u ? 'قائمة الحساب — ' + esc(u.name) : 'القائمة'}">${icon('menu', 16)}<span class="menu-av ${u ? 'in' : ''} ${u && u.gender === 'f' ? 'f' : ''}">${u ? esc(u.name[0]) : icon('user', 17)}</span><span class="menu-dot hide" data-badge="any"></span></button>
         </div>
       </div>
@@ -277,13 +278,12 @@ window.RS = (() => {
         a('/messages', 'الرسائل', true, cnt(lastCounts.unread_messages)) + a('/notifications', 'الإشعارات', true, cnt(lastCounts.unread))
           + (u.role === 'tenant' ? a('/my/bookings', 'حجوزاتي', true) + a('/favorites', 'المفضلة', true) : a('/dashboard', 'لوحة المالك', true) + a('/post/owner', 'اعرض غرفة جديدة', true)),
         (u.role === 'admin' ? a('/admin', 'إدارة المنصة') : '') + (u.role === 'tenant' ? a('/my/requests', 'طلباتي') + a('/my/alerts', 'تنبيهات الغرف') : a('/plans', 'الأسعار') + a('/photography', 'خدمة التصوير', false, '<span class="soon-pill sm">قريباً</span>') + a('/favorites', 'المفضلة') + a('/my/alerts', 'تنبيهات الغرف')) + a('/profile', 'ملفي الشخصي'),
-        a('/map', 'البحث على الخريطة') + a('/requests', 'طلبات السكن') + a('/trust', 'الثقة والأمان'),
-        `<a href="#" data-lang-toggle role="menuitem" data-no-tr><span>${document.documentElement.lang === 'en' ? 'العربية' : 'English'}</span></a><a href="#" id="logout-link" role="menuitem"><span>تسجيل الخروج</span></a>`,
+        a('/map', 'البحث على الخريطة') + (u.role === 'tenant' ? a('/requests/new', 'اطلب سكن') : '') + a('/trust', 'الثقة والأمان'),
+        `<a href="#" id="logout-link" role="menuitem"><span>تسجيل الخروج</span></a>`,
       ].filter(Boolean).join(sep) : [
         a('/login', 'تسجيل الدخول', true) + a('/register', 'إنشاء حساب'),
-        a('/requests/new', 'اعرض طلبك مجاناً') + a('/post/owner', 'اعرض غرفتك') + a('/photography', 'خدمة التصوير', false, '<span class="soon-pill sm">قريباً</span>') + a('/plans', 'الأسعار'),
+        a('/requests/new', 'اطلب سكن') + a('/post/owner', 'اعرض غرفتك') + a('/photography', 'خدمة التصوير', false, '<span class="soon-pill sm">قريباً</span>') + a('/plans', 'الأسعار'),
         a('/map', 'البحث على الخريطة') + a('/guides', 'الدليل') + a('/trust', 'الثقة والأمان'),
-        `<a href="#" data-lang-toggle role="menuitem" data-no-tr><span>${document.documentElement.lang === 'en' ? 'العربية' : 'English'}</span></a>`,
       ].join(sep);
       document.getElementById('site-nav').appendChild(m);
       btn.setAttribute('aria-expanded', 'true');
@@ -318,12 +318,12 @@ window.RS = (() => {
       <div class="wrap wide">
         <div class="foot-grid">
           ${col('الدعم', [['/trust', 'الثقة والأمان'], ['/report', 'الدعم والإبلاغ'], ['/refunds', 'سياسة الاسترداد'], ['/guides', 'دليل السكن المشترك']])}
-          ${col('للملاك', [['/post/owner', 'اعرض غرفتك'], ['/for-owners', 'لماذا رينت شير'], ['/plans', 'الأسعار'], ['/photography', 'خدمة التصوير (قريباً)']])}
-          ${col('رينت شير', [['/browse', 'تصفّح الغرف'], ['/map', 'البحث على الخريطة'], ['/requests', 'طلبات السكن'], ['/requests/new', 'اعرض طلبك مجاناً']])}
+          ${col('للملاك', [['/post/owner', 'اعرض غرفتك'], ['/for-owners', 'لماذا شير رنت'], ['/plans', 'الأسعار'], ['/photography', 'خدمة التصوير (قريباً)']])}
+          ${col('شير رنت', [['/browse', 'تصفّح الغرف'], ['/map', 'البحث على الخريطة'], ['/requests/new', 'اطلب سكن وخلّنا نرشّح لك']])}
         </div>
         <div class="foot-bottom">
-          <div class="foot-legal"><span>© ٢٠٢٦ رينت شير</span><span aria-hidden="true">·</span><a href="/terms">الشروط</a><span aria-hidden="true">·</span><a href="/privacy">الخصوصية</a><span aria-hidden="true">·</span><span>بيانات الخرائط © OpenStreetMap</span></div>
-          <div class="foot-loc"><button type="button" class="lang-btn" data-lang-toggle data-no-tr>${icon('globe', 16)} ${document.documentElement.lang === 'en' ? 'العربية' : 'English'}</button><span>ر.س SAR</span></div>
+          <div class="foot-legal"><span>© ٢٠٢٦ شير رنت</span><span aria-hidden="true">·</span><a href="/terms">الشروط</a><span aria-hidden="true">·</span><a href="/privacy">الخصوصية</a><span aria-hidden="true">·</span><span>بيانات الخرائط © OpenStreetMap</span></div>
+          <div class="foot-loc"><span>ر.س SAR</span></div>
         </div>
       </div>
     </footer>`;
@@ -348,7 +348,7 @@ window.RS = (() => {
         ${pill}
         <button type="button" class="heart-btn ${saved ? 'on' : ''}" data-fav="${l.id}" aria-pressed="${!!saved}" title="${saveLabel}" aria-label="${saveLabel}">${icon('heart', 24)}</button>
         <button type="button" class="cmp-btn ${inCmp ? 'on' : ''}" data-cmp="${l.id}" aria-pressed="${!!inCmp}" title="أضف للمقارنة" aria-label="أضف للمقارنة">${icon('scale', 15)}</button>
-        ${l.pro && l.verified ? `<span class="card-pro">${icon('camera', 13)}تصوير رينت شير</span>` : ''}
+        ${l.pro && l.verified ? `<span class="card-pro">${icon('camera', 13)}تصوير شير رنت</span>` : ''}
         ${feat}${l.video ? `<span class="card-video" title="فيه فيديو">${icon('camera', 13)}فيديو</span>` : ''}
       </div>
       <div class="card-body">
@@ -385,7 +385,7 @@ window.RS = (() => {
   // Shared form bits
   const PayMethods = (pay) => META.payment_mode !== 'sandbox' ? `
     <div class="pay-tap"><div class="pay-logos"><span>مدى</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>STC Pay</span></div>
-      <p class="fine">${icon('lock', 14)} بتنتقل لصفحة الدفع الآمنة من ${META.payment_provider === 'moyasar' ? 'ميسّر (Moyasar)' : 'Tap'}، وتختار طريقة الدفع هناك. بيانات بطاقتك ما تمر على رينت شير.</p>
+      <p class="fine">${icon('lock', 14)} بتنتقل لصفحة الدفع الآمنة من ${META.payment_provider === 'moyasar' ? 'ميسّر (Moyasar)' : 'Tap'}، وتختار طريقة الدفع هناك. بيانات بطاقتك ما تمر على شير رنت.</p>
       ${META.payment_mode === 'test' ? `<div class="alert warn">${icon('alert', 18)}<span>وضع الاختبار: استخدم بطاقات الاختبار من ${META.payment_provider === 'moyasar' ? 'Moyasar' : 'Tap'} — ما يُخصم أي مبلغ حقيقي.</span></div>` : ''}</div>` : `
     <div class="paym" id="pay-methods" role="radiogroup">
       ${[['mada', 'مدى'], ['apple', 'Apple Pay'], ['stc', 'STC Pay'], ['card', 'بطاقة ائتمانية']].map(([k, n]) => `<button type="button" role="radio" aria-checked="${pay === k}" class="pm ${pay === k ? 'on' : ''}" data-pay="${k}"><span class="radio"></span>${n}</button>`).join('')}
@@ -418,8 +418,8 @@ window.RS = (() => {
     let list = photos.slice();
     const paint = () => {
       el.innerHTML = `<div class="uploader">
-        <label class="drop" id="${containerId}-drop">${icon('camera', 28)}<b>اسحب الصور هنا أو اضغط للاختيار</b> <span class="muted">(JPG · PNG · WebP · HEIC — حتى ٨ ميجابايت، ${fmt(15 - list.length)} متبقية · تُضغط وتُوسم بعلامة rent·share تلقائياً)</span><input type="file" multiple accept="image/*" hidden></label>
-        <div class="thumbs" id="${containerId}-thumbs">${list.map((p) => `<div class="thumb" data-id="${p.id}"><img src="${esc(p.url)}" alt="">${p.is_cover ? '<span class="cover-tag">الغلاف</span>' : ''}${p.pro ? '<span class="pro-tag">تصوير رينت شير</span>' : ''}<div class="acts">${p.is_cover ? '' : `<button type="button" data-cover="${p.id}">غلاف</button>`}${rooms.length ? `<select class="sel-sm" data-room-of="${p.id}" style="flex:1;padding:4px;font-size:11px"><option value="">عام</option>${rooms.map((r) => `<option value="${r.id}" ${p.room_id === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select>` : ''}<button type="button" class="del" data-del="${p.id}">حذف</button></div></div>`).join('')}</div>
+        <label class="drop" id="${containerId}-drop">${icon('camera', 28)}<b>اسحب الصور هنا أو اضغط للاختيار</b> <span class="muted">(JPG · PNG · WebP · HEIC — حتى ٨ ميجابايت، ${fmt(15 - list.length)} متبقية · تُضغط وتُوسم بعلامة share·rent تلقائياً)</span><input type="file" multiple accept="image/*" hidden></label>
+        <div class="thumbs" id="${containerId}-thumbs">${list.map((p) => `<div class="thumb" data-id="${p.id}"><img src="${esc(p.url)}" alt="">${p.is_cover ? '<span class="cover-tag">الغلاف</span>' : ''}${p.pro ? '<span class="pro-tag">تصوير شير رنت</span>' : ''}<div class="acts">${p.is_cover ? '' : `<button type="button" data-cover="${p.id}">غلاف</button>`}${rooms.length ? `<select class="sel-sm" data-room-of="${p.id}" style="flex:1;padding:4px;font-size:11px"><option value="">عام</option>${rooms.map((r) => `<option value="${r.id}" ${p.room_id === r.id ? 'selected' : ''}>${esc(r.name)}</option>`).join('')}</select>` : ''}<button type="button" class="del" data-del="${p.id}">حذف</button></div></div>`).join('')}</div>
         ${!list.length ? '<p class="fine">بدون صور يظهر إعلانك بصورة رمزية — الإعلانات المصوّرة تجذب حجوزات أكثر.</p>' : ''}</div>`;
       const drop = document.getElementById(containerId + '-drop'), input = drop.querySelector('input');
       input.addEventListener('change', () => upload(input.files));
@@ -430,14 +430,14 @@ window.RS = (() => {
       el.querySelectorAll('[data-del]').forEach((b) => b.addEventListener('click', async () => { if (!confirm('حذف الصورة؟')) return; try { await api(`/api/owner/photos/${b.dataset.del}`, { method: 'DELETE' }); list = list.filter((p) => p.id !== +b.dataset.del); if (list.length && !list.some((p) => p.is_cover)) list[0].is_cover = true; paint(); onChange && onChange(list); } catch (e) { toast(errMsg(e), 'err'); } }));
       el.querySelectorAll('[data-room-of]').forEach((sel) => sel.addEventListener('change', async () => { try { await post(`/api/owner/photos/${sel.dataset.roomOf}`, { room_id: sel.value ? +sel.value : null }, 'PATCH'); toast('تم', 'ok'); } catch (e) { toast(errMsg(e), 'err'); } }));
     };
-    // Client-side: downscale to ≤1600px, re-encode JPEG (faster uploads on mobile) and bake a «rent·share» watermark so photos can't be reused on other platforms unmarked.
+    // Client-side: downscale to ≤1600px, re-encode JPEG (faster uploads on mobile) and bake a «share·rent» watermark so photos can't be reused on other platforms unmarked.
     const prepareImage = (file) => new Promise((resolve) => {
       if (!/^image\/(jpeg|png|webp)$/.test(file.type) || !window.createImageBitmap) return resolve(file);
       createImageBitmap(file).then((bmp) => {
         const MAX = 1600; const sc = Math.min(1, MAX / Math.max(bmp.width, bmp.height)); const w = Math.round(bmp.width * sc), h = Math.round(bmp.height * sc);
         const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const ctx = cv.getContext('2d'); ctx.drawImage(bmp, 0, 0, w, h);
         const fs = Math.max(14, Math.round(w / 38)); ctx.font = `600 ${fs}px "Readex Pro", sans-serif`; ctx.textBaseline = 'bottom'; ctx.textAlign = 'left';
-        const label = 'rent·share'; const pad = Math.round(fs * 0.8); const tw = ctx.measureText(label).width;
+        const label = 'share·rent'; const pad = Math.round(fs * 0.8); const tw = ctx.measureText(label).width;
         ctx.fillStyle = 'rgba(14,42,43,.45)'; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(pad - fs * 0.5, h - pad - fs * 1.35, tw + fs, fs * 1.6, fs * 0.5) : ctx.rect(pad - fs * 0.5, h - pad - fs * 1.35, tw + fs, fs * 1.6); ctx.fill();
         ctx.fillStyle = '#F6F5F1'; ctx.fillText(label, pad, h - pad);
         cv.toBlob((b) => resolve(b ? new File([b], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' }) : file), 'image/jpeg', 0.86);

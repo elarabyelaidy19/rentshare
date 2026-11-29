@@ -1,4 +1,4 @@
-/* RentShare private control panel */
+/* ShareRent private control panel */
 (() => {
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -268,6 +268,8 @@
           ? [['التواصل', r.contact], ['المدينة', r.city], ['الأحياء', Array.isArray(r.districts) ? r.districts.join('، ') : r.districts], ['الميزانية', r.budget_max ? fmt(r.budget_max) + ' ريال' : null], ['نوع الغرفة', r.room_pref], ['تاريخ الانتقال', r.move_date], ['المدة', r.duration_months ? fmt(r.duration_months) + ' شهر' : null], ['العمر', r.age], ['الوظيفة', r.job], ['الصفات', (r.traits || []).join('، ')], ['ملاحظات', r.notes], ['مشاهدات', fmt(r.views)], ['حالة الطلب', r.status === 'active' ? 'نشط' : 'مقفول'], ['بحساب؟', r.account ? `نعم · ${r.email || ''}` : 'لا، من الرابط'], ['تاريخ الطلب', dstr(r.created_at)]]
           : [['الإعلان', r.listing_title], ['الإيميل', r.email], ['الرسالة', r.message], ['التاريخ', dstr(r.created_at)]];
       body = `<div class="row" style="justify-content:space-between"><h2>${esc(l.name)}</h2><button class="ghost sm" data-act="closeDrawer">إغلاق</button></div><div class="row">${srcTag(l)} ${stageTag(l)}</div><p class="small" style="margin:0;color:var(--head)">${esc(l.reason)}</p>${kv(rows)}
+        ${l.kind === 'r' ? `<h3 style="margin:8px 0 0">رشّح له سكن</h3><p class="small" style="margin:0">الطلب ما يظهر للعامة. اللي تختاره يوصله إشعار${r.account ? ' في حسابه' : ''} وإيميل على ${esc(r.contact || '')}. والإعلانات الجديدة المطابقة توصله تلقائياً.</p>
+          ${(r.matches || []).length ? `<div class="sugg">${r.matches.map((m) => `<div class="sugg-row"><div><a href="/listing/${m.id}" target="_blank" rel="noopener"><b>${esc(m.kind === 'apartment' ? 'شقة مع شركاء' : m.room)} · ${esc(m.area)}</b></a><div class="small">${fmt(m.price)} ريال${m.fits ? ' · <span class="st ok">يطابق طلبه</span>' : ' · خارج ميزانيته أو نوعه'}</div></div>${m.suggested ? '<span class="st info">اترشّح</span>' : m.sent ? '<span class="st vio">وصله تلقائياً</span>' : ''}<button class="${m.suggested ? 'ghost' : 'ok'} sm" data-act="suggest" data-id="${r.id}" data-listing="${m.id}">${m.suggested ? 'رشّح تاني' : 'رشّح'}</button></div>`).join('')}</div>` : '<p class="small">مفيش إعلانات منشورة في مدينته وقسمه دلوقتي.</p>'}` : ''}
         <label>ملاحظاتك الخاصة (محدش بيشوفها غيرك)<textarea id="leadNote">${esc(l.lead.note || '')}</textarea></label><div class="row"><button data-act="saveNote" data-key="${esc(l.key)}">حفظ الملاحظة</button>${l.lead.at ? `<span class="small">آخر تحديث ${ago(ts(l.lead.at))}</span>` : ''}</div>`;
     } else {
       const l = S.data.listings.find((x) => x.id === S.drawer.id); if (!l) return '';
@@ -285,7 +287,7 @@
 
   /* ---------- shell ---------- */
   const renderLogin = (msg) => {
-    $('#app').innerHTML = `<div class="login"><form id="loginForm" novalidate><div class="logo" style="color:var(--head)"><span class="dot"></span>RentShare · لوحة التحكم</div><h1>دخول لوحة التحكم</h1><p class="small" style="margin:0">اللوحة دي ليك إنت بس. الدخول بالإيميل وكلمة المرور الخاصين بيها.</p>
+    $('#app').innerHTML = `<div class="login"><form id="loginForm" novalidate><div class="logo" style="color:var(--head)"><span class="dot"></span>ShareRent · لوحة التحكم</div><h1>دخول لوحة التحكم</h1><p class="small" style="margin:0">اللوحة دي ليك إنت بس. الدخول بالإيميل وكلمة المرور الخاصين بيها.</p>
       ${S.me && !S.me.enabled ? '<p class="msg">اللوحة لسه مش مفعّلة على الخادم. ضيف CONTROL_EMAIL و CONTROL_PASSWORD في إعدادات البيئة وأعد التشغيل.</p>' : ''}
       <label>الإيميل<input id="lEmail" type="email" dir="ltr" autocomplete="username" required></label><label>كلمة المرور<input id="lPass" type="password" dir="ltr" autocomplete="current-password" required></label><p class="msg" id="lMsg">${esc(msg || '')}</p><button type="submit" id="lBtn">دخول</button><a class="small" href="/">ارجع للمنصة</a></form></div>`;
     $('#loginForm').addEventListener('submit', async (e) => {
@@ -330,14 +332,14 @@
     const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const lines = [head.map(q).join(',')].concat(rows.map((l) => [l.srcLabel, l.name, l.contact, l.listing, l.city, l.kind === 'b' ? (BST[l.status] || [l.status])[0] : '', l.stage, l.reason, l.lead.note, l.match ?? '', new Date(l.at).toISOString().slice(0, 16).replace('T', ' ')].map(q).join(',')));
     const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `rentshare-clients-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `sharerent-clients-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
 
   const download = (name, head, rows) => {
     const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const lines = [head.map(q).join(',')].concat(rows.map((r) => r.map(q).join(',')));
     const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `rentshare-${name}-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `sharerent-${name}-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
   const csvListings = () => download('listings', ['رقم', 'الإعلان', 'المدينة', 'الحي', 'النوع', 'المالك', 'إيميل المالك', 'السعر', 'الحالة', 'مدفوع حتى', 'مميّز حتى', 'مشاهدات', 'استفسارات', 'تاريخ الإنشاء'],
     S.data.listings.map((l) => [l.id, l.title, l.city, l.district, l.kind === 'apartment' ? 'شقة كاملة' : 'غرفة', l.owner_name, l.owner_email, l.price, (LST[l.display_status] || [l.display_status])[0], l.paid_until || '', l.featured_until || '', l.views, l.inquiries, l.created_at]));
@@ -389,6 +391,7 @@
         S.armed = null; act(() => api(`/api/control/users/${id}`, { method: 'PATCH', body: { disabled: t.dataset.v === '1' } }), t.dataset.v === '1' ? 'اتوقف الحساب' : 'اتفعّل الحساب'); break;
       case 'csv': csv(); break;
       case 'csvListings': csvListings(); break;
+      case 'suggest': act(() => api(`/api/control/requests/${id}/suggest`, { method: 'POST', body: { listing_id: +t.dataset.listing } }), 'اتبعت الترشيح'); break;
       case 'csvUsers': csvUsers(); break;
       case 'csvPayments': csvPayments(); break;
       case 'feature': act(() => api(`/api/control/listings/${id}/feature`, { method: 'POST', body: { days: +t.dataset.days } }), +t.dataset.days ? 'الإعلان صار مميّز ٧ أيام' : 'اتلغى التمييز'); break;

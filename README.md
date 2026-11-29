@@ -1,6 +1,6 @@
-# RentShare clone
+# ShareRent clone
 
-A working local copy of RentShare (رينت شير) — shared-housing marketplace (Arabic, RTL).
+A working local copy of ShareRent (شير رنت) — shared-housing marketplace (Arabic, RTL).
 The frontend is the original vanilla-JS SPA; the backend is a dependency-free Node server that
 re-implements the API with a JSON-file database seeded from the live site's data.
 

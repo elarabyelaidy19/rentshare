@@ -1,4 +1,4 @@
-/* RentShare — notifications inbox + in-platform messaging (phone numbers are blocked server-side) */
+/* ShareRent — notifications inbox + in-platform messaging (phone numbers are blocked server-side) */
 (() => {
   'use strict';
   const { fmt, esc, icon, fmtDT, api, post, user, toast, errMsg, route, go, mount, loadingPage, requireLogin, GenderBadge, Verified, Status, Nav, bindNav, Footer, refreshCounts } = RS;

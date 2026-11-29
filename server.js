@@ -21,6 +21,8 @@ if (process.env.ADMIN_PASSWORD) {
 
 control.migrate();
 require('./lib/wesal').migrate();
+// expiries and reminders also run every 15 minutes, not only when someone opens a page
+setInterval(() => { try { require('./lib/wesal').sweep(); } catch (e) { console.error('sweep failed', e.message); } }, 15 * 60e3).unref();
 if (PROD && !(process.env.CONTROL_EMAIL && process.env.CONTROL_PASSWORD)) console.warn('WARNING: CONTROL_EMAIL / CONTROL_PASSWORD are not set; the /control panel is disabled.');
 
 if (process.env.LOCK_DEMO_ACCOUNTS === 'true') {
@@ -151,7 +153,7 @@ const server = http
     if (url.pathname === '/favicon.ico') return serveFile(res, PUBLIC, '/static/favicon.svg');
     send(res, 200, fs.readFileSync(path.join(PUBLIC, 'index.html')), MIME['.html']);
   })
-  .listen(PORT, HOST, () => console.log(`RentShare running on http://${HOST}:${PORT}`));
+  .listen(PORT, HOST, () => console.log(`ShareRent running on http://${HOST}:${PORT}`));
 
 const shutdown = (sig) => {
   console.log(`${sig} received, shutting down`);

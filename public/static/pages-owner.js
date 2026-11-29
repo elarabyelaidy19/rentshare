@@ -1,4 +1,4 @@
-/* RentShare — owner pages: plans/subscribe, post (unit+rooms+listing), dashboard, admin */
+/* ShareRent — owner pages: plans/subscribe, post (unit+rooms+listing), dashboard, admin */
 (() => {
   'use strict';
   const { fmt, esc, icon, todayPlus, fmtDate, fmtDT, api, post, META, user, toast, errMsg, route, go, replace, mount, loadingPage, requireLogin, requireRole, Nav, bindNav, Footer, Status, Verified, PayMethods, Price, PromoTag, Prog, chips, mkField, captureFields, requireFields, confirmPayment, Uploader } = RS;
@@ -69,180 +69,7 @@
     paint();
   });
 
-  // ---------- OWNER POST FLOW: unit → rooms & shares → listing (publish with plan check) ----------
-  route('/post', () => go('/post/owner'));
-  route('/post/:role', async (r) => {
-    if (r.role === 'seeker') return go('/browse');
-    if (!requireLogin()) return;
-    const u = user();
-    if (u.role === 'tenant') { mount(Nav('post') + `<main class="wrap post"><div class="success"><h1>حساب مالك مطلوب</h1><p>نشر الغرف متاح لحسابات الملاك فقط. حسابك الحالي مستأجر — تقدر تنشئ حساب مالك ببريد آخر.</p><div class="row"><a class="btn" href="/register?role=owner">حساب مالك جديد</a><a class="btn ghost" href="/browse">تصفّح الغرف</a></div></div></main>` + Footer()); bindNav(); return; }
-    loadingPage();
-    let dash; try { dash = await api('/api/owner/dashboard'); } catch (e) { return RS.errorPage(e); }
-    const sub = dash.subscription;
-    const st = { step: 0, mode: dash.units.length ? 'existing' : 'new', unitId: dash.units[0]?.id || null, g: u.gender || 'm', am: ['مكيف'], traits: ['غير مدخن'], kind: 'room', roomId: null, partners: 1, ownerRoomId: null, photo: false, photoSlot: '', pay: 'mada', busy: false, bills: [], feature: false,
-      fields: { city: META.cities[0], bedrooms: 3, bathrooms: 2, total_rent: 5400, photoDate: todayPlus(2) }, rooms: [], result: null };
-    const F = mkField(st);
-    const steps = ['الشقة والغرف', 'الإعلان', 'النشر'];
-    const coveredBySub = (need) => !!(sub.plan && ['active', 'expiring'].includes(sub.status) && sub.used + need <= sub.roomLimit);
-    const unit = () => dash.units.find((x) => x.id === st.unitId);
-    const ensureRooms = () => { const n = Math.max(1, Math.min(12, +st.fields.bedrooms || 1)); while (st.rooms.length < n) st.rooms.push({ name: `غرفة ${st.rooms.length + 1}`, room_type: st.rooms.length === 0 ? 'غرفة ماستر' : 'غرفة مفردة', share: 0, private_bath: st.rooms.length === 0 }); st.rooms.length = n; };
-    const evenSplit = () => { ensureRooms(); const total = +st.fields.total_rent || 0, n = st.rooms.length; const base = Math.floor(total / n); st.rooms.forEach((rm, i) => (rm.share = base)); st.rooms[0].share += total - base * n; };
-    const sharesSum = () => st.rooms.reduce((s, rm) => s + (+rm.share || 0), 0);
-    if (st.mode === 'new') evenSplit();
-
-    const body = () => {
-      if (st.step === 0) {
-        if (st.mode === 'existing') return `
-          <h2>اختر الشقة</h2><p class="muted">تقدر تنشر غرفة من شقة موجودة أو تضيف شقة جديدة.</p>
-          <div class="room-pick" data-units>${dash.units.map((x) => `<button type="button" class="pm ${st.unitId === x.id ? 'on' : ''}" data-v="${x.id}"><span><span class="radio"></span> <b>${esc(x.title)}</b> <small>${esc(x.district)}، ${esc(x.city)} · ${fmt(x.bedrooms)} غرف / ${fmt(x.bathrooms)} حمام</small></span><span><b>${fmt(x.total_rent)} ر.س</b> <small>إجمالي</small></span></button>`).join('')}</div>
-          <button type="button" class="btn ghost" id="new-unit">${icon('plus', 16)}إضافة شقة جديدة</button>`;
-        return `
-          <h2>تفاصيل الشقة</h2><p class="muted">أدخل الإيجار الإجمالي، ثم وزّعه على الغرف — التوزيع غير المتساوي مسموح (الماستر أغلى مثلاً).</p>
-          ${dash.units.length ? '<button type="button" class="btn ghost sm" id="pick-existing">اختيار شقة موجودة بدلاً من ذلك</button>' : ''}
-          <div class="fld"><label>القسم</label><div class="seg" data-seg="g"><button type="button" data-v="m" class="${st.g === 'm' ? 'on' : ''}">شباب</button><button type="button" data-v="f" class="${st.g === 'f' ? 'on' : ''}">بنات</button></div></div>
-          ${F.inp('title', 'عنوان الشقة', 'placeholder="مثال: شقة الملقا — ٣ غرف" required')}
-          <div class="two">${F.sel('city', 'المدينة', META.cities)}${F.inp('district', 'الحي', 'placeholder="مثال: حي الملقا" required')}</div>
-          <div class="two">${F.inp('bedrooms', 'عدد الغرف', 'type="number" min="1" max="12" required')}${F.inp('bathrooms', 'عدد الحمامات', 'type="number" min="1" max="8" required')}</div>
-          <div class="two">${F.inp('total_rent', 'الإيجار الإجمالي الشهري (ريال)', 'type="number" min="300" inputmode="numeric" required')}${F.inp('size_m2', 'المساحة م² (اختياري)', 'type="number" inputmode="numeric"')}</div>
-          <div class="fld"><label>تحديد الموقع على الخريطة <span class="muted">(اختياري — يُظهر إعلانك في البحث بالخريطة وقرب المترو)</span></label>
-            <div class="geo-search"><input class="sel-sm" id="u-geo" style="width:100%" placeholder="ابحث عن الحي أو الشارع…" autocomplete="off"><div class="geo-results" id="u-geo-res" style="display:none"></div></div>
-            <div id="u-geo-pick" class="src">${st.fields.lat ? `${icon('pin', 14)} ${esc(st.fields.geo_label || '')} (${(+st.fields.lat).toFixed(4)}, ${(+st.fields.lng).toFixed(4)})` : 'لم يُحدَّد موقع — لن يظهر الإعلان على الخريطة'}</div></div>
-          <div class="fld"><label>حصص الغرف من الإيجار</label>
-            <div class="share-split" id="shares">${st.rooms.map((rm, i) => `<div class="share-row"><div style="display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center"><input class="sel-sm" data-rn="${i}" value="${esc(rm.name)}" placeholder="اسم الغرفة"><select class="sel-sm" data-rt="${i}">${META.roomTypes.map((t) => `<option ${rm.room_type === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select><label class="chip" style="display:flex;gap:6px;align-items:center;font-size:12px"><input type="checkbox" data-rb="${i}" ${rm.private_bath ? 'checked' : ''}> حمام خاص</label></div><input class="sel-sm" type="number" data-rs="${i}" value="${rm.share}" min="0"></div>`).join('')}
-            <div class="share-total ${sharesSum() === +st.fields.total_rent ? 'ok' : 'bad'}"><span>المجموع</span><b>${fmt(sharesSum())} / ${fmt(st.fields.total_rent)} ر.س ${sharesSum() === +st.fields.total_rent ? '✓' : '— يجب أن يساوي الإيجار الإجمالي'}</b></div>
-            <button type="button" class="btn ghost sm" id="even-split">توزيع متساوٍ</button></div></div>
-          <div class="fld"><label>المميزات</label>${chips(META.amenities, st.am, 'am')}</div>
-          ${F.ta('about', 'عن السكن', 'عرّف بالسكن والساكنين الحاليين…')}`;
-      }
-      if (st.step === 1) {
-        const un = unit(); const rooms = un ? un.rooms : st.rooms.map((rm, i) => ({ ...rm, id: -(i + 1), status: 'available' }));
-        const avail = rooms.filter((x) => x.status === 'available');
-        return `
-          <h2>ماذا تنشر؟</h2>
-          <div class="choice" data-kind><button type="button" class="addon ${st.kind === 'room' ? 'on' : ''}" data-v="room"><span class="chk">${st.kind === 'room' ? icon('check', 14) : ''}</span><span class="addon-t"><b>غرفة واحدة في شقة مشتركة</b><small>تحسب غرفة واحدة من باقتك. مناسب لما يكون باقي الشقة مسكون.</small></span></button><button type="button" class="addon ${st.kind === 'apartment' ? 'on' : ''}" data-v="apartment"><span class="chk">${st.kind === 'apartment' ? icon('check', 14) : ''}</span><span class="addon-t"><b>شقة كاملة — أبحث عن شركاء</b><small>تحدّد عدد الشركاء المطلوبين؛ كل شريك يحجز غرفة بحصّتها. تحسب بعدد الشركاء من باقتك.</small></span></button></div>
-          ${st.kind === 'room' ? `<div class="fld"><label>الغرفة المعروضة</label><div class="room-pick" data-rooms>${rooms.map((rm) => `<button type="button" class="pm ${st.roomId === rm.id ? 'on' : ''}" data-v="${rm.id}" ${rm.status !== 'available' ? 'disabled' : ''}><span><span class="radio"></span> <b>${esc(rm.name)}</b> <small>${esc(rm.room_type)}${rm.private_bath ? ' · حمام خاص' : ''}</small></span><span><b>${fmt(rm.share)} ر.س</b> ${rm.status !== 'available' ? Status(rm.status) : ''}</span></button>`).join('')}</div>${!avail.length ? '<div class="alert warn">كل الغرف محجوزة أو مؤجرة — غيّر حالة غرفة من لوحة المالك أولاً.</div>' : ''}</div>`
-          : `<div class="two"><div class="fld"><label>عدد الشركاء المطلوبين</label><select name="partners" id="partners-sel">${avail.map((_, i) => `<option value="${i + 1}" ${st.partners === i + 1 ? 'selected' : ''}>${fmt(i + 1)}</option>`).join('')}</select></div><div class="fld"><label>هل ستسكن معهم؟</label><select id="owner-room"><option value="">لا — الشقة كلها للشركاء</option>${avail.map((rm) => `<option value="${rm.id}" ${st.ownerRoomId === rm.id ? 'selected' : ''}>نعم، في ${esc(rm.name)}</option>`).join('')}</select></div></div>
-             <div class="inline-note">${icon('bulb', 18)}<span>الأماكن المتبقية تظهر للباحثين وتتحدّث تلقائياً. عند اكتمال الشركاء يتحوّل الإعلان إلى «مكتمل» ويختفي من نتائج المتاح.</span></div>`}
-          <div class="fld"><label>المواصفات المطلوبة في الشريك</label>${chips(META.traits, st.traits, 'traits')}</div>
-          <div class="two">${F.inp('age_from', 'العمر من', 'type="number" min="16" max="90" placeholder="22"')}${F.inp('age_to', 'إلى', 'type="number" min="16" max="90" placeholder="35"')}</div>
-          ${F.inp('available_from', 'متاحة من تاريخ', `type="date" min="${todayPlus(0)}"`)}
-          <div class="two">${F.sel('min_months', 'أقل مدة سكن', [['', 'بدون حد أدنى'], ['3', '٣ أشهر'], ['6', '٦ أشهر'], ['12', 'سنة']])}<div class="fld"><label>الفواتير المشمولة في الإيجار</label>${chips(META.bills || [], st.bills, 'bills')}</div></div>
-          <div class="fld"><label>الصور والفيديو</label><div class="choice"><button type="button" class="addon on" disabled><span class="chk">${icon('check', 14)}</span><span class="addon-t"><b>أرفع صوري بنفسي</b><small>حتى ١٥ صورة، وفيديو للشقة من لوحة المالك.</small></span><span class="addon-p">مجاناً</span></button><button type="button" class="addon soon" disabled aria-disabled="true"><span class="chk"></span><span class="addon-t"><b>تصوير احترافي من رينت شير</b><small>الخدمة متوقفة مؤقتاً.</small></span><span class="addon-p"><span class="soon-pill">قريباً</span></span></button></div>
-          ${un ? `<div id="post-uploader" style="margin-top:8px"></div>` : `<div class="inline-note" style="margin-top:8px">${icon('camera', 18)}<span>بعد حفظ الشقة في الخطوة الأخيرة تقدر ترفع صورها مباشرة من شاشة النجاح أو من لوحة المالك.</span></div>`}</div>
-          <div class="inline-note">${icon('lock', 18)}<span>ما نطلب رقم جوالك ولا نعرضه — طلبات الحجز توصلك في لوحة المالك وتوافق عليها بضغطة.</span></div>`;
-      }
-      // step 2: publish
-      const need = st.kind === 'room' ? 1 : st.partners;
-      const covered = coveredBySub(need);
-      return `
-        <h2>النشر</h2>
-        <div class="match-box">
-          <div class="match-head"><span>رسوم الإعلان</span><b>${covered ? 'مشمول في اشتراكك' : `${fmt(META.fees.listing)} ر.س`}</b></div>
-          <p class="fine">${covered ? `عندك اشتراك «${esc(sub.plan.name)}» ساري — الإعلان ينشر بدون رسوم لين ينتهي الاشتراك.` : META.review ? `ما تدفع شي الحين. فريق المنصة يراجع إعلانك، وبعد الموافقة تدفع ${fmt(META.fees.listing)} ر.س وينتشر ${fmt(META.fees.listing_days)} يوم.` : `يظهر إعلانك ${fmt(META.fees.listing_days)} يوم بعد الدفع.`}</p>
-        </div>
-        <div class="choice"><button type="button" class="addon ${st.feature ? 'on' : ''}" data-feature><span class="chk">${st.feature ? icon('check', 14) : ''}</span><span class="addon-t"><b>ميّز الإعلان</b><small>يظهر أول النتائج وفي الصفحة الرئيسية ${fmt(META.fees.featured_days)} أيام. ${META.review ? 'تقدر تميّزه من لوحتك بعد ما يتنشر.' : ''}</small></span><span class="addon-p">${fmt(META.fees.featured)} ر.س</span></button></div>`;
-    };
-    const Success = () => `<main class="wrap post"><div class="success wide"><div class="ok-dot">${icon('check', 30)}</div><h1>${st.result.status === 'active' ? 'تم نشر إعلانك!' : st.result.status === 'pending_review' ? 'إعلانك وصل للمراجعة' : st.result.status === 'awaiting_payment' ? 'إعلانك محفوظ — باقي الدفع' : 'تم حفظ الإعلان كمسودة'}</h1><p>${st.result.status === 'pending_review' ? `فريق المنصة بيراجع الإعلان. أول ما يتوافق عليه يوصلك إشعار، تدفع ${fmt(META.fees.listing)} ر.س من لوحة المالك، وينتشر ${fmt(META.fees.listing_days)} يوم.` : st.result.status === 'active' ? `إعلانك ظاهر الآن في ${st.g === 'f' ? 'قسم البنات' : 'قسم الشباب'} لمدة ${fmt(META.fees.listing_days)} يوم. أول ما يحجز مستأجر يوصلك طلبه في لوحة المالك مع نسبة التطابق وعندك ٤٨ ساعة توافق أو ترفض.` : st.result.status === 'awaiting_payment' ? `ادفع رسوم الإعلان (${fmt(META.fees.listing)} ر.س) من لوحة المالك ← الإعلانات عشان ينتشر.` : 'انشره من لوحة المالك متى ما جهزت.'}</p>${!st.photo ? `<div style="text-align:right;margin-bottom:24px"><h3 class="sub-h" style="margin-top:0">أضف صور الشقة الآن</h3><div id="success-uploader"></div></div>` : ''}<div class="row">${st.result.status === 'awaiting_payment' ? `<button type="button" class="btn" data-pay-listing="${st.result.id}">ادفع ${fmt(META.fees.listing)} ريال وانشر</button>` : ''}<a class="btn ${st.result.status === 'awaiting_payment' ? 'ghost' : ''}" href="/dashboard/listings">لوحة المالك</a>${st.result.id && st.result.status === 'active' ? `<a class="btn ghost" href="/listing/${st.result.id}">عرض الإعلان</a>` : ''}</div></div></main>`;
-
-    const paint = () => {
-      if (st.step === 3) { mount(Nav('post') + Success() + Footer()); bindNav(); const u2 = unit(); if (document.getElementById('success-uploader') && u2) Uploader('success-uploader', u2.id, u2.photos || [], u2.rooms || []); window.scrollTo(0, 0); return; }
-      const need = st.kind === 'room' ? 1 : st.partners; const covered = coveredBySub(need); const feeNow = META.review ? 0 : (covered ? 0 : META.fees.listing) + (st.feature ? META.fees.featured : 0);
-      mount(Nav('post') + `
-      <main class="wrap post" id="post-page">
-        <div class="post-head"><div><span class="eyebrow">للملاك</span><h1>اعرض غرفتك أو شقتك</h1></div>${Prog(steps, st.step)}</div>
-        <div class="post-grid">
-          <form class="form" id="post-form" novalidate>${body()}
-            <div class="form-nav">${st.step > 0 ? '<button type="button" class="btn ghost" data-nav="prev">السابق</button>' : ''}${st.step < 2 ? '<button type="submit" class="btn">التالي</button>' : `<button type="button" class="btn ghost" id="save-draft" ${st.busy ? 'disabled' : ''}>حفظ كمسودة</button><button type="submit" class="btn" ${st.busy ? 'disabled' : ''}>${st.busy ? 'جارٍ الإرسال…' : covered ? 'انشر الإعلان' : META.review ? 'أرسل الإعلان للمراجعة' : `ادفع ${fmt(META.fees.listing)} ريال وانشر`}</button>`}</div>
-          </form>
-          <aside class="summary" id="post-summary"><span class="eyebrow">ملخص</span><h3>${st.kind === 'apartment' ? 'إعلان شقة كاملة + شركاء' : 'إعلان غرفة'}</h3>
-            <div class="sum-row"><span>القسم</span><b>${(unit() ? unit().gender : st.g) === 'f' ? 'البنات' : 'الشباب'}</b></div>
-            <div class="sum-row"><span>الشقة</span><b>${esc(unit() ? unit().title : st.fields.title || '—')}</b></div>
-            <div class="sum-row"><span>الإيجار الإجمالي</span><b>${fmt(unit() ? unit().total_rent : st.fields.total_rent)} ر.س</b></div>
-            ${st.kind === 'apartment' ? `<div class="sum-row"><span>الشركاء المطلوبون</span><b>${fmt(st.partners)}</b></div>` : ''}
-            <div class="sum-row"><span>رسوم الإعلان (${fmt(META.fees.listing_days)} يوم)</span><b>${covered ? 'مشمول في اشتراكك' : fmt(META.fees.listing) + ' ر.س' + (META.review ? ' بعد الموافقة' : '')}</b></div>
-            ${st.feature ? `<div class="sum-row"><span>تمييز (${fmt(META.fees.featured_days)} أيام)</span><b>${META.review ? 'بعد النشر' : fmt(META.fees.featured) + ' ر.س'}</b></div>` : ''}
-            <div class="tags">${st.traits.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div>
-            <div class="sum-total"><span>تدفع الآن</span><b>${fmt(feeNow)} ريال</b></div><p class="fine">بدون عمولة على الإيجار${META.review ? ' · تدفع بعد موافقة الإدارة' : ''}</p></aside>
-        </div></main>` + Footer());
-      bindNav(); bind(); window.scrollTo(0, 0);
-    };
-
-    const submit = async (publish) => {
-      st.busy = true; paint();
-      try {
-        let unitId = st.unitId;
-        if (st.mode === 'new') {
-          const created = await post('/api/owner/units', { title: st.fields.title, gender: st.g, city: st.fields.city, district: st.fields.district, bedrooms: +st.fields.bedrooms, bathrooms: +st.fields.bathrooms, total_rent: +st.fields.total_rent, size_m2: st.fields.size_m2 ? +st.fields.size_m2 : undefined, amenities: st.am, about: st.fields.about, lat: st.fields.lat ? +st.fields.lat : undefined, lng: st.fields.lng ? +st.fields.lng : undefined, geo_source: st.fields.lat ? 'nominatim' : undefined, rooms: st.rooms.map((rm) => ({ name: rm.name, room_type: rm.room_type, share: +rm.share, private_bath: !!rm.private_bath })) });
-          unitId = created.unit.id; dash.units.unshift(created.unit); st.mode = 'existing'; st.unitId = unitId;
-          if (st.kind === 'room' && st.roomId < 0) st.roomId = created.unit.rooms[-st.roomId - 1]?.id;
-          if (st.ownerRoomId && st.ownerRoomId < 0) st.ownerRoomId = created.unit.rooms[-st.ownerRoomId - 1]?.id;
-        }
-        const l = await post('/api/owner/listings', { unit_id: unitId, kind: st.kind, room_id: st.roomId, partners_needed: st.partners, owner_room_id: st.ownerRoomId || undefined, traits: st.traits, age_from: st.fields.age_from ? +st.fields.age_from : undefined, age_to: st.fields.age_to ? +st.fields.age_to : undefined, available_from: st.fields.available_from || undefined, min_months: st.fields.min_months ? +st.fields.min_months : undefined, bills: st.bills, publish });
-        st.result = l;
-        if (publish && l.status === 'awaiting_payment') {
-          const paid = await RS.payFor(l.id, 'listing');
-          if (paid) st.result.status = paid.listing_status;
-        }
-        if (publish && st.feature && st.result.status === 'active') { const f = await RS.payFor(l.id, 'featured'); RS.afterPayToast(f, 'featured'); }
-        st.step = 3;
-      } catch (e) {
-        toast(errMsg(e), 'err');
-
-      }
-      st.busy = false; paint();
-    };
-
-    const bind = () => {
-      const form = document.getElementById('post-form');
-      const up = document.getElementById('post-uploader'); if (up && unit()) Uploader('post-uploader', unit().id, unit().photos || [], unit().rooms || [], (list) => { unit().photos = list; });
-      const ne = document.getElementById('new-unit'); if (ne) ne.addEventListener('click', () => { st.mode = 'new'; st.unitId = null; st.roomId = null; evenSplit(); paint(); });
-      const pe = document.getElementById('pick-existing'); if (pe) pe.addEventListener('click', () => { captureFields(st); st.mode = 'existing'; st.unitId = dash.units[0].id; paint(); });
-      const ev = document.getElementById('even-split'); if (ev) ev.addEventListener('click', () => { captureFields(st); evenSplit(); paint(); });
-      const sd = document.getElementById('save-draft'); if (sd) sd.addEventListener('click', () => submit(false));
-      const ps = document.getElementById('partners-sel'); if (ps) ps.addEventListener('change', (e) => { st.partners = +e.target.value; paint(); });
-      const orr = document.getElementById('owner-room'); if (orr) orr.addEventListener('change', (e) => { st.ownerRoomId = e.target.value ? +e.target.value : null; });
-      form.addEventListener('click', (e) => {
-        const un = e.target.closest('[data-units] .pm'); if (un) { st.unitId = +un.dataset.v; st.roomId = null; paint(); return; }
-        const segB = e.target.closest('[data-seg] button'); if (segB) { st.g = segB.dataset.v; captureFields(st); paint(); return; }
-        const chip = e.target.closest('[data-chips] .chip'); if (chip) { const key = chip.closest('[data-chips]').dataset.chips, v = chip.dataset.v; st[key] = st[key].includes(v) ? st[key].filter((x) => x !== v) : [...st[key], v]; captureFields(st); paint(); return; }
-        const kd = e.target.closest('[data-kind] .addon'); if (kd) { st.kind = kd.dataset.v; captureFields(st); paint(); return; }
-        const rm = e.target.closest('[data-rooms] .pm'); if (rm && !rm.disabled) { st.roomId = +rm.dataset.v; captureFields(st); paint(); return; }
-        const ft = e.target.closest('[data-feature]'); if (ft) { st.feature = !st.feature; paint(); return; }
-        const slot = e.target.closest('[data-slots] .chip'); if (slot) { st.photoSlot = slot.dataset.v; captureFields(st); paint(); return; }
-        const pm = e.target.closest('[data-pay]'); if (pm) { st.pay = pm.dataset.pay; paint(); return; }
-        if (e.target.closest('[data-nav="prev"]')) { captureFields(st); st.step--; paint(); }
-      });
-      form.addEventListener('input', (e) => {
-        const t = e.target;
-        if (t.dataset.rs !== undefined) { st.rooms[+t.dataset.rs].share = +t.value || 0; const tot = form.querySelector('.share-total'); const ok = sharesSum() === +st.fields.total_rent; tot.className = 'share-total ' + (ok ? 'ok' : 'bad'); tot.querySelector('b').textContent = `${fmt(sharesSum())} / ${fmt(st.fields.total_rent)} ر.س ${ok ? '✓' : '— يجب أن يساوي الإيجار الإجمالي'}`; }
-        if (t.dataset.rn !== undefined) st.rooms[+t.dataset.rn].name = t.value;
-      });
-      form.addEventListener('change', (e) => {
-        const t = e.target; captureFields(st);
-        if (t.dataset.rt !== undefined) st.rooms[+t.dataset.rt].room_type = t.value;
-        if (t.dataset.rb !== undefined) st.rooms[+t.dataset.rb].private_bath = t.checked;
-        if (t.name === 'bedrooms' || t.name === 'total_rent') { evenSplit(); paint(); }
-      });
-      // geocode for unit location
-      const g = document.getElementById('u-geo');
-      if (g) { let tm; g.addEventListener('input', () => { clearTimeout(tm); const v = g.value.trim(), box = document.getElementById('u-geo-res'); if (v.length < 3) { box.style.display = 'none'; return; } tm = setTimeout(async () => { box.style.display = 'block'; box.innerHTML = '<button disabled>جارٍ البحث…</button>'; try { const d = await api(`/api/geo/search?q=${encodeURIComponent(v)}&city=${encodeURIComponent(form.city.value)}`); box.innerHTML = d.results.length ? d.results.map((x, i) => `<button type="button" data-i="${i}">${esc(x.name)}</button>`).join('') : '<button disabled>لا توجد نتائج</button>'; box.querySelectorAll('[data-i]').forEach((b) => b.addEventListener('click', () => { const x = d.results[+b.dataset.i]; captureFields(st); st.fields.lat = x.lat; st.fields.lng = x.lng; st.fields.geo_label = x.name.split(',').slice(0, 2).join('،'); box.style.display = 'none'; paint(); })); } catch { box.innerHTML = '<button disabled>خدمة البحث غير متاحة</button>'; } }, 450); }); }
-      form.addEventListener('submit', (e) => {
-        e.preventDefault(); captureFields(st);
-        if (st.step === 0) {
-          if (st.mode === 'new') { if (!requireFields(['title', 'district', 'bedrooms', 'bathrooms', 'total_rent'])) return; if (sharesSum() !== +st.fields.total_rent) return toast('مجموع حصص الغرف يجب أن يساوي الإيجار الإجمالي', 'err'); }
-          else if (!st.unitId) return toast('اختر شقة', 'err');
-          st.step = 1; paint(); return;
-        }
-        if (st.step === 1) {
-          if (st.kind === 'room' && !st.roomId) return toast('اختر الغرفة المعروضة', 'err');
-
-          st.step = 2; paint(); return;
-        }
-        if (!st.busy) submit(true);
-      });
-    };
-    paint();
-  });
+  // the posting flow lives in pages-post.js
 
   // ---------- OWNER DASHBOARD ----------
   route('/dashboard', (r) => go('/dashboard/overview'));
@@ -283,7 +110,7 @@
         ${d.inquiries.length ? `<div class="panel"><h3>آخر الاستفسارات</h3>${d.inquiries.slice(0, 5).map((i) => `<div class="room-row" style="grid-template-columns:1fr auto"><div><b style="font-size:14px">${esc(i.from_name || 'مستأجر')}</b> <span class="muted">عن ${esc((listingOf(i.listing_id) ? kindLabel(listingOf(i.listing_id)) : 'إعلان'))}</span><div>${esc(i.message)}</div></div><span class="muted">${fmtDT(i.created_at)}</span></div>`).join('')}<a class="link" href="/messages">كل الرسائل والردود</a></div>` : ''}`,
       units: () => `
         <div class="panel"><div class="panel-head"><h3>الوحدات والغرف</h3><a class="btn sm" href="/post/owner">${icon('plus', 16)}إضافة شقة</a></div>
-        ${d.units.length ? d.units.map((u) => `<div class="unit-card" data-unit="${u.id}"><div class="unit-head"><div><h4>${esc(u.title)}</h4><div class="muted">${esc(u.district)}، ${esc(u.city)} · ${u.gender === 'f' ? 'بنات' : 'شباب'} · ${fmt(u.bedrooms)} غرف / ${fmt(u.bathrooms)} حمام${u.lat ? ' · على الخريطة' : ' · بدون موقع'}${u.pro_photos ? ' · تصوير رينت شير' : ''}</div></div><div class="price"><b>${fmt(u.total_rent)}</b><small>ر.س إجمالي</small></div></div>
+        ${d.units.length ? d.units.map((u) => `<div class="unit-card" data-unit="${u.id}"><div class="unit-head"><div><h4>${esc(u.title)}</h4><div class="muted">${esc(u.district)}، ${esc(u.city)} · ${u.gender === 'f' ? 'بنات' : 'شباب'} · ${fmt(u.bedrooms)} غرف / ${fmt(u.bathrooms)} حمام${u.lat ? ' · على الخريطة' : ' · بدون موقع'}${u.pro_photos ? ' · تصوير شير رنت' : ''}</div></div><div class="price"><b>${fmt(u.total_rent)}</b><small>ر.س إجمالي</small></div></div>
           <div class="share-split">${u.rooms.map((rm) => `<div class="room-row" style="grid-template-columns:1fr auto auto auto"><div><b>${esc(rm.name)}</b> <span class="muted">${esc(rm.room_type)}${rm.private_bath ? ' · حمام خاص' : ''}</span></div><input class="sel-sm" type="number" style="width:100px" data-share="${rm.id}" value="${rm.share}"> ${Status(rm.status)}<select class="sel-sm" data-room="${rm.id}"><option value="available" ${rm.status === 'available' ? 'selected' : ''}>متاحة</option><option value="reserved" ${rm.status === 'reserved' ? 'selected' : ''}>محجوزة</option><option value="rented" ${rm.status === 'rented' ? 'selected' : ''}>مؤجرة</option></select></div>`).join('')}
           <div class="share-total ok" id="tot-${u.id}"><span>مجموع الحصص</span><b>${fmt(u.rooms.reduce((s, x) => s + x.share, 0))} / ${fmt(u.total_rent)} ر.س</b></div><div class="actions"><button class="btn sm ghost" data-save-shares="${u.id}">حفظ توزيع الحصص</button></div></div>
           <div><h5 style="font-size:14px;font-weight:600;margin-bottom:8px">الصور (${fmt(u.photos.length)})</h5><div id="up-${u.id}"></div></div>
