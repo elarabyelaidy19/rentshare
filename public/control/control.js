@@ -25,10 +25,10 @@
   const BST = { pending_payment: ['لم يكمل الدفع', ''], pending_owner: ['بانتظار المالك', 'wait'], approved: ['وافق المالك', 'ok'], declined: ['رفض المالك', 'bad'], expired: ['انتهت المهلة', 'bad'], cancelled: ['ملغي', 'bad'], moved_in: ['تم الاستلام', 'vio'] };
   const ROLE = { tenant: 'مستأجر', owner: 'مالك', admin: 'مسؤول الموقع' };
   const st = (map, s) => { const x = map[s] || [s, '']; return `<span class="st ${x[1]}">${esc(x[0])}</span>`; };
-  const STAGEC = { 'مهتم': '#2563eb', 'دفع العمولة': '#b7791f', 'تم الحجز': '#0e9f6e', 'مغلقة': '#94a3b8' };
+  const STAGEC = { 'مهتم': '#0b766c', 'دفع العمولة': '#8f5200', 'تم الحجز': '#0e7c3a', 'مغلقة': '#929292' };
   const stageTag = (l) => `<span class="st" style="background:${STAGEC[l.stage]}22;color:${STAGEC[l.stage]}">${esc(l.stage)}</span>`;
-  const CH = ['#2563eb', '#0e9f6e', '#7c4dff', '#db2777'];
-  const SEQ = ['#e7f8f1', '#b5ead3', '#6fd3ab', '#22b07f', '#0b7a55'];
+  const CH = ['#0b766c', '#c2456b', '#8f5200', '#6a6a6a'];
+  const SEQ = ['#ebf6f4', '#d4ece8', '#7cc4b9', '#0e8576', '#075c54'];
 
   /* ---------- derived data ---------- */
   const leads = () => {
@@ -67,13 +67,13 @@
       const [x0, y0] = p(R, a0), [x1, y1] = p(R, a1), [x2, y2] = p(r, a1), [x3, y3] = p(r, a0);
       return `<path d="M${x0},${y0}A${R},${R} 0 ${big} 1 ${x1},${y1}L${x2},${y2}A${r},${r} 0 ${big} 0 ${x3},${y3}Z" fill="${d.c}"><title>${esc(d.k)}: ${d.v}</title></path>`;
     }).join('');
-    return `<div class="donut"><svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="${esc(center)}">${segs || '<circle cx="70" cy="70" r="49" fill="none" stroke="#e8edf3" stroke-width="18"/>'}<text x="70" y="68" text-anchor="middle" font-size="22" font-weight="700" fill="#06262d">${fmt(total)}</text><text x="70" y="86" text-anchor="middle" font-size="10" fill="#7a8696">${esc(center)}</text></svg><ul class="lg">${items.map((d) => `<li><i style="background:${d.c}"></i><span>${esc(d.k)}</span><b>${fmt(d.v)}</b><span class="small">${fmt(Math.round(d.v / tot * 100))}%</span></li>`).join('')}</ul></div>`;
+    return `<div class="donut"><svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="${esc(center)}">${segs || '<circle cx="70" cy="70" r="49" fill="none" stroke="#ebebeb" stroke-width="18"/>'}<text x="70" y="68" text-anchor="middle" font-size="22" font-weight="700" fill="#222">${fmt(total)}</text><text x="70" y="86" text-anchor="middle" font-size="10" fill="#929292">${esc(center)}</text></svg><ul class="lg">${items.map((d) => `<li><i style="background:${d.c}"></i><span>${esc(d.k)}</span><b>${fmt(d.v)}</b><span class="small">${fmt(Math.round(d.v / tot * 100))}%</span></li>`).join('')}</ul></div>`;
   };
   const heat = (times) => {
     const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], blocks = ['١٢ص–٦ص', '٦ص–١٢ظ', '١٢ظ–٦م', '٦م–١٢ص'], g = days.map(() => [0, 0, 0, 0]);
     times.forEach((t) => { if (!t) return; const d = new Date(t); g[d.getDay()][Math.floor(d.getHours() / 6)]++; });
     const mx = Math.max(1, ...g.flat());
-    return `<div class="heat"><span></span>${blocks.map((b) => `<span class="hh">${b}</span>`).join('')}${days.map((dn, i) => `<span class="hd">${dn}</span>${g[i].map((v, k) => `<span class="hc" style="background:${v ? SEQ[Math.min(4, 1 + Math.floor(v / mx * 3.99))] : '#f3f6f9'};color:${v / mx > 0.6 ? '#fff' : '#06262d'}" title="${dn} ${blocks[k]}: ${v}">${v ? fmt(v) : ''}</span>`).join('')}`).join('')}</div>`;
+    return `<div class="heat"><span></span>${blocks.map((b) => `<span class="hh">${b}</span>`).join('')}${days.map((dn, i) => `<span class="hd">${dn}</span>${g[i].map((v, k) => `<span class="hc" style="background:${v ? SEQ[Math.min(4, 1 + Math.floor(v / mx * 3.99))] : '#f7f7f7'};color:${v / mx > 0.6 ? '#fff' : '#222'}" title="${dn} ${blocks[k]}: ${v}">${v ? fmt(v) : ''}</span>`).join('')}`).join('')}</div>`;
   };
   const areaChart = (el, series, label) => {
     if (!el) return;
@@ -82,9 +82,9 @@
     const fx = (t) => new Date(t).toLocaleDateString('ar-EG', { day: 'numeric', month: 'short' });
     const line = series.map((d, i) => `${i ? 'L' : 'M'}${x(i).toFixed(1)},${y(d.v).toFixed(1)}`).join('');
     const area = line + `L${x(n - 1).toFixed(1)},${y(0)}L${x(0)},${y(0)}Z`;
-    const ticks = [0, nice / 4, nice / 2, nice * 3 / 4, nice].map((v) => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#e8edf3"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#7a8696">${v}</text>`).join('');
-    const every = Math.ceil(n / (W < 520 ? 4 : 7)), xl = series.map((d, i) => (i % every === 0 || i === n - 1 ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#7a8696">${esc(fx(d.t))}</text>` : '')).join('');
-    el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2563eb" stop-opacity=".22"/><stop offset="1" stop-color="#2563eb" stop-opacity="0"/></linearGradient></defs>${ticks}<path d="${area}" fill="url(#ga)"/><path d="${line}" fill="none" stroke="#2563eb" stroke-width="2" stroke-linejoin="round"/><line class="xh" y1="${pt}" y2="${H - pb}" stroke="#15295a" stroke-dasharray="3 3" opacity="0"/><circle class="xd" r="4.5" fill="#2563eb" stroke="#fff" stroke-width="2" opacity="0"/>${xl}</svg><div class="ttip" hidden></div>`;
+    const ticks = [0, nice / 4, nice / 2, nice * 3 / 4, nice].map((v) => `<line x1="${pl}" x2="${W - pr}" y1="${y(v)}" y2="${y(v)}" stroke="#ebebeb"/><text x="${pl - 6}" y="${y(v) + 4}" text-anchor="end" font-size="11" fill="#929292">${v}</text>`).join('');
+    const every = Math.ceil(n / (W < 520 ? 4 : 7)), xl = series.map((d, i) => (i % every === 0 || i === n - 1 ? `<text x="${x(i)}" y="${H - 6}" text-anchor="middle" font-size="11" fill="#929292">${esc(fx(d.t))}</text>` : '')).join('');
+    el.innerHTML = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}"><defs><linearGradient id="ga" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#0b766c" stop-opacity=".22"/><stop offset="1" stop-color="#0b766c" stop-opacity="0"/></linearGradient></defs>${ticks}<path d="${area}" fill="url(#ga)"/><path d="${line}" fill="none" stroke="#0b766c" stroke-width="2" stroke-linejoin="round"/><line class="xh" y1="${pt}" y2="${H - pb}" stroke="#075c54" stroke-dasharray="3 3" opacity="0"/><circle class="xd" r="4.5" fill="#0b766c" stroke="#fff" stroke-width="2" opacity="0"/>${xl}</svg><div class="ttip" hidden></div>`;
     const svg = el.querySelector('svg'), tt = el.querySelector('.ttip'), xh = el.querySelector('.xh'), xd = el.querySelector('.xd');
     const move = (e) => {
       const r = svg.getBoundingClientRect(), px = (e.touches ? e.touches[0].clientX : e.clientX) - r.left;
