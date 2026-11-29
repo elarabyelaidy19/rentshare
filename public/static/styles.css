@@ -1277,3 +1277,33 @@ main{animation:page-in .3s var(--ease)}
 .lang-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .feat-tag.on-card{top:50px;bottom:auto}
 html[dir="ltr"] .rail-head h2 .ic,html[dir="ltr"] .rail-btn .ic,html[dir="ltr"] .back-link .ic,html[dir="ltr"] .sc .arrow .ic{transform:scaleX(-1)}
+/* pricing (Wesal layout, RentShare colors) */
+.pr-sec{padding-top:40px}
+.pr-head h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 6px}
+.pr-head p{margin:0 0 28px;color:var(--ink-2)}
+.pr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.pr-card{display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid var(--line);border-radius:var(--r-xl);padding:24px;box-shadow:var(--sh-1)}
+.pr-card h3{margin:0;font-size:20px}
+.pr-tag{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;border-radius:var(--r-full);padding:3px 14px;font-size:13px;font-weight:600}
+.pr-tag.ten{background:var(--brand-50);color:var(--brand-ink)}
+.pr-tag.own{background:var(--brand);color:#fff}
+.pr-tag.feat{background:var(--warn-bg);color:var(--warn)}
+.pr-price{display:flex;align-items:baseline;gap:8px}
+.pr-price b{font-size:46px;line-height:1;font-weight:700}
+.pr-price span{color:var(--ink-2);font-size:15px}
+.pr-card ul{list-style:none;margin:0;padding:0;display:grid;gap:12px;flex:1;align-content:start}
+.pr-card li{display:flex;gap:10px;align-items:flex-start}
+.pr-ok{flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand-50);color:var(--brand)}
+.pr-ok .ic{stroke-width:3}
+.pr-card .btn{margin-top:6px}
+.pr-card.dark{background:var(--brand-lo);border-color:var(--brand-lo);color:#fff}
+.pr-card.dark .pr-price span{color:rgba(255,255,255,.75)}
+.pr-card.dark .pr-tag.own{background:#5fd6bc;color:#073f3a}
+.pr-card.dark .pr-ok{background:#5fd6bc;color:#073f3a}
+.pr-card.dark .btn.brand{background:#5fd6bc;color:#073f3a;border-color:#5fd6bc}
+.btn.ink{background:#0e2a2b;color:#fff;border-color:#0e2a2b}
+@media(max-width:1000px){.pr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.pr-grid{grid-template-columns:minmax(0,1fr)}}
+/* featured: frame on cards, standout pin on the map */
+.listing-card.is-feat .card-img{box-shadow:0 0 0 3px #e7b54a}
+.price-marker.feat{background:#e7b54a!important;color:#3d2a00!important;border-color:#fff;z-index:5;transform:translate(-50%,-50%) scale(1.12)}
