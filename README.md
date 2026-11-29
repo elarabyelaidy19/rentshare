@@ -68,11 +68,11 @@ Listings that were already live before this change count as approved.
 - Geocoding and travel times are offline estimates (no Nominatim / OSRM calls).
 - Outgoing email is queued in the admin outbox, never sent.
 
-## Payments (Tap)
+## Payments (Moyasar or Tap)
 
-Set `TAP_SECRET_KEY` to turn on real checkout through [Tap Payments](https://www.tap.company): the payer is sent to Tap's hosted page (cards, mada, Apple Pay, STC Pay) and comes back to `/pay/return`. A payment counts only when the server fetches the charge from Tap and it is `CAPTURED` for the right amount; refunds (declined or expired bookings, cancelled bookings) are sent back to Tap automatically.
+Set one gateway key to turn on real checkout. The payer is sent to the gateway's hosted page (cards, mada, Apple Pay, STC Pay) and comes back to `/pay/return`. A payment counts only when the server fetches the invoice/charge from the gateway and it is paid for this payment and amount. Refunds (declined or expired bookings, cancelled bookings) are sent to the gateway automatically.
 
-- `sk_test_…` — Tap test mode: test cards, no real money.
-- `sk_live_…` — real payments (needs an approved Tap account).
-- In Tap's dashboard, set the webhook URL to `https://<your-site>/api/payments/tap/webhook`, so a payment is recorded even if the payer closes the tab before coming back.
-- Without the key the site keeps its built-in sandbox.
+- `MOYASAR_SECRET_KEY` — [Moyasar](https://moyasar.com) (used if set). Webhook: `https://<your-site>/api/payments/moyasar/webhook` (set it in Moyasar's dashboard if it asks; the site also passes it on each invoice).
+- `TAP_SECRET_KEY` — [Tap](https://www.tap.company). Webhook: `https://<your-site>/api/payments/tap/webhook`.
+- `sk_test_…` keys run the gateway's test mode (test cards, no real money); `sk_live_…` keys take real payments.
+- With neither key the site keeps its built-in sandbox.

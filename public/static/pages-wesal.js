@@ -150,15 +150,15 @@
 
   // ---------- back from Tap's payment page ----------
   route('/pay/return', async (r) => {
-    const pid = r.q.get('pid'), tapId = r.q.get('tap_id');
+    const pid = r.q.get('pid'), tapId = r.q.get('tap_id') || r.q.get('id');
     const show = (title, body, actions, cls = '') => { mount(Nav('') + `<main class="wrap post" id="pay-return"><div class="success"><div class="ok-dot ${cls}">${icon(cls ? 'alert' : 'check', 30)}</div><h1>${title}</h1><p>${body}</p><div class="row">${actions}</div></div></main>` + Footer()); bindNav(); };
     let back = '/'; try { back = sessionStorage.getItem('rs_pay_back') || '/'; } catch { }
     if (!pid) return show('رابط غير صالح', 'ما لقينا عملية الدفع.', '<a class="btn" href="/">الرئيسية</a>', 'soon');
     loadingPage('جارٍ التأكد من الدفع…');
     let d = null;
     for (let i = 0; i < 4; i++) {
-      try { d = await post(`/api/payments/${pid}/verify`, { tap_id: tapId }); } catch (e) { d = { error: errMsg(e) }; }
-      if (d.status === 'paid' || d.error || !['INITIATED', 'IN_PROGRESS'].includes(d.tap_status)) break;
+      try { d = await post(`/api/payments/${pid}/verify`, { ext_id: tapId }); } catch (e) { d = { error: errMsg(e) }; }
+      if (d.status === 'paid' || d.error || !d.pending) break;
       await new Promise((res) => setTimeout(res, 1500));
     }
     if (d.error) return show('تعذّر التأكد من الدفع', `${esc(d.error)}. لو انخصم المبلغ بيتأكد تلقائياً خلال دقائق.`, `<a class="btn" href="/pay/return?pid=${esc(pid)}${tapId ? '&tap_id=' + esc(tapId) : ''}">حاول مرة ثانية</a><a class="btn ghost" href="/">الرئيسية</a>`, 'soon');

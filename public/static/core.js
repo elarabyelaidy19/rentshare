@@ -385,8 +385,8 @@ window.RS = (() => {
   // Shared form bits
   const PayMethods = (pay) => META.payment_mode !== 'sandbox' ? `
     <div class="pay-tap"><div class="pay-logos"><span>مدى</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>STC Pay</span></div>
-      <p class="fine">${icon('lock', 14)} بتنتقل لصفحة الدفع الآمنة من Tap، وتختار طريقة الدفع هناك. بيانات بطاقتك ما تمر على رينت شير.</p>
-      ${META.payment_mode === 'test' ? `<div class="alert warn">${icon('alert', 18)}<span>وضع الاختبار: استخدم بطاقات الاختبار من Tap — ما يُخصم أي مبلغ حقيقي.</span></div>` : ''}</div>` : `
+      <p class="fine">${icon('lock', 14)} بتنتقل لصفحة الدفع الآمنة من ${META.payment_provider === 'moyasar' ? 'ميسّر (Moyasar)' : 'Tap'}، وتختار طريقة الدفع هناك. بيانات بطاقتك ما تمر على رينت شير.</p>
+      ${META.payment_mode === 'test' ? `<div class="alert warn">${icon('alert', 18)}<span>وضع الاختبار: استخدم بطاقات الاختبار من ${META.payment_provider === 'moyasar' ? 'Moyasar' : 'Tap'} — ما يُخصم أي مبلغ حقيقي.</span></div>` : ''}</div>` : `
     <div class="paym" id="pay-methods" role="radiogroup">
       ${[['mada', 'مدى'], ['apple', 'Apple Pay'], ['stc', 'STC Pay'], ['card', 'بطاقة ائتمانية']].map(([k, n]) => `<button type="button" role="radio" aria-checked="${pay === k}" class="pm ${pay === k ? 'on' : ''}" data-pay="${k}"><span class="radio"></span>${n}</button>`).join('')}
     </div>
