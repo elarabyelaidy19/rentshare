@@ -634,7 +634,9 @@
     const f = document.getElementById('login-form');
     f.addEventListener('submit', async (e) => {
       e.preventDefault(); const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'جارٍ الدخول…';
-      try { const { user: u } = await post('/api/auth/login', { email: f.email.value, password: f.password.value }); setUser(u); toast(`أهلاً ${u.name}`, 'ok'); go(r.q.get('next') || (u.role === 'owner' ? '/dashboard' : u.role === 'admin' ? '/admin' : '/')); }
+      try { const { user: u } = await post('/api/auth/login', { email: f.email.value, password: f.password.value }); setUser(u); toast(`أهلاً ${u.name}`, 'ok'); const nx = r.q.get('next') || (u.role === 'owner' ? '/dashboard' : u.role === 'admin' ? '/admin' : '/');
+        // an account that hasn't confirmed its email yet goes to /verify first (the code is sent there)
+        go(META.mail_enabled && !u.email_verified_at && u.role !== 'admin' ? '/verify?next=' + encodeURIComponent(nx) : nx); }
       catch (err) { document.getElementById('login-err').innerHTML = `<div class="alert err">${icon('alert', 18)}<span>${esc(errMsg(err))}</span></div>`; btn.disabled = false; btn.textContent = 'دخول'; }
     });
   });
