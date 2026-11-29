@@ -97,7 +97,11 @@ window.RS = (() => {
   const api = async (path, opts = {}) => {
     const r = await fetch(path, { credentials: 'same-origin', ...opts });
     let data = null; try { data = await r.json(); } catch { }
-    if (!r.ok) throw new ApiError(r.status, data);
+    if (!r.ok) {
+      // an action that needs a confirmed email sends the user to /verify and back here afterwards
+      if (data && data.error === 'verify_email' && location.pathname !== '/verify') setTimeout(() => go('/verify?next=' + encodeURIComponent(location.pathname + location.search)), 600);
+      throw new ApiError(r.status, data);
+    }
     return data;
   };
   const post = (path, body, method = 'POST') => api(path, { method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });

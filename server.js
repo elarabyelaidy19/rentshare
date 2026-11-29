@@ -12,20 +12,24 @@ const PROD = process.env.NODE_ENV === 'production';
 const PUBLIC = path.join(__dirname, 'public');
 const UPLOADS = path.join(STATE, 'uploads');
 
-if (process.env.ADMIN_PASSWORD) {
+// the seed admin password was public (it used to be printed on the login page): it is never kept.
+// With ADMIN_PASSWORD the admin account uses it; without it the account gets a random password nobody knows.
+{
   const admin = db.users.find((u) => u.role === 'admin');
-  if (admin) { admin.password = hashPassword(process.env.ADMIN_PASSWORD); save(); }
-} else if (PROD) {
-  console.warn('WARNING: ADMIN_PASSWORD is not set; the admin account keeps its seed password.');
+  if (admin) { admin.password = hashPassword(process.env.ADMIN_PASSWORD || crypto.randomBytes(32).toString('hex')); save(); }
+  if (!process.env.ADMIN_PASSWORD) console.warn('ADMIN_PASSWORD is not set: the site admin account was given a random password (use /control).');
 }
 
 control.migrate();
 require('./lib/wesal').migrate();
 // expiries and reminders also run every 15 minutes, not only when someone opens a page
+// queued notification emails go out every minute once RESEND_API_KEY is set
+setInterval(() => { require('./lib/verify').flushOutbox().catch((e) => console.error('outbox failed', e.message)); }, 60e3).unref();
 setInterval(() => { try { require('./lib/wesal').sweep(); } catch (e) { console.error('sweep failed', e.message); } }, 15 * 60e3).unref();
 if (PROD && !(process.env.CONTROL_EMAIL && process.env.CONTROL_PASSWORD)) console.warn('WARNING: CONTROL_EMAIL / CONTROL_PASSWORD are not set; the /control panel is disabled.');
 
-if (process.env.LOCK_DEMO_ACCOUNTS === 'true') {
+// demo accounts (@demo.sa) had public passwords: they are always locked unless ALLOW_DEMO_ACCOUNTS=true (local demos only)
+if (process.env.ALLOW_DEMO_ACCOUNTS !== 'true') {
   const demo = db.users.filter((u) => /@demo\.sa$/i.test(u.email));
   const ids = new Set(demo.map((u) => u.id));
   demo.forEach((u) => { u.password = hashPassword(crypto.randomBytes(32).toString('hex')); });
