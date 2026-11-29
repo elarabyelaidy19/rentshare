@@ -1,6 +1,6 @@
 /* ShareRent service worker: lets the site install as an app and open offline.
    Pages and the API always go to the network first; static files are cached. */
-const CACHE = 'rs-v5';
+const CACHE = 'rs-v6';
 const SHELL = ['/', '/static/styles.css?v=19', '/static/favicon.svg', '/icons/icon-192.png'];
 
 self.addEventListener('install', (e) => {

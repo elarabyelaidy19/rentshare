@@ -366,10 +366,13 @@
         ${d ? `<div><span class="u">إيجار ${esc(d.label)} (للمؤجر)</span><span>${fmt(share * d.months)} ر.س</span></div>` : ''}
         <div><span class="u">عمولة الحجز</span><span>${promoOn ? `<s>${fmt(META.fees.commission_list)}</s> ` : ''}${fmt(META.fees.commission)} ر.س</span></div>
         ${promoOn ? `<div><span>${esc(META.promo.label)}</span><span class="save">− ${fmt(META.fees.commission_list - META.fees.commission)} ر.س</span></div>` : ''}
-        <div class="tot"><span>تدفع الآن</span><span>${fmt(META.fees.commission)} ر.س</span></div>`;
+        <div class="tot"><span>تدفع الآن</span><span>٠ ر.س</span></div><p class="fine">العمولة ${fmt(META.fees.commission)} ر.س بعد ما يوافق المؤجر</p>`;
     };
     const share0 = isApt && availRooms[0] ? availRooms[0].share : l.price;
-    const bookCard = l.is_full ? `<div class="book" id="listing-book"><div class="book-price"><b>${l.price_from ? 'من ' : ''}${fmt(l.price)} ر.س</b><span>شهرياً${isApt ? ' للفرد' : ''}</span></div>${isApt ? Slots(l) : ''}<div class="alert info">${icon('info', 18)}<span>اكتمل عدد الشركاء في هذا الإعلان. تصفّح إعلانات أخرى متاحة.</span></div><a class="btn ghost block" href="/browse?g=${l.g}">إعلانات مشابهة</a></div>`
+    // the owner looking at their own listing gets management links instead of a booking form
+    const own = u && (u.id === l.owner_id);
+    const bookCard = own ? `<div class="book" id="listing-book"><div class="book-price"><b>${fmt(share0)} ر.س</b><span>شهرياً${isApt ? ' للفرد' : ''}</span></div><div class="alert info">${icon('info', 18)}<span>هذا إعلانك — ما تقدر تحجزه. لتجربة الحجز ادخل بحساب مستأجر ثاني.</span></div><a class="btn block" href="/dashboard/listings">إدارة الإعلان</a><a class="btn ghost block" href="/dashboard/bookings">طلبات الحجز</a></div>`
+      : l.is_full ? `<div class="book" id="listing-book"><div class="book-price"><b>${l.price_from ? 'من ' : ''}${fmt(l.price)} ر.س</b><span>شهرياً${isApt ? ' للفرد' : ''}</span></div>${isApt ? Slots(l) : ''}<div class="alert info">${icon('info', 18)}<span>اكتمل عدد الشركاء في هذا الإعلان. تصفّح إعلانات أخرى متاحة.</span></div><a class="btn ghost block" href="/browse?g=${l.g}">إعلانات مشابهة</a></div>`
       : `<div class="book" id="listing-book">
         <div class="book-price"><b id="book-price">${fmt(share0)} ر.س</b><span>شهرياً${isApt ? ' للفرد' : ''}</span></div>
         ${isApt ? Slots(l) : ''}
@@ -387,7 +390,7 @@
     const aside = `<aside class="book-aside" aria-label="الحجز">${bookCard}
       <ul class="book-assure"><li>${icon('check-circle', 18)}المؤجر يرد خلال ${fmt(META.fees.approvalHours)} ساعة</li><li>${icon('refund', 18)}الطلب مجاني — تدفع العمولة بعد موافقة المؤجر</li><li>${icon('lock', 18)}كل التواصل داخل الموقع</li></ul>
       ${u ? `<div class="book-after">${RS.ReportLink('listing', l.id, 'الإبلاغ عن هذا الإعلان')}</div>` : ''}</aside>`;
-    const sticky = l.is_full ? '' : `<div class="sticky-cta" id="sticky-cta"><div><b id="sticky-price">${l.price_from ? 'من ' : ''}${fmt(l.price)} ر.س</b><small>شهرياً${isApt ? ' للفرد' : ''} · عمولة ${fmt(META.fees.commission)} ر.س</small></div><a class="btn brand" id="sticky-book" href="/book/${l.id}">${isApt ? 'انضم كشريك' : 'احجز'}</a></div>`;
+    const sticky = l.is_full || own ? '' : `<div class="sticky-cta" id="sticky-cta"><div><b id="sticky-price">${l.price_from ? 'من ' : ''}${fmt(l.price)} ر.س</b><small>شهرياً${isApt ? ' للفرد' : ''} · عمولة ${fmt(META.fees.commission)} ر.س</small></div><a class="btn brand" id="sticky-book" href="/book/${l.id}">${isApt ? 'انضم كشريك' : 'احجز'}</a></div>`;
 
     mount(Nav('detail') + `
     <main class="wrap pdp" id="listing-detail">
@@ -455,6 +458,7 @@
     let l; try { l = await api('/api/listings/' + r.id); } catch (e) { if (e.status === 404) return notFound(); throw e; }
     if (l.is_full) { toast('اكتمل هذا الإعلان', 'err'); return go('/listing/' + l.id); }
     const u = user();
+    if (u && u.id === l.owner_id) { toast('هذا إعلانك — ما تقدر تحجزه', 'err'); return go('/listing/' + l.id); }
     // a booking request needs an account: the owner's approval and the payment link reach the tenant there
     if (!u) { toast('سجّل دخولك أو أنشئ حساب عشان ترسل طلب الحجز', 'info'); return go('/login?next=' + encodeURIComponent(location.pathname + location.search)); }
     const isApt = l.kind === 'apartment';
