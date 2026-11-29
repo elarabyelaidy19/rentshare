@@ -72,6 +72,33 @@
     toast(r.listing_status === 'pending_review' ? 'تم الدفع — إعلانك عند الإدارة للمراجعة' : r.with_featured ? `تم الدفع — إعلانك منشور ومميّز أول ${fmt(F().featured_days)} أيام` : 'تم الدفع — إعلانك منشور', 'ok');
   };
 
+  // ---------- owner edits the partner / tenant requirements of a listing ----------
+  const editWho = (id, cur) => {
+    const st = { traits: (cur.traits || []).slice(), busy: false };
+    const box = document.createElement('div'); box.className = 'pay-ov'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    const close = () => { box.remove(); document.removeEventListener('keydown', esc_); };
+    const esc_ = (e) => { if (e.key === 'Escape' && !st.busy) close(); };
+    box.innerHTML = `<form class="pay-card who-form" novalidate>
+      <div class="pay-top"><b>${cur.kind === 'apartment' ? 'مواصفات الشركاء المطلوبين' : 'مواصفات المستأجر المطلوب'}</b><button type="button" class="icon-btn" data-x aria-label="إغلاق">${icon('x', 16)}</button></div>
+      <p class="muted">تظهر في إعلانك، والمستأجر يشوف نسبة تطابقه معها قبل الحجز.</p>
+      <div class="fld"><label>الصفات</label><div class="chips">${META.traits.map((t) => `<button type="button" class="chip ${st.traits.includes(t) ? 'on' : ''}" data-t="${esc(t)}">${esc(t)}</button>`).join('')}</div></div>
+      <div class="two"><div class="fld"><label for="w-af">العمر من</label><input id="w-af" name="af" type="number" min="16" max="90" value="${esc(cur.age_from)}"></div><div class="fld"><label for="w-at">إلى</label><input id="w-at" name="at" type="number" min="16" max="90" value="${esc(cur.age_to)}"></div></div>
+      <div class="fld"><label for="w-note">مواصفات أو شروط إضافية</label><textarea id="w-note" name="note" rows="3" maxlength="300" placeholder="بدون أرقام تواصل">${esc(cur.note)}</textarea></div>
+      <button type="submit" class="btn brand block">احفظ</button></form>`;
+    document.body.appendChild(box); document.addEventListener('keydown', esc_);
+    box.addEventListener('click', (e) => {
+      if (e.target === box || e.target.closest('[data-x]')) { if (!st.busy) close(); return; }
+      const c = e.target.closest('[data-t]'); if (c) { const t = c.dataset.t; st.traits = st.traits.includes(t) ? st.traits.filter((x) => x !== t) : [...st.traits, t]; c.classList.toggle('on'); }
+    });
+    box.addEventListener('submit', async (e) => {
+      e.preventDefault(); if (st.busy) return; const f = e.target; const btn = f.querySelector('[type=submit]'); st.busy = true; btn.disabled = true;
+      try {
+        await post(`/api/owner/listings/${id}/details`, { traits: st.traits, age_from: +f.af.value || null, age_to: +f.at.value || null, partner_note: f.note.value }, 'PATCH');
+        toast('تم حفظ المواصفات', 'ok'); close(); RS.render();
+      } catch (err) { toast(errMsg(err), 'err'); st.busy = false; btn.disabled = false; }
+    });
+  };
+
   // ---------- reviews ----------
   const loadReviews = async (elId, userId) => {
     const el = document.getElementById(elId); if (!el) return;
@@ -100,6 +127,8 @@
     if (rate) { const f = rate.closest('[data-review]'); f.dataset.rating = rate.dataset.rate; f.querySelectorAll('[data-rate]').forEach((b) => { const on = +b.dataset.rate <= +rate.dataset.rate; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(+b.dataset.rate === +rate.dataset.rate)); }); return; }
     const mv = t.closest('[data-moved-in]');
     if (mv) { if (!confirm('تأكيد استلام السكن؟ بعدها تقدر تقيّم الطرف الآخر.')) return; mv.disabled = true; try { await post(`/api/bookings/${mv.dataset.movedIn}/moved-in`, {}); toast('تم تأكيد الاستلام — قيّم تجربتك', 'ok'); RS.render(); } catch (err) { toast(errMsg(err), 'err'); mv.disabled = false; } return; }
+    const ew = t.closest('[data-edit-who]');
+    if (ew) { let cur = {}; try { cur = JSON.parse(ew.dataset.who); } catch { } editWho(+ew.dataset.editWho, cur); return; }
     const pay = t.closest('[data-pay-listing]');
     if (pay) { const kind = 'listing'; const r = await payFor(+pay.dataset.payListing, kind, { featured: pay.dataset.featured === '1' }); afterPayToast(r, kind); if (r) { if (location.pathname.startsWith('/post')) go('/dashboard/listings'); else RS.render(); } return; }
     const ad = t.closest('[data-wa-ad]');

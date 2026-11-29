@@ -336,7 +336,12 @@
     const reviewsSec = `<section class="pdp-sec" id="host-reviews"><h3>تقييمات المؤجر</h3><div id="rv-box"><div class="skel" style="height:60px"></div></div></section>`;
     const roomsSec = isApt && l.rooms && l.rooms.length ? `<section class="pdp-sec"><h3>الغرف وحصّة كل فرد</h3><div class="room-cards">${l.rooms.map((rm) => `<div class="room-card ${rm.status !== 'available' ? 'off' : ''}">${icon('bed', 30)}<b>${esc(rm.name)}</b><small>${esc(rm.room_type)}${rm.size ? ` · ${fmt(rm.size)} م²` : ''}${rm.private_bath ? ' · حمام خاص' : ''}</small><div class="rc-price"><span>${fmt(rm.share)} ر.س</span>${Status(rm.status)}</div></div>`).join('')}</div><p class="fine">مجموع الحصص = ${fmt(l.total_rent)} ر.س (الإيجار الإجمالي). التوزيع حسب الغرفة وقد يكون غير متساوٍ.</p></section>` : '';
     const myTraits = (u && u.traits) || [];
-    const traitsSec = `<section class="pdp-sec"><h3>المواصفات المطلوبة في الشريك</h3>${l.traits.length || l.age_from ? `<div class="trait-list">${l.traits.map((t) => `<span class="trait ${myTraits.includes(t) ? 'hit' : ''}">${icon('check', 15)}${esc(t)}</span>`).join('')}${l.age_from ? `<span class="trait">${icon('user', 15)}العمر ${fmt(l.age_from)}–${fmt(l.age_to)}</span>` : ''}</div>` : '<p class="muted">لم يحدّد المؤجر مواصفات — الكل مرحّب به.</p>'}</section>`;
+    const hasReq = l.traits.length || l.age_from || l.partner_note;
+    const hits = l.traits.filter((t) => myTraits.includes(t)).length;
+    const traitsSec = `<section class="pdp-sec who-sec" id="who-wanted"><h3>${isApt ? 'مواصفات الشركاء المطلوبين' : 'مواصفات المستأجر المطلوب'}</h3>${hasReq ? `
+      ${l.traits.length || l.age_from ? `<div class="trait-list">${l.traits.map((t) => `<span class="trait ${myTraits.includes(t) ? 'hit' : ''}">${icon('check', 15)}${esc(t)}</span>`).join('')}${l.age_from ? `<span class="trait">${icon('user', 15)}العمر من ${fmt(l.age_from)} إلى ${fmt(l.age_to)} سنة</span>` : ''}</div>` : ''}
+      ${l.partner_note ? `<blockquote class="who-note"><b>${icon('message', 15)} ملاحظة المؤجر</b><p>${esc(l.partner_note)}</p></blockquote>` : ''}
+      ${u && l.traits.length ? `<p class="fine">${hits ? `عندك ${fmt(hits)} من ${fmt(l.traits.length)} صفات مطلوبة (المظلّلة).` : 'ما أضفت صفاتك بعد في ملفك — أضفها عشان نحسب تطابقك.'}</p>` : !u && l.traits.length ? `<p class="fine"><a class="link" href="/login?next=/listing/${l.id}">سجّل دخولك</a> ونوضح لك كم صفة تطابقك.</p>` : ''}` : '<p class="muted">لم يحدّد المؤجر مواصفات — الكل مرحّب به.</p>'}</section>`;
     const occSec = l.occupants && l.occupants.length ? `<section class="pdp-sec"><h3>من يسكن حالياً</h3><div class="occupants">${l.occupants.map((o) => `<span class="occupant"><span class="av">${icon('user', 15)}</span>${esc(o.job || 'ساكن')}${o.age_band ? ` · ${esc(o.age_band)} سنة` : ''}</span>`).join('')}</div><p class="fine">معلومات مجمّعة بدون أسماء لحماية الخصوصية.</p></section>` : '';
     const amSec = l.am && l.am.length ? `<section class="pdp-sec"><h3>ما يقدّمه السكن</h3><ul class="amenities">${l.am.map((a) => `<li>${icon(AMENITY_ICONS[a] || 'check', 24)}<span>${esc(a)}</span></li>`).join('')}</ul></section>` : '';
     const metro = l.nearest_metro && l.nearest_metro.length ? `<details class="fold sm"><summary><h4 class="sub-h">أقرب محطات مترو الرياض (${fmt(l.nearest_metro.length)})</h4></summary><ul class="metro-list">${l.nearest_metro.map((m) => `<li>${m.lines.map((ln) => `<span class="line-dot" style="background:${LINE_COLORS[ln] || '#999'}" title="المسار ${LINE_NAMES[ln] || ln}"></span>`).join('')}<span>${esc(m.name)}</span><span class="muted">${fmt(m.distance_km)} كم (مسافة مباشرة)</span></li>`).join('')}</ul><p class="src">المصدر: OpenStreetMap · المسافة الجوية وليست مسار المشي</p></details>` : (l.city === 'الرياض' ? `<p class="src">موقع الإعلان غير محدّد على الخريطة، لذلك لا نعرض قرب المترو.</p>` : '');
@@ -399,7 +404,7 @@
       </div>
       ${gallery}
       <div class="detail-grid">
-        <article class="pdp-main">${overview}${costSec}${highlights}${about}${videoSec}${roomsSec}${traitsSec}${amSec}${hostCard}${reviewsSec}${locSec}${occSec}${know}</article>
+        <article class="pdp-main">${overview}${costSec}${traitsSec}${highlights}${about}${videoSec}${roomsSec}${amSec}${hostCard}${reviewsSec}${locSec}${occSec}${know}</article>
         ${aside}
       </div>
       <div id="recent-viewed" class="pdp-recent"></div>
@@ -502,6 +507,8 @@
           <div class="match-head"><span>تطابقك مع مواصفات المؤجر</span><b class="${pct() < 50 ? 'low' : ''}">${fmt(pct())}٪</b></div>
           <div class="meter"><i class="${pct() < 50 ? 'low' : ''}" style="width:${pct()}%"></i></div>
           <div class="match-list">${l.traits.map((t) => `<span class="tag ${st.traits.includes(t) ? 'ok' : 'no'}">${icon(st.traits.includes(t) ? 'check' : 'x', 13)}${esc(t)}</span>`).join('')}</div>
+          ${l.age_from ? `<p class="fine">${icon('user', 13)} العمر المطلوب: من ${fmt(l.age_from)} إلى ${fmt(l.age_to)} سنة</p>` : ''}
+          ${l.partner_note ? `<blockquote class="who-note sm"><b>ملاحظة المؤجر</b><p>${esc(l.partner_note)}</p></blockquote>` : ''}
           <p class="fine">${pct() === 100 ? 'ممتاز — تطابق كامل، فرصتك عالية بالموافقة.' : pct() >= 50 ? 'تطابق جيد. تقدر تكتب رسالة قصيرة للمؤجر توضّح فيها الباقي.' : 'تطابق منخفض — المؤجر قد يرفض. تقدر تكمّل، والعمولة ترجع لك كاملة لو رفض.'}</p>
         </div>
         ${F.ta('note', 'رسالة للمؤجر (اختياري)', 'عرّف بنفسك بسطرين…')}

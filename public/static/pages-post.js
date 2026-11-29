@@ -99,7 +99,7 @@
       roomType: 'غرفة مفردة', privateBath: false, roomRent: '', flatRooms: 3,
       bedrooms: 3, totalRent: '', partners: 3, ownerLives: false, customShares: false, rooms: [], am: ['مكيف'],
       more: false, title: '', bathrooms: '', size: '', about: '',
-      roomId: null, prefs: false, traits: [], ageFrom: '', ageTo: '', availableFrom: '', minMonths: '', bills: [], feature: false,
+      roomId: null, prefs: false, traits: [], ageFrom: '', ageTo: '', partnerNote: '', availableFrom: '', minMonths: '', bills: [], feature: false,
       busy: false, result: null,
     };
     const unit = () => dash.units.find((x) => x.id === st.unitId);
@@ -176,9 +176,14 @@
       ${st.pickExisting ? `<div class="kind-grid">${Choice('data-kind', 'room', st.kind === 'room', 'غرفة في الشقة', 'غرفة وحدة متاحة', 'bed')}${Choice('data-kind', 'apartment', st.kind === 'apartment', 'الشقة كاملة مع شركاء', 'شركاء يتقاسمون الشقة', 'building')}</div>` : ''}
       ${st.kind === 'room' && (st.pickExisting || avail.length > 1) ? `<div class="fld"><label>الغرفة المعروضة</label><div class="room-pick" data-rooms>${un.rooms.map((rm) => `<button type="button" class="pm ${st.roomId === rm.id ? 'on' : ''}" data-v="${rm.id}" ${rm.status !== 'available' ? 'disabled' : ''}><span><span class="radio"></span> <b>${esc(rm.name)}</b> <small>${esc(rm.room_type)}${rm.private_bath ? ' · حمام خاص' : ''}</small></span><span><b>${fmt(rm.share)} ر.س</b> ${rm.status !== 'available' ? Status(rm.status) : ''}</span></button>`).join('')}</div></div>` : ''}
       ${st.kind === 'apartment' && st.pickExisting ? Stepper('partners', 1, Math.max(1, avail.length), 'كم شريك تحتاج؟') : ''}
-      <details class="more" ${st.prefs ? 'open' : ''} data-prefs><summary>تفضيلاتك في الشريك والسكن <span class="muted">(اختياري)</span></summary>
-        <div class="fld"><label>صفات تفضّلها في الشريك</label>${chips(META.traits, st.traits, 'traits')}</div>
-        <div class="two"><div class="fld"><label for="f-af">العمر من</label><input id="f-af" data-f="ageFrom" type="number" min="16" max="90" value="${esc(st.ageFrom)}" placeholder="22"></div><div class="fld"><label for="f-at">إلى</label><input id="f-at" data-f="ageTo" type="number" min="16" max="90" value="${esc(st.ageTo)}" placeholder="35"></div></div>
+      <section class="who-box">
+        <h3>${icon('user', 18)} ${st.kind === 'apartment' ? 'مواصفات الشركاء المطلوبين' : 'مواصفات المستأجر المطلوب'}</h3>
+        <p class="fine">تظهر في إعلانك، وكل مستأجر يشوف نسبة تطابقه معها قبل ما يحجز — فتوصلك طلبات تناسبك أكثر.</p>
+        <div class="fld"><label>الصفات</label>${chips(META.traits, st.traits, 'traits')}</div>
+        <div class="two"><div class="fld"><label for="f-af">العمر من</label><input id="f-af" data-f="ageFrom" type="number" min="16" max="90" value="${esc(st.ageFrom)}" placeholder="مثلاً ٢٢"></div><div class="fld"><label for="f-at">إلى</label><input id="f-at" data-f="ageTo" type="number" min="16" max="90" value="${esc(st.ageTo)}" placeholder="مثلاً ٣٥"></div></div>
+        <div class="fld"><label for="f-pnote">مواصفات أو شروط إضافية <span class="muted">(اختياري)</span></label><textarea id="f-pnote" data-f="partnerNote" rows="2" maxlength="300" placeholder="مثلاً: موظف بدوام ثابت، يحافظ على النظافة والهدوء بعد ١١ مساءً، بدون ضيوف مبيت… (بدون أرقام تواصل)">${esc(st.partnerNote)}</textarea></div>
+      </section>
+      <details class="more" ${st.prefs ? 'open' : ''} data-prefs><summary>تفاصيل السكن <span class="muted">(اختياري)</span></summary>
         <div class="two"><div class="fld"><label for="f-avail">متاحة من</label><input id="f-avail" data-f="availableFrom" type="date" min="${todayPlus(0)}" value="${esc(st.availableFrom)}"></div>
           <div class="fld"><label for="f-min">أقل مدة سكن</label><select id="f-min" data-f="minMonths"><option value="">بدون حد أدنى</option>${[3, 6, 12].map((m) => `<option value="${m}" ${String(st.minMonths) === String(m) ? 'selected' : ''}>${m === 12 ? 'سنة' : fmt(m) + ' أشهر'}</option>`).join('')}</select></div></div>
         <div class="fld"><label>الفواتير المشمولة في الإيجار</label>${chips(META.bills || [], st.bills, 'bills')}</div></details>
@@ -250,7 +255,7 @@
       try {
         const un = unit();
         if (st.kind === 'room' && !st.roomId) { const a = un.rooms.find((x) => x.status === 'available'); st.roomId = a && a.id; }
-        const l = await post('/api/owner/listings', { unit_id: un.id, kind: st.kind, room_id: st.kind === 'room' ? st.roomId : undefined, partners_needed: st.partners, owner_room_id: st.kind === 'apartment' && st.ownerLives && !st.pickExisting ? un.rooms[un.rooms.length - 1].id : undefined, traits: st.traits, age_from: st.ageFrom ? +st.ageFrom : undefined, age_to: st.ageTo ? +st.ageTo : undefined, available_from: st.availableFrom || undefined, min_months: st.minMonths ? +st.minMonths : undefined, bills: st.bills, featured: st.feature, publish });
+        const l = await post('/api/owner/listings', { unit_id: un.id, kind: st.kind, room_id: st.kind === 'room' ? st.roomId : undefined, partners_needed: st.partners, owner_room_id: st.kind === 'apartment' && st.ownerLives && !st.pickExisting ? un.rooms[un.rooms.length - 1].id : undefined, traits: st.traits, age_from: st.ageFrom ? +st.ageFrom : undefined, age_to: st.ageTo ? +st.ageTo : undefined, partner_note: (st.partnerNote || '').trim() || undefined, available_from: st.availableFrom || undefined, min_months: st.minMonths ? +st.minMonths : undefined, bills: st.bills, featured: st.feature, publish });
         st.result = l;
         if (publish && l.status === 'awaiting_payment') { const paid = await RS.payFor(l.id, 'listing', { featured: st.feature }); if (paid) { st.result.status = paid.listing_status; st.result.with_featured = paid.with_featured; st.feature = !!paid.with_featured; } }
         st.step = 4;

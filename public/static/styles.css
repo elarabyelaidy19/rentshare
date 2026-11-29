@@ -1452,3 +1452,13 @@ details.paste textarea{width:100%;border:1px solid #cfe7e2;border-radius:var(--r
 .pkg.feat li svg{color:#d79a17}
 .pay-card .addon{margin:4px 0}
 @media(max-width:640px){.pkg-pick{grid-template-columns:1fr}}
+/* ---------- wanted partner / tenant ---------- */
+.who-box{border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px;background:var(--bg-2);display:grid;gap:12px;margin:6px 0 14px}
+.who-box h3{margin:0;font-size:16.5px;display:flex;gap:8px;align-items:center}
+.who-box .fine{margin:-4px 0 0}
+.who-note{margin:12px 0 0;padding:12px 14px;border-inline-start:3px solid var(--brand,var(--ink));background:var(--bg-2);border-radius:10px}
+.who-note b{display:flex;gap:6px;align-items:center;font-size:13.5px;margin-bottom:4px}
+.who-note p{margin:0;line-height:1.8;white-space:pre-line}
+.who-note.sm{margin-top:10px;padding:10px 12px}
+.who-note.sm p{font-size:13.5px}
+.who-form .chips{display:flex;flex-wrap:wrap;gap:8px}
