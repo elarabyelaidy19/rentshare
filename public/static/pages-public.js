@@ -100,11 +100,12 @@
         </ol>
       </section>
 
+      <section class="wrap sect pr-sec" id="pricing">${RS.Pricing()}</section>
+
       <section class="wrap sect trust-strip" id="safety">
         <div>${icon('shield', 22)}<span><b>مؤجرون موثّقون</b> نتحقق من الهوية قبل الشارة</span></div>
         <div>${icon('lock', 22)}<span><b>بدون أرقام جوال</b> كل التواصل داخل المنصة</span></div>
         <div>${icon('refund', 22)}<span><b>استرجاع كامل</b> لو المؤجر ما وافق</span></div>
-        <a class="link" href="/plans">الأسعار: الإعلان ${fmt(META.fees.listing)} · التمييز ${fmt(META.fees.featured)} · العمولة ${fmt(META.fees.commission)} ر.س</a>
       </section>
     </main>` + Footer());
     bindNav(); bindRails(); RS.fillRecent('recent-viewed');
