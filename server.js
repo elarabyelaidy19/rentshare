@@ -20,6 +20,7 @@ if (process.env.ADMIN_PASSWORD) {
 }
 
 control.migrate();
+require('./lib/wesal').migrate();
 if (PROD && !(process.env.CONTROL_EMAIL && process.env.CONTROL_PASSWORD)) console.warn('WARNING: CONTROL_EMAIL / CONTROL_PASSWORD are not set; the /control panel is disabled.');
 
 if (process.env.LOCK_DEMO_ACCOUNTS === 'true') {
@@ -43,7 +44,7 @@ const CONTROL_COOKIE = 'rs_ctl';
 const CONTROL_DIR = path.join(PUBLIC, 'control');
 const MAX_BODY = 25 * 1024 * 1024;
 
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'application/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.json': 'application/json; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.webp': 'image/webp', '.gif': 'image/gif', '.ico': 'image/x-icon', '.mp4': 'video/mp4', '.webm': 'video/webm', '.mov': 'video/quicktime', '.webmanifest': 'application/manifest+json' };
 
 const send = (res, status, body, type = MIME['.json'], headers = {}) => {
   res.writeHead(status, { 'Content-Type': type, 'Cache-Control': 'no-store', ...SECURITY_HEADERS, ...headers });
@@ -60,10 +61,25 @@ const readBody = (req) => new Promise((resolve, reject) => {
   req.on('error', reject);
 });
 
-const serveFile = (res, root, rel) => {
+const serveFile = (res, root, rel, req, extra = {}) => {
   const file = path.normalize(path.join(root, rel));
   if (!file.startsWith(root) || !fs.existsSync(file) || !fs.statSync(file).isFile()) return send(res, 404, 'Not found', 'text/plain; charset=utf-8');
-  send(res, 200, fs.readFileSync(file), MIME[path.extname(file).toLowerCase()] || 'application/octet-stream', { 'Cache-Control': 'no-cache' });
+  const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
+  // videos are streamed with byte ranges (Safari won't play them otherwise)
+  if (type.startsWith('video/')) {
+    const size = fs.statSync(file).size;
+    const m = /bytes=(\d*)-(\d*)/.exec((req && req.headers.range) || '');
+    if (m) {
+      const start = m[1] ? +m[1] : Math.max(0, size - +m[2]);
+      const end = m[1] && m[2] ? Math.min(+m[2], size - 1) : size - 1;
+      if (start >= size || start > end) { res.writeHead(416, { 'Content-Range': `bytes */${size}` }); return res.end(); }
+      res.writeHead(206, { 'Content-Type': type, 'Content-Range': `bytes ${start}-${end}/${size}`, 'Accept-Ranges': 'bytes', 'Content-Length': end - start + 1, 'Cache-Control': 'no-cache', ...SECURITY_HEADERS });
+      return fs.createReadStream(file, { start, end }).pipe(res);
+    }
+    res.writeHead(200, { 'Content-Type': type, 'Accept-Ranges': 'bytes', 'Content-Length': size, 'Cache-Control': 'no-cache', ...SECURITY_HEADERS });
+    return fs.createReadStream(file).pipe(res);
+  }
+  send(res, 200, fs.readFileSync(file), type, { 'Cache-Control': 'no-cache', ...extra });
 };
 
 const handleApi = async (req, res, url) => {
@@ -126,7 +142,10 @@ const server = http
     if (url.pathname === '/healthz') return send(res, 200, { ok: true });
     if (url.pathname.startsWith('/api/')) return handleApi(req, res, url);
     if (url.pathname.startsWith('/static/')) return serveFile(res, PUBLIC, url.pathname);
-    if (url.pathname.startsWith('/uploads/')) return serveFile(res, UPLOADS, url.pathname.slice('/uploads/'.length));
+    if (url.pathname.startsWith('/uploads/')) return serveFile(res, UPLOADS, url.pathname.slice('/uploads/'.length), req);
+    if (url.pathname === '/manifest.webmanifest') return serveFile(res, PUBLIC, '/manifest.webmanifest', req);
+    if (url.pathname === '/sw.js') return serveFile(res, PUBLIC, '/sw.js', req, { 'Service-Worker-Allowed': '/' });
+    if (url.pathname.startsWith('/icons/')) return serveFile(res, PUBLIC, url.pathname, req);
     if (url.pathname === '/control' || url.pathname === '/control/') return send(res, 200, fs.readFileSync(path.join(CONTROL_DIR, 'index.html')), MIME['.html'], { 'X-Robots-Tag': 'noindex, nofollow', 'X-Frame-Options': 'DENY' });
     if (url.pathname.startsWith('/control/')) return serveFile(res, CONTROL_DIR, url.pathname.slice('/control'.length));
     if (url.pathname === '/favicon.ico') return serveFile(res, PUBLIC, '/static/favicon.svg');

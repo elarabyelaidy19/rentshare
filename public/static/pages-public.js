@@ -25,19 +25,19 @@
         <a class="btn block" href="/requests/new">اعرض طلبك مجاناً</a>
       </div>
       <div class="pc dark">
-        <span class="eyebrow">للمالك · باقات شهرية ${PromoTag(p('basic').price_month, p('basic').price_month_list)}</span>
-        <div class="pc-price">من ${Price(p('basic').price_month || 49, p('basic').price_month_list)} <small class="unit">/ شهر</small></div>
-        <ul><li>الأساسية ${fmt(p('basic').room_limit || 3)} غرف · <s>${fmt(p('basic').price_month_list)}</s> ${fmt(p('basic').price_month || 49)} ر.س</li><li>الاحترافية ${fmt(p('pro').room_limit || 10)} غرف · <s>${fmt(p('pro').price_month_list)}</s> ${fmt(p('pro').price_month || 99)} ر.س</li><li>الأعمال ${fmt(p('business').room_limit || 30)} غرفة · <s>${fmt(p('business').price_month_list)}</s> ${fmt(p('business').price_month || 249)} ر.س</li><li>سنوي بسعر ١٠ أشهر · استبدال الإعلان عند التأجير</li></ul>
-        <a class="btn brand block" href="/plans">قارن الباقات</a>
+        <span class="eyebrow">للمالك · نشر إعلان</span>
+        <div class="pc-price"><b>${fmt(META.fees.listing)}</b> ر.س <small class="unit">/ ${fmt(META.fees.listing_days)} يوم</small></div>
+        <ul><li>بدون اشتراك شهري — تدفع على الإعلان اللي تنشره</li><li>صور حتى ١٥ صورة + فيديو للشقة</li><li>ترجع الرسوم كاملة لو الإدارة ما وافقت على الإعلان</li><li>إعلان مميّز يظهر أول النتائج: ${fmt(META.fees.featured)} ر.س / ${fmt(META.fees.featured_days)} أيام</li></ul>
+        <a class="btn brand block" href="/plans">تفاصيل الأسعار</a>
       </div>
       <div class="pc">
-        <span class="eyebrow">للمالك · إضافة اختيارية ${PromoTag(META.fees.photo, META.fees.photo_list)}</span>
-        <div class="pc-price">${Price(META.fees.photo, META.fees.photo_list)} <small class="unit">للجلسة</small></div>
-        <ul><li>تصوير احترافي مع النشر على المنصة</li><li>زيارة المصوّر خلال ٤٨ ساعة</li><li>١٠–١٥ صورة معدّلة</li><li>شارة «تصوير رينت شير» على إعلانك</li></ul>
-        <a class="btn ghost block" href="/photography">تفاصيل الخدمة</a>
+        <span class="eyebrow">للمالك · تصوير احترافي</span>
+        <div class="pc-price"><b>قريباً</b></div>
+        <ul><li>خدمة تصوير الشقق والغرف متوقفة مؤقتاً</li><li>لين ذلك ارفع صورك وفيديو الشقة بنفسك</li><li>الإعلانات المصوّرة تجذب حجوزات أكثر</li></ul>
+        <a class="btn ghost block" href="/photography">اعرف أكثر</a>
       </div>
     </div>
-    <p class="no-comm">لا نأخذ أي نسبة من الإيجار — دخلنا من عمولة الحجز، باقات الملاك، وخدمة التصوير فقط. ${META.promo && META.promo.active ? 'الأسعار المخفّضة سارية بمناسبة إطلاق المنصة ولفترة محدودة.' : ''}</p>`;
+    <p class="no-comm">لا نأخذ أي نسبة من الإيجار — دخلنا من عمولة الحجز ورسوم نشر الإعلانات فقط. ${META.promo && META.promo.active ? 'الأسعار المخفّضة سارية بمناسبة إطلاق المنصة ولفترة محدودة.' : ''}</p>`;
   };
   const SafetyBlock = () => `
     <div class="safety" id="safety-block">
@@ -79,7 +79,7 @@
     return {
       cities: ['المدن', META.cities.map((c) => { const n = all.filter((l) => l.city === c).length; return [`/browse?city=${encodeURIComponent(c)}`, c, n ? `${fmt(n)} إعلان متاح` : 'إعلانات جديدة قريباً']; })],
       areas: ['الأحياء', areas.map((l) => [`/map?near=${l.lat},${l.lng}&radius=3&g=${l.g}`, l.area, l.city])],
-      owners: ['للملاك', [['/post/owner', 'اعرض غرفتك', 'أضف شقتك وغرفها'], ['/plans', 'باقات الملاك', `من ${fmt(basic.price_month || 49)} ر.س شهرياً`], ['/photography', 'التصوير الاحترافي', 'زيارة خلال ٤٨ ساعة'], ['/requests', 'طلبات السكن', 'باحثون ينتظرون عرضك'], ['/for-owners', 'لماذا رينت شير', 'بدون نسبة من الإيجار'], ['/dashboard', 'لوحة المالك', 'الحجوزات والرسائل']]],
+      owners: ['للملاك', [['/post/owner', 'اعرض غرفتك', 'أضف شقتك وغرفها'], ['/plans', 'الأسعار', `الإعلان ${fmt(META.fees.listing)} ر.س لمدة ${fmt(META.fees.listing_days)} يوم`], ['/photography', 'التصوير الاحترافي', 'قريباً'], ['/requests', 'طلبات السكن', 'باحثون ينتظرون عرضك'], ['/for-owners', 'لماذا رينت شير', 'بدون نسبة من الإيجار'], ['/dashboard', 'لوحة المالك', 'الحجوزات والرسائل']]],
       guides: ['الدليل', (RS.GUIDES || []).map((g) => [`/guides/${g.slug}`, g.t, `${g.who} · ${fmt(g.min)} دقائق`])],
     };
   };
@@ -89,7 +89,8 @@
     loadingPage();
     const { listings: all } = await api('/api/listings?limit=48');
     const s = homeState;
-    const latest = all.slice(0, 12);
+    const featured = all.filter((l) => l.featured);
+    const latest = all.filter((l) => !l.featured).slice(0, 12);
     const cityRails = META.cities.map((c) => [c, all.filter((l) => l.city === c)]).filter(([, a]) => a.length >= 3);
     const girls = all.filter((l) => l.g === 'f');
     const cards = (a) => a.map(ListingCard).join('');
@@ -107,6 +108,8 @@
       </section>
 
       <div class="wrap wide" id="home-rails">
+        ${featured.length ? Rail('featured-rooms', 'إعلانات مميّزة', '/browse', cards(featured), { tag: 'مميّز' }) : ''}
+        <div id="recent-viewed"></div>
         ${latest.length ? Rail('latest-rooms', 'أحدث الإعلانات', '/browse', cards(latest), { tag: 'تُضاف يومياً' }) : `<div class="empty"><h3>لا توجد إعلانات حالياً</h3><p>كن أول من يعرض غرفته على رينت شير.</p><a class="btn" href="/post/owner">اعرض غرفتك</a></div>`}
         ${cityRails.map(([c, a], i) => Rail('city-rail-' + i, `سكن مشترك في ${esc(c)}`, `/browse?city=${encodeURIComponent(c)}`, cards(a))).join('')}
         ${girls.length >= 3 ? Rail('girls-rail', 'سكن البنات', '/browse?g=f', cards(girls), { tag: 'قسم مستقل' }) : ''}
@@ -119,13 +122,13 @@
           <span class="eyebrow">عندك شقة أو غرفة فاضية؟</span>
           <h2>اعرض غرفك وحدّد مين يناسبك</h2>
           <p>أضف شقتك وغرفها، وزّع الإيجار على الغرف كما تشاء، وانشر غرفة واحدة أو الشقة كاملة بحثاً عن شركاء. توافق على الحجوزات من لوحتك — بدون ما تشارك رقمك.</p>
-          <div class="sc-foot"><span class="free-pill">باقات من <s>${fmt(basic.price_month_list || 120)}</s> ${fmt(basic.price_month || 49)} ر.س / شهر</span><span class="arrow">${icon('arrow-left', 20)}</span></div>
+          <div class="sc-foot"><span class="free-pill">الإعلان ${fmt(META.fees.listing)} ر.س لمدة ${fmt(META.fees.listing_days)} يوم</span><span class="arrow">${icon('arrow-left', 20)}</span></div>
         </a>
         <a class="sc seeker" href="/requests/new">
           <div class="sc-art" aria-hidden="true"><img src="${PH}bedroom-coral.svg" alt="" loading="lazy" decoding="async"></div>
           <span class="eyebrow">تدوّر على سكن؟</span>
           <h2>اعرض طلبك مجاناً، والملاك يراسلونك</h2>
-          <p>اكتب مواصفات السكن والحي والميزانية — طلبك يظهر مباشرة للملاك والباحثين عن شركاء، بدون رقم جوال. أو احجز غرفة من الموقع بعمولة <s>${fmt(META.fees.commission_list)}</s> ${fmt(META.fees.commission)} ر.س فقط.</p>
+          <p>اكتب مواصفات السكن والحي والميزانية — طلبك يظهر مباشرة للملاك والباحثين عن شركاء، بدون رقم جوال. أو احجز غرفة من الموقع بعمولة ${fmt(META.fees.commission)} ر.س فقط، ترجع كاملة لو المؤجر ما وافق.</p>
           <div class="sc-foot"><span class="free-pill">عرض الطلب مجاني · ٠ ريال</span><span class="arrow">${icon('arrow-left', 20)}</span></div>
         </a>
       </section>
@@ -142,11 +145,11 @@
       <section class="wrap sect" id="photo">
         <div class="promo">
           <div class="promo-copy">
-            <span class="eyebrow">${icon('camera', 16)}خدمة التصوير الاحترافي · <s>${fmt(META.fees.photo_list)}</s> ${fmt(META.fees.photo)} ر.س</span>
+            <span class="eyebrow">${icon('camera', 16)}خدمة التصوير الاحترافي · <span class="soon-pill">قريباً</span></span>
             <h2>الفرق بين صورة الجوال والصورة الاحترافية</h2>
-            <p>اسحب المقبض وشوف الفرق. مصوّر من رينت شير يزورك خلال ٤٨ ساعة، ويصوّر الغرفة والشقة باحتراف، وتظهر على إعلانك شارة «تصوير رينت شير».</p>
+            <p>اسحب المقبض وشوف الفرق. خدمة تصوير الشقق من رينت شير بترجع قريب — لين ذلك ارفع صورك وفيديو الشقة بنفسك من لوحة المالك.</p>
             <ul class="promo-list"><li>${icon('clock', 15)}زيارة خلال ٤٨ ساعة</li><li>${icon('camera', 15)}١٠–١٥ صورة معدّلة</li><li>${icon('check', 15)}تُضاف لإعلانك مباشرة</li></ul>
-            <div class="promo-actions"><a class="btn" href="/photography/book">احجز جلسة تصوير</a><a class="btn ghost" href="/photography">تفاصيل الخدمة</a></div>
+            <div class="promo-actions"><a class="btn ghost" href="/photography">الخدمة قريباً</a></div>
           </div>
           <div class="promo-art">${Compare('home-compare')}</div>
         </div>
@@ -161,7 +164,7 @@
         <div class="inspire-grid" id="inspire-grid" role="tabpanel">${inspireGrid(insp.cities[1])}</div>
       </section>
     </main>` + Footer());
-    bindNav(); bindCompare('home-compare'); bindRails();
+    bindNav(); bindCompare('home-compare'); bindRails(); RS.fillRecent('recent-viewed');
     const form = $id('hero-search');
     form.addEventListener('change', (e) => {
       const sel = e.target.closest('select'); if (!sel) return;
@@ -217,7 +220,7 @@
       </div>
     </div>
     <main class="wrap wide results" id="browse-page">
-      <div class="results-head"><h1 id="results-title" aria-live="polite">…</h1><div class="row-actions"><button type="button" class="link sm hide" id="f-clear">مسح الفلاتر</button><select class="sel-sm" id="f-sort" aria-label="الترتيب"><option value="">الأحدث</option><option value="price">الأقل سعراً</option>${user() ? '<option value="match">الأعلى تطابقاً</option>' : ''}${user() && user().workplace ? '<option value="work">الأقرب لعملي</option>' : ''}</select></div></div>
+      <div class="results-head"><h1 id="results-title" aria-live="polite">…</h1><div class="row-actions"><button type="button" class="btn sm ghost" id="alert-me">${icon('bell', 15)}نبّهني بالغرف الجديدة</button><button type="button" class="link sm hide" id="f-clear">مسح الفلاتر</button><select class="sel-sm" id="f-sort" aria-label="الترتيب"><option value="">الأحدث</option><option value="price">الأقل سعراً</option>${user() ? '<option value="match">الأعلى تطابقاً</option>' : ''}${user() && user().workplace ? '<option value="work">الأقرب لعملي</option>' : ''}</select></div></div>
       <div id="results-grid"><div class="grid-cards">${skel}</div></div>
     </main>
     <a class="map-fab" id="to-map" href="/map">اعرض الخريطة ${icon('map', 18)}</a>
@@ -343,6 +346,7 @@
     loadingPage();
     let l; try { l = await api('/api/listings/' + r.id); } catch (e) { if (e.status === 404) return notFound(); throw e; }
     window.scrollTo(0, 0);
+    RS.recent.add(l.id);
     const u = user();
     const isApt = l.kind === 'apartment';
     const tone = l.g === 'f' ? 'coral' : 'mint';
@@ -351,11 +355,11 @@
     const saved = l.saved || (RS.favs && RS.favs.has(l.id));
     const inCmp = RS.compare && RS.compare.get().includes(l.id);
     const availRooms = isApt ? (l.rooms || []).filter((x) => x.status === 'available') : [];
-    const durs = META.durations || [];
+    const durs = (META.durations || []).filter((d) => !l.min_months || d.months >= l.min_months);
     const defDur = durs.some((d) => d.key === '6') ? '6' : (durs[0] || {}).key || '';
     const stats = l.owner_stats || {};
     const since = stats.member_since ? new Date(String(stats.member_since).replace(' ', 'T') + 'Z') : null;
-    const sinceTxt = since && !isNaN(since) ? since.toLocaleDateString('ar-SA', { month: 'long', year: 'numeric' }) : '';
+    const sinceTxt = since && !isNaN(since) ? since.toLocaleDateString(document.documentElement.lang === 'en' ? 'en-US' : 'ar-SA', { month: 'long', year: 'numeric' }) : '';
 
     const PH_TILES = [isApt ? 'الصورة الرئيسية للشقة' : 'الصورة الرئيسية للغرفة', 'الصالة', 'المطبخ', 'الحمام', isApt ? 'غرفة النوم' : 'واجهة الشقة'];
     const tile = (i) => photos[i] ? `<button type="button" class="g-tile" data-i="${i}" aria-label="عرض الصورة ${fmt(i + 1)}">${Img(photos[i].url, i ? '' : title, null, null)}</button>` : `<div class="g-tile">${Ph(PH_TILES[i], null, null, tone)}</div>`;
@@ -363,18 +367,20 @@
 
     const facts = isApt ? [`${fmt(l.bedrooms)} غرف`, `${fmt(l.bathrooms)} حمام`, l.slots_left === 0 ? 'اكتمل الشركاء' : `${fmt(l.slots_left)} من ${fmt(l.partners_needed)} أماكن متبقية`, `إيجار الشقة ${fmt(l.total_rent)} ر.س`]
       : [`${fmt(l.size)} م²`, `${fmt(l.people)} ساكنين`, esc(l.room), l.g === 'f' ? 'للبنات' : 'للشباب'];
+    if (l.min_months) facts.push(`أقل مدة ${fmt(l.min_months)} أشهر`);
     const mcls = l.match_pct >= 80 ? 'hi' : l.match_pct >= 50 ? 'mid' : 'lo';
     const match = u && l.match_pct != null ? `<div class="pdp-match ${mcls}" id="match-box"><div class="mm"><b>${fmt(l.match_pct)}٪</b><small>تطابق</small></div><div class="mtxt"><b>تطابقك مع شروط المؤجر</b><div class="mbar"><i style="width:${l.match_pct}%"></i></div><span class="muted">${l.traits.length ? `${fmt((l.matched_traits || []).length)} من ${fmt(l.traits.length)} صفات متطابقة${l.age_from && u.age && (u.age < l.age_from || u.age > l.age_to) ? ' · عمرك خارج النطاق المطلوب' : ''}` : 'المؤجر لم يضع شروطاً — تطابق كامل'} · <a class="link sm" href="/profile">حدّث صفاتك</a></span></div></div>`
       : !u ? `<div class="pdp-login">${icon('lock', 22)}<span><a class="link" href="/login?next=/listing/${l.id}">سجّل الدخول</a> لترى نسبة تطابقك مع شروط المؤجر والمسافة إلى عملك.</span></div>` : '';
     const overview = `<section class="pdp-sec pdp-overview">
       <h2>${isApt ? `شقة كاملة تبحث عن شركاء · ${esc(l.area)}` : `${esc(l.room)} في شقة مشتركة · ${esc(l.area)}`}</h2>
       <ul class="pdp-facts">${facts.map((f) => `<li>${f}</li>`).join('')}</ul>
-      <div class="pdp-badges">${GenderBadge(l.g)}${l.verified ? Verified() : ''}<span class="pdp-meta">${ago(l.days)} · ${fmt(l.views)} مشاهدة</span></div>
+      <div class="pdp-badges">${GenderBadge(l.g)}${l.verified ? Verified() : ''}${l.featured ? RS.FeaturedTag() : ''}${l.top_host ? RS.TopHost() : ''}<span class="pdp-meta">${ago(l.days)} · ${fmt(l.views)} مشاهدة</span></div>
       ${match}
     </section>`;
-    const hostLine = [esc(l.job || 'مؤجر'), stats.response_rate != null ? `يرد في الوقت ${fmt(stats.response_rate)}٪` : ''].filter(Boolean).join(' · ');
+    const hostLine = [esc(l.job || 'مؤجر'), stats.rating_count ? `${icon('star', 13, 'fill')} ${fmt(stats.rating)} (${fmt(stats.rating_count)} تقييم)` : '', stats.response_time ? `يرد ${stats.response_time}` : stats.response_rate != null ? `يرد في الوقت ${fmt(stats.response_rate)}٪` : ''].filter(Boolean).join(' · ');
     const hostSec = `<section class="pdp-sec"><a class="host-row" href="/profile/${l.owner_id}"><div class="av ${l.g}">${esc(l.host[0])}</div><div><b>المؤجر: ${esc(l.host)}${l.age ? `، ${fmt(l.age)}` : ''}</b><span class="muted">${hostLine}</span></div>${l.verified ? Verified() : ''}</a></section>`;
     const hl = [];
+    if (l.top_host) hl.push(['sparkles', 'مؤجر مميّز', `تقييمه ${fmt(stats.rating)} من ٥ من ${fmt(stats.rating_count)} مستأجرين، ويرد على الطلبات في وقتها.`]);
     if (l.verified) hl.push(['shield', 'مؤجر موثّق', 'تحققنا من هوية المؤجر قبل ظهور الشارة على إعلانه.']);
     if (l.work_km != null) hl.push(['briefcase', `${fmt(l.work_km)} كم من عملك`, `المسافة المباشرة إلى ${esc(u.workplace.label)} <span data-travel="${l.id}"></span>`]);
     if (l.nearest_metro && l.nearest_metro.length) hl.push(['train', 'قريب من المترو', `أقرب محطة «${esc(l.nearest_metro[0].name)}» على بعد ${fmt(l.nearest_metro[0].distance_km)} كم.`]);
@@ -382,6 +388,14 @@
     hl.push(['lock', 'تواصل بدون أرقام جوال', 'الأسئلة والحجز والاتفاق على الاستلام كلها داخل المنصة.']);
     const highlights = `<section class="pdp-sec"><ul class="highlights">${hl.slice(0, 3).map(([ic, b, s]) => `<li>${icon(ic, 26)}<div><b>${b}</b><span>${s}</span></div></li>`).join('')}</ul></section>`;
     const about = `<section class="pdp-sec"><h3>عن السكن</h3><p class="about">${esc(l.about || '—')}</p></section>`;
+    const videoSec = l.video ? `<section class="pdp-sec"><h3>فيديو الشقة</h3><video class="pdp-video" src="${esc(l.video)}" controls preload="metadata" playsinline></video></section>` : '';
+    const share1 = isApt && availRooms[0] ? availRooms[0].share : l.price;
+    const costSec = `<section class="pdp-sec" id="movein-cost"><h3>تكلفة الانتقال كاملة</h3><div class="cost-box">
+      <div><span>إيجار أول شهر (تدفعه للمؤجر وقت الاستلام)</span><b>${fmt(share1)} ر.س</b></div>
+      <div><span>عمولة الحجز (ترجع لو المؤجر ما وافق)</span><b>${fmt(META.fees.commission)} ر.س</b></div>
+      <div class="tot"><span>المجموع عند الانتقال</span><b>${fmt(share1 + META.fees.commission)} ر.س</b></div></div>
+      <ul class="cost-notes"><li>${icon('receipt', 16)}<span>${(l.bills || []).length ? `الفواتير المشمولة في الإيجار: <b>${l.bills.map(esc).join('، ')}</b>` : 'الفواتير غير مشمولة — تتقسّم بين الساكنين'}</span></li><li>${icon('calendar', 16)}<span>${l.min_months ? `أقل مدة سكن: <b>${fmt(l.min_months)} أشهر</b>` : 'بدون حد أدنى لمدة السكن'}</span></li></ul></section>`;
+    const reviewsSec = `<section class="pdp-sec" id="host-reviews"><h3>تقييمات المؤجر</h3><div id="rv-box"><div class="skel" style="height:60px"></div></div></section>`;
     const roomsSec = isApt && l.rooms && l.rooms.length ? `<section class="pdp-sec"><h3>الغرف وحصّة كل فرد</h3><div class="room-cards">${l.rooms.map((rm) => `<div class="room-card ${rm.status !== 'available' ? 'off' : ''}">${icon('bed', 30)}<b>${esc(rm.name)}</b><small>${esc(rm.room_type)}${rm.size ? ` · ${fmt(rm.size)} م²` : ''}${rm.private_bath ? ' · حمام خاص' : ''}</small><div class="rc-price"><span>${fmt(rm.share)} ر.س</span>${Status(rm.status)}</div></div>`).join('')}</div><p class="fine">مجموع الحصص = ${fmt(l.total_rent)} ر.س (الإيجار الإجمالي). التوزيع حسب الغرفة وقد يكون غير متساوٍ.</p></section>` : '';
     const myTraits = (u && u.traits) || [];
     const traitsSec = `<section class="pdp-sec"><h3>المواصفات المطلوبة في الشريك</h3>${l.traits.length || l.age_from ? `<div class="trait-list">${l.traits.map((t) => `<span class="trait ${myTraits.includes(t) ? 'hit' : ''}">${icon('check', 15)}${esc(t)}</span>`).join('')}${l.age_from ? `<span class="trait">${icon('user', 15)}العمر ${fmt(l.age_from)}–${fmt(l.age_to)}</span>` : ''}</div>` : '<p class="muted">لم يحدّد المؤجر مواصفات — الكل مرحّب به.</p>'}</section>`;
@@ -389,10 +403,10 @@
     const amSec = l.am && l.am.length ? `<section class="pdp-sec"><h3>ما يقدّمه السكن</h3><ul class="amenities">${l.am.map((a) => `<li>${icon(AMENITY_ICONS[a] || 'check', 24)}<span>${esc(a)}</span></li>`).join('')}</ul></section>` : '';
     const metro = l.nearest_metro && l.nearest_metro.length ? `<h4 class="sub-h">أقرب محطات مترو الرياض</h4><ul class="metro-list">${l.nearest_metro.map((m) => `<li>${m.lines.map((ln) => `<span class="line-dot" style="background:${LINE_COLORS[ln] || '#999'}" title="المسار ${LINE_NAMES[ln] || ln}"></span>`).join('')}<span>${esc(m.name)}</span><span class="muted">${fmt(m.distance_km)} كم (مسافة مباشرة)</span></li>`).join('')}</ul><p class="src">المصدر: OpenStreetMap · المسافة الجوية وليست مسار المشي</p>` : (l.city === 'الرياض' ? `<p class="src">موقع الإعلان غير محدّد على الخريطة، لذلك لا نعرض قرب المترو.</p>` : '');
     const locSec = l.lat != null || metro ? `<section class="pdp-sec"><h3>الموقع</h3>${l.lat != null ? `<div id="detail-map"></div><p class="src">الموقع التقريبي — ${esc(l.area)}، ${esc(l.city)} · <a class="link sm" href="/map?near=${l.lat},${l.lng}&radius=3&g=${l.g}">إعلانات قريبة على الخريطة</a></p>` : ''}${metro}</section>` : '';
-    const hostCard = `<section class="pdp-sec" id="host-sec"><h3>تعرّف على المؤجر</h3>
+    const hostCard = `<section class="pdp-sec" id="host-sec"><h3>تعرّف على المؤجر ${l.top_host ? RS.TopHost() : ''}</h3>
       <div class="host-card">
         <a class="host-row" href="/profile/${l.owner_id}"><div class="av ${l.g}">${esc(l.host[0])}</div><div><b>${esc(l.host)}${l.age ? `، ${fmt(l.age)}` : ''}</b><span class="muted">${esc(l.job || 'مؤجر')}</span></div></a>
-        <div class="host-stats">${l.verified ? `<span>${icon('shield', 16)}مؤجر موثّق</span>` : ''}${sinceTxt ? `<span>${icon('calendar', 16)}عضو منذ ${sinceTxt}</span>` : ''}${stats.response_rate != null ? `<span>${icon('message', 16)}يرد في الوقت ${fmt(stats.response_rate)}٪</span>` : ''}</div>
+        <div class="host-stats">${l.verified ? `<span>${icon('shield', 16)}مؤجر موثّق</span>` : ''}${stats.rating_count ? `<span>${icon('star', 16)}${fmt(stats.rating)} من ٥ · ${fmt(stats.rating_count)} تقييم</span>` : ''}${stats.response_time ? `<span>${icon('clock', 16)}يرد ${stats.response_time}</span>` : ''}${sinceTxt ? `<span>${icon('calendar', 16)}عضو منذ ${sinceTxt}</span>` : ''}${stats.response_rate != null ? `<span>${icon('message', 16)}يرد في الوقت ${fmt(stats.response_rate)}٪</span>` : ''}</div>
         <button type="button" class="btn ghost" id="ask-btn" aria-expanded="false" aria-controls="ask-box">${icon('message', 18)}اسأل المؤجر داخل الموقع</button>
         <div id="ask-box" class="ask-box hide"><textarea id="ask-msg" rows="3" placeholder="سؤالك للمؤجر… (بدون أرقام تواصل)" aria-label="سؤالك للمؤجر"></textarea><button type="button" class="btn sm" id="ask-send">${icon('send', 16)}إرسال</button></div>
         <p class="fine">${icon('lock', 14)} لا تشارك رقم جوالك ولا تدفع خارج المنصة — كل التواصل داخل رينت شير.</p>
@@ -440,17 +454,21 @@
       <div class="pdp-head"><h1 class="d-title">${esc(title)}، ${esc(l.city)}</h1>
         <div class="d-acts">
           <button type="button" class="txt-btn" id="share-btn" aria-label="مشاركة الرابط">${icon('share', 16)}<span>مشاركة</span></button>
+          <a class="txt-btn wa" href="${RS.waLink(`${title}، ${l.city} · ${fmt(l.price)} ر.س شهرياً\n${location.origin}/listing/${l.id}`)}" target="_blank" rel="noopener" aria-label="مشاركة على واتساب">${icon('message', 16)}<span>واتساب</span></a>
           <button type="button" class="txt-btn fav ${saved ? 'on' : ''}" data-fav="${l.id}" aria-pressed="${!!saved}" aria-label="حفظ في المفضلة" title="${saved ? 'إزالة من المفضلة' : 'حفظ في المفضلة'}">${icon('heart', 16)}<span>حفظ</span></button>
           <button type="button" class="txt-btn cmp ${inCmp ? 'on' : ''}" data-cmp="${l.id}" aria-pressed="${!!inCmp}" aria-label="أضف للمقارنة" title="أضف للمقارنة">${icon('scale', 16)}<span>قارن</span></button>
         </div>
       </div>
       ${gallery}
       <div class="detail-grid">
-        <article class="pdp-main">${overview}${hostSec}${highlights}${about}${roomsSec}${traitsSec}${occSec}${amSec}${locSec}${hostCard}${know}</article>
+        <article class="pdp-main">${overview}${hostSec}${highlights}${about}${videoSec}${roomsSec}${costSec}${traitsSec}${occSec}${amSec}${locSec}${hostCard}${reviewsSec}${know}</article>
         ${aside}
       </div>
+      <div id="recent-viewed" class="pdp-recent"></div>
     </main>${sticky}` + Footer());
     bindNav();
+    RS.loadReviews('rv-box', l.owner_id);
+    RS.fillRecent('recent-viewed', l.id);
     $id('share-btn').addEventListener('click', async () => { const url = location.origin + '/listing/' + l.id; try { if (navigator.share) await navigator.share({ title, url }); else { await navigator.clipboard.writeText(url); toast('نُسخ الرابط', 'ok'); } } catch (_) { } });
     if (photos.length) { const urls = photos.map((p) => p.url); $id('gallery').addEventListener('click', (e) => { const t = e.target.closest('[data-i]'); if (t) Lightbox(urls, +t.dataset.i); else if (e.target.closest('#g-all')) Lightbox(urls, 0); }); }
     if (l.work_km != null && RS.fillTravel) RS.fillTravel(u.workplace, [l.id]);
@@ -629,7 +647,9 @@
       <div><b>${esc(b.room_name || (b.kind === 'apartment' ? 'شقة كاملة' : 'غرفة'))} · ${esc(b.district)}، ${esc(b.city)}</b><div class="muted">الانتقال ${fmtDate(b.move_date)}${b.duration_months ? ` · ${fmt(b.duration_months)} أشهر` : ''} · حصّتك ${fmt(b.share)} ر.س/شهر · تطابق ${fmt(b.match_pct)}٪</div></div>
       ${bad ? `<div class="alert ${b.status === 'declined' || b.status === 'expired' ? 'info' : 'warn'}">${icon('info', 18)}<span>${b.status === 'declined' ? 'رفض المؤجر الطلب — تم استرجاع العمولة كاملة.' : b.status === 'expired' ? 'انتهت مهلة المؤجر (٤٨ ساعة) بدون رد — تم استرجاع العمولة كاملة.' : 'تم إلغاء الطلب.'}</span></div>`
       : `<ol class="timeline">${steps.map(([k, t], i) => { const idx = steps.findIndex((s) => s[0] === b.status); return `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}"><span class="tdot">${i < idx ? icon('check', 14) : fmt(i + 1)}</span><div><b>${t}</b>${k === 'pending_owner' && b.status === 'pending_owner' ? `<span>المهلة تنتهي ${fmtDT(b.owner_deadline)} · لو رفض ترجع العمولة كاملة</span>` : ''}</div></li>`; }).join('')}</ol>`}
-      <div class="row-actions"><a class="link" href="/listing/${b.listing_id}">عرض الإعلان</a>${!bad && b.id ? `<button type="button" class="btn sm ghost" data-msg-booking="${b.id}">${icon('message', 16)}راسل المؤجر</button>` : ''}</div>
+      ${b.status === 'pending_owner' && b.seen_at ? `<div class="seen-note">${icon('eye', 16)}<span>المؤجر شاف طلبك ${fmtDT(b.seen_at)}</span></div>` : ''}
+      ${RS.ReviewBox(b, 'tenant')}
+      <div class="row-actions"><a class="link" href="/listing/${b.listing_id}">عرض الإعلان</a>${RS.MovedInBtn(b)}${!bad && b.id ? `<button type="button" class="btn sm ghost" data-msg-booking="${b.id}">${icon('message', 16)}راسل المؤجر</button>` : ''}</div>
     </div>`;
   };
   const bindMsgButtons = () => document.querySelectorAll('[data-msg-booking]').forEach((b) => b.addEventListener('click', () => { if (!requireLogin()) return; b.disabled = true; RS.openConversation({ booking_id: +b.dataset.msgBooking }).finally(() => { b.disabled = false; }); }));

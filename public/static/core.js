@@ -2,11 +2,12 @@
 window.RS = (() => {
   'use strict';
   const $app = document.getElementById('app');
-  const fmt = (n) => Number(n || 0).toLocaleString('ar-SA');
+  const LOC = () => (document.documentElement.lang === 'en' ? 'en-US' : 'ar-SA');
+  const fmt = (n) => Number(n || 0).toLocaleString(LOC());
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const todayPlus = (d) => { const x = new Date(); x.setDate(x.getDate() + d); return x.toISOString().slice(0, 10); };
-  const fmtDate = (iso) => { try { return new Date(iso.length === 10 ? iso + 'T00:00:00' : iso).toLocaleDateString('ar-SA', { day: 'numeric', month: 'long', year: 'numeric' }); } catch { return iso; } };
-  const fmtDT = (iso) => { try { return new Date(iso.includes('T') ? iso : iso.replace(' ', 'T') + 'Z').toLocaleString('ar-SA', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return iso; } };
+  const fmtDate = (iso) => { try { return new Date(iso.length === 10 ? iso + 'T00:00:00' : iso).toLocaleDateString(LOC(), { day: 'numeric', month: 'long', year: 'numeric' }); } catch { return iso; } };
+  const fmtDT = (iso) => { try { return new Date(iso.includes('T') ? iso : iso.replace(' ', 'T') + 'Z').toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }); } catch { return iso; } };
 
   const ICONS = {
     search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
@@ -191,7 +192,7 @@ window.RS = (() => {
     const total = l.partners_needed, left = l.slots_left;
     return `<span class="slots ${left === 0 ? 'full' : ''}"><span class="dots">${Array.from({ length: total }, (_, i) => `<i class="${i < total - left ? 'taken' : ''}"></i>`).join('')}</span>${left === 0 ? 'اكتمل الشركاء' : `${fmt(left)} من ${fmt(total)} أماكن متبقية`}</span>`;
   };
-  const Status = (s) => { const L = { available: 'متاحة', reserved: 'محجوزة', rented: 'مؤجرة', active: 'منشور', full: 'مكتمل', paused: 'متوقف', draft: 'مسودة', archived: 'مؤرشف', pending_review: 'بانتظار موافقة الإدارة', rejected: 'مرفوض من الإدارة', pending_owner: 'بانتظار المالك', pending_payment: 'بانتظار الدفع', approved: 'مقبول', declined: 'مرفوض', expired: 'منتهي', cancelled: 'ملغي', moved_in: 'تم الاستلام', paid: 'مدفوع', refunded: 'مسترجع', pending: 'معلّق', failed: 'فشل', scheduled: 'مجدول', done: 'منجز', expiring: 'قرب الانتهاء', none: 'بدون اشتراك' }; return `<span class="status ${s}">${L[s] || s}</span>`; };
+  const Status = (s) => { const L = { available: 'متاحة', reserved: 'محجوزة', rented: 'مؤجرة', active: 'منشور', full: 'مكتمل', paused: 'متوقف', draft: 'مسودة', archived: 'مؤرشف', pending_review: 'بانتظار موافقة الإدارة', rejected: 'مرفوض من الإدارة', pending_owner: 'بانتظار المالك', pending_payment: 'بانتظار الدفع', awaiting_payment: 'بانتظار الدفع', deleted: 'محذوف', approved: 'مقبول', declined: 'مرفوض', expired: 'منتهي', cancelled: 'ملغي', moved_in: 'تم الاستلام', paid: 'مدفوع', refunded: 'مسترجع', pending: 'معلّق', failed: 'فشل', scheduled: 'مجدول', done: 'منجز', expiring: 'قرب الانتهاء', none: 'بدون اشتراك' }; return `<span class="status ${s}">${L[s] || s}</span>`; };
 
   const TabBar = () => {
     const u = user(); const p = location.pathname;
@@ -275,13 +276,14 @@ window.RS = (() => {
       m.innerHTML = u ? [
         a('/messages', 'الرسائل', true, cnt(lastCounts.unread_messages)) + a('/notifications', 'الإشعارات', true, cnt(lastCounts.unread))
           + (u.role === 'tenant' ? a('/my/bookings', 'حجوزاتي', true) + a('/favorites', 'المفضلة', true) : a('/dashboard', 'لوحة المالك', true) + a('/post/owner', 'اعرض غرفة جديدة', true)),
-        (u.role === 'admin' ? a('/admin', 'إدارة المنصة') : '') + (u.role === 'tenant' ? a('/my/requests', 'طلباتي') : a('/plans', 'الاشتراك والباقات') + a('/photography', 'خدمة التصوير') + a('/favorites', 'المفضلة')) + a('/profile', 'ملفي الشخصي'),
+        (u.role === 'admin' ? a('/admin', 'إدارة المنصة') : '') + (u.role === 'tenant' ? a('/my/requests', 'طلباتي') + a('/my/alerts', 'تنبيهات الغرف') : a('/plans', 'الأسعار') + a('/photography', 'خدمة التصوير', false, '<span class="soon-pill sm">قريباً</span>') + a('/favorites', 'المفضلة') + a('/my/alerts', 'تنبيهات الغرف')) + a('/profile', 'ملفي الشخصي'),
         a('/map', 'البحث على الخريطة') + a('/requests', 'طلبات السكن') + a('/trust', 'الثقة والأمان'),
-        `<a href="#" id="logout-link" role="menuitem"><span>تسجيل الخروج</span></a>`,
+        `<a href="#" data-lang-toggle role="menuitem" data-no-tr><span>${document.documentElement.lang === 'en' ? 'العربية' : 'English'}</span></a><a href="#" id="logout-link" role="menuitem"><span>تسجيل الخروج</span></a>`,
       ].filter(Boolean).join(sep) : [
         a('/login', 'تسجيل الدخول', true) + a('/register', 'إنشاء حساب'),
-        a('/requests/new', 'اعرض طلبك مجاناً') + a('/post/owner', 'اعرض غرفتك') + a('/photography', 'خدمة التصوير') + a('/plans', 'باقات الملاك'),
+        a('/requests/new', 'اعرض طلبك مجاناً') + a('/post/owner', 'اعرض غرفتك') + a('/photography', 'خدمة التصوير', false, '<span class="soon-pill sm">قريباً</span>') + a('/plans', 'الأسعار'),
         a('/map', 'البحث على الخريطة') + a('/guides', 'الدليل') + a('/trust', 'الثقة والأمان'),
+        `<a href="#" data-lang-toggle role="menuitem" data-no-tr><span>${document.documentElement.lang === 'en' ? 'العربية' : 'English'}</span></a>`,
       ].join(sep);
       document.getElementById('site-nav').appendChild(m);
       btn.setAttribute('aria-expanded', 'true');
@@ -316,12 +318,12 @@ window.RS = (() => {
       <div class="wrap wide">
         <div class="foot-grid">
           ${col('الدعم', [['/trust', 'الثقة والأمان'], ['/report', 'الدعم والإبلاغ'], ['/refunds', 'سياسة الاسترداد'], ['/guides', 'دليل السكن المشترك']])}
-          ${col('للملاك', [['/post/owner', 'اعرض غرفتك'], ['/for-owners', 'لماذا رينت شير'], ['/plans', 'باقات الملاك'], ['/photography', 'خدمة التصوير الاحترافي']])}
+          ${col('للملاك', [['/post/owner', 'اعرض غرفتك'], ['/for-owners', 'لماذا رينت شير'], ['/plans', 'الأسعار'], ['/photography', 'خدمة التصوير (قريباً)']])}
           ${col('رينت شير', [['/browse', 'تصفّح الغرف'], ['/map', 'البحث على الخريطة'], ['/requests', 'طلبات السكن'], ['/requests/new', 'اعرض طلبك مجاناً']])}
         </div>
         <div class="foot-bottom">
           <div class="foot-legal"><span>© ٢٠٢٦ رينت شير</span><span aria-hidden="true">·</span><a href="/terms">الشروط</a><span aria-hidden="true">·</span><a href="/privacy">الخصوصية</a><span aria-hidden="true">·</span><span>بيانات الخرائط © OpenStreetMap</span></div>
-          <div class="foot-loc"><span>${icon('globe', 16)} العربية (SA)</span><span>ر.س SAR</span></div>
+          <div class="foot-loc"><button type="button" class="lang-btn" data-lang-toggle data-no-tr>${icon('globe', 16)} ${document.documentElement.lang === 'en' ? 'العربية' : 'English'}</button><span>ر.س SAR</span></div>
         </div>
       </div>
     </footer>`;
@@ -333,6 +335,7 @@ window.RS = (() => {
     const pill = l.is_full ? `<span class="card-pill">${isApt ? 'اكتمل<span class="pl-x">الشركاء</span>' : 'مكتمل'}</span>`
       : l.verified ? `<span class="card-pill">${icon('shield', 14)}<span class="pl-x">مؤجر</span>موثّق</span>`
       : l.pro ? `<span class="card-pill">${icon('camera', 14)}تصوير<span class="pl-x">احترافي</span></span>` : '';
+    const feat = l.featured && !l.is_full ? `<span class="feat-tag on-card">${icon('star', 12, 'fill')}مميّز</span>` : '';
     const rate = u && l.match_pct != null ? `<span class="card-rate match ${l.match_pct >= 80 ? 'hi' : l.match_pct >= 50 ? 'mid' : 'lo'}" title="نسبة التطابق مع ملفك">${fmt(l.match_pct)}٪ تطابق</span>`
       : l.days <= 3 && !l.is_full ? `<span class="card-rate">${icon('star', 12, 'fill')}جديد</span>` : '';
     const what = isApt ? `شقة كاملة · ${fmt(l.bedrooms)} غرف · ${fmt(l.bathrooms)} حمام` : `${esc(l.room)} في شقة مشتركة`;
@@ -346,11 +349,13 @@ window.RS = (() => {
         <button type="button" class="heart-btn ${saved ? 'on' : ''}" data-fav="${l.id}" aria-pressed="${!!saved}" title="${saveLabel}" aria-label="${saveLabel}">${icon('heart', 24)}</button>
         <button type="button" class="cmp-btn ${inCmp ? 'on' : ''}" data-cmp="${l.id}" aria-pressed="${!!inCmp}" title="أضف للمقارنة" aria-label="أضف للمقارنة">${icon('scale', 15)}</button>
         ${l.pro && l.verified ? `<span class="card-pro">${icon('camera', 13)}تصوير رينت شير</span>` : ''}
+        ${feat}${l.video ? `<span class="card-video" title="فيه فيديو">${icon('camera', 13)}فيديو</span>` : ''}
       </div>
       <div class="card-body">
         <div class="card-l1"><h3 class="card-title">${esc(l.area)}، ${esc(l.city)}</h3>${rate}</div>
         <div class="card-sub">${what}</div>
         <div class="card-sub">${detail}</div>
+        ${l.top_host || l.host_rating_count ? `<div class="card-host">${l.top_host ? `<span class="tophost sm">${icon('sparkles', 12)}مؤجر مميّز</span>` : ''}${l.host_rating_count ? `<span>${icon('star', 12, 'fill')} ${fmt(l.host_rating)} <span class="muted">(${fmt(l.host_rating_count)})</span></span>` : ''}</div>` : ''}
         ${l.work_km != null ? `<div class="work-dist">${icon('briefcase', 14)}${fmt(l.work_km)} كم من ${esc(u.workplace.label)} <span class="muted" data-travel="${l.id}"></span></div>` : ''}
         <div class="card-price">${l.price_from ? 'من ' : ''}<b>${fmt(l.price)} ر.س</b> <span>شهرياً${isApt ? ' للفرد' : ''}</span></div>
       </div>
