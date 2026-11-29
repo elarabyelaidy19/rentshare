@@ -151,7 +151,7 @@ const server = http
     if (url.pathname === '/favicon.ico') return serveFile(res, PUBLIC, '/static/favicon.svg');
     send(res, 200, fs.readFileSync(path.join(PUBLIC, 'index.html')), MIME['.html']);
   })
-  .listen(PORT, HOST, () => console.log(`RentShare running on http://${HOST}:${PORT}`));
+  .listen(PORT, HOST, () => console.log(`ShareRent running on http://${HOST}:${PORT}`));
 
 const shutdown = (sig) => {
   console.log(`${sig} received, shutting down`);

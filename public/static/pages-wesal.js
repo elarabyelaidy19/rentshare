@@ -1,4 +1,4 @@
-/* RentShare — features brought over from Wesal: pricing page, pay per listing / featured,
+/* ShareRent — features brought over from Wesal: pricing page, pay per listing / featured,
    reviews, recently viewed, "alert me to new rooms", WhatsApp sharing, photography "coming soon". */
 (() => {
   'use strict';

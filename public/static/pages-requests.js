@@ -1,4 +1,4 @@
-/* RentShare — public housing requests (free, no phone numbers) */
+/* ShareRent — public housing requests (free, no phone numbers) */
 (() => {
   'use strict';
   const { fmt, esc, icon, todayPlus, fmtDate, fmtDT, api, post, META, user, toast, errMsg, route, go, replace, mount, loadingPage, notFound, requireLogin, GenderBadge, Status, Nav, bindNav, Footer, chips, mkField, captureFields, requireFields } = RS;
@@ -16,7 +16,9 @@
   RS.RequestCard = RequestCard;
 
   // ---------- list ----------
+  // requests are private now: the public list only exists for the site admin
   route('/requests', async (r) => {
+    if (!RS.user() || RS.user().role !== 'admin') return go('/requests/new');
     const st = { g: r.q.get('g') === 'f' ? 'f' : 'm', city: r.q.get('city') || 'الكل', pref: r.q.get('pref') || '' };
     const params = () => { const p = new URLSearchParams(); p.set('g', st.g); if (st.city !== 'الكل') p.set('city', st.city); if (st.pref) p.set('room_pref', st.pref); return p; };
     window.scrollTo(0, 0);
@@ -51,7 +53,7 @@
     const paint = () => {
       mount(Nav('requests') + `
       <main class="wrap post" id="request-new">
-        <div class="post-head"><a class="back-link" href="/requests" style="margin:0">${icon('chevron-right', 16)}رجوع للطلبات</a><div><span class="eyebrow">مجاني · ٠ ريال</span><h1>اعرض طلب سكنك</h1><p class="muted">طلبك يظهر مباشرة للملاك والباحثين عن شركاء. ما نطلب رقم جوالك — التواصل عبر بريدك أو داخل المنصة.</p></div></div>
+        <div class="post-head"><a class="back-link" href="/" style="margin:0">${icon('chevron-right', 16)}الرئيسية</a><div><span class="eyebrow">مجاني</span><h1>اطلب سكن</h1><p class="muted">قل لنا وش تدوّر عليه. طلبك يوصل لفريق شير رنت بس وما يظهر للعامة، ونرشّح لك الغرف المناسبة — ويوصلك تنبيه تلقائي على بريدك وفي حسابك أول ما ينزل سكن يطابق طلبك.</p></div></div>
         <div class="post-grid">
           <form class="form" id="post-form" novalidate>
             <div class="fld"><label>القسم</label><div class="seg" id="rq-gender"><button type="button" data-g="m" class="${st.g === 'm' ? 'on' : ''}">شاب</button><button type="button" data-g="f" class="${st.g === 'f' ? 'on' : ''}">بنت</button></div></div>
@@ -63,10 +65,10 @@
             <div class="fld"><label>صفاتك</label>${chips(META.traits, st.traits, 'traits')}</div>
             ${F.ta('notes', 'مواصفات إضافية', 'مثال: أبي شقة قريبة من المترو، دور أرضي، الساكنين موظفين وغير مدخنين…')}
             ${F.inp('contact', 'بريدك الإلكتروني للتواصل', 'type="email" dir="ltr" placeholder="name@example.com" required')}
-            <div class="inline-note">${icon('lock', 18)}<span>بريدك لا يظهر للعامة — المهتمون يراسلونك داخل المنصة وتشوف رسائلهم من صفحة طلبك. أرقام الجوال مرفوضة تلقائياً.</span></div>
-            <div class="form-nav"><button type="submit" class="btn" ${st.busy ? 'disabled' : ''}>${st.busy ? 'جارٍ النشر…' : 'انشر طلبي مجاناً'}</button></div>
+            <div class="inline-note">${icon('lock', 18)}<span>بريدك وطلبك ما يظهرون لأي أحد غير فريق شير رنت. نرسل لك الترشيحات على بريدك وفي إشعارات حسابك.</span></div>
+            <div class="form-nav"><button type="submit" class="btn" ${st.busy ? 'disabled' : ''}>${st.busy ? 'جارٍ الإرسال…' : 'أرسل طلبي'}</button></div>
           </form>
-          <aside class="summary"><span class="eyebrow">ملخص</span><h3>طلب سكن</h3><div class="sum-row"><span>القسم</span><b>${st.g === 'f' ? 'البنات' : 'الشباب'}</b></div><div class="sum-row"><span>الظهور للعامة</span><b>فوري</b></div><div class="sum-row"><span>رقم الجوال</span><b>غير مطلوب</b></div><div class="tags">${st.traits.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div><div class="sum-total"><span>الرسوم</span><b>مجاناً</b></div><p class="fine">تدفع عمولة الحجز فقط عندما تحجز غرفة من الموقع</p></aside>
+          <aside class="summary"><span class="eyebrow">ملخص</span><h3>طلب سكن</h3><div class="sum-row"><span>القسم</span><b>${st.g === 'f' ? 'البنات' : 'الشباب'}</b></div><div class="sum-row"><span>يظهر للعامة</span><b>لا</b></div><div class="sum-row"><span>الترشيحات</span><b>على بريدك</b></div><div class="sum-row"><span>رقم الجوال</span><b>غير مطلوب</b></div><div class="tags">${st.traits.map((t) => `<span class="tag">${esc(t)}</span>`).join('')}</div><div class="sum-total"><span>الرسوم</span><b>مجاناً</b></div><p class="fine">تدفع عمولة الحجز فقط عندما تحجز غرفة من الموقع</p></aside>
         </div></main>` + Footer());
       bindNav();
       const form = document.getElementById('post-form');
@@ -76,7 +78,7 @@
         e.preventDefault(); captureFields(st);
         if (!requireFields(['name', 'budget_max', 'contact'])) return;
         st.busy = true; paint();
-        try { const res = await post('/api/requests', { name: st.fields.name, gender: st.g, age: st.fields.age ? +st.fields.age : null, job: st.fields.job, city: st.fields.city, districts: st.fields.districts, budget_max: +st.fields.budget_max, move_date: st.fields.move_date || null, duration_months: st.fields.duration_months || null, room_pref: st.fields.room_pref, traits: st.traits, notes: st.fields.notes, contact: st.fields.contact }); toast('تم نشر طلبك مجاناً', 'ok'); go('/requests/' + res.id + '?new=1'); }
+        try { const res = await post('/api/requests', { name: st.fields.name, gender: st.g, age: st.fields.age ? +st.fields.age : null, job: st.fields.job, city: st.fields.city, districts: st.fields.districts, budget_max: +st.fields.budget_max, move_date: st.fields.move_date || null, duration_months: st.fields.duration_months || null, room_pref: st.fields.room_pref, traits: st.traits, notes: st.fields.notes, contact: st.fields.contact }); const u2 = RS.user(); mount(Nav('requests') + `<main class="wrap post"><div class="success"><div class="ok-dot">${icon('check', 30)}</div><h1>وصلنا طلبك</h1><p>${res.matched ? `لقينا ${fmt(res.matched)} سكن يناسب طلبك الحين، وأرسلناه لبريدك${u2 ? ' وإشعاراتك' : ''}. ` : ''}فريق شير رنت بيرشّح لك الغرف المناسبة، ويوصلك تنبيه تلقائي أول ما ينزل سكن يطابق طلبك.</p><div class="row"><a class="btn" href="/browse?g=${st.g}&city=${encodeURIComponent(st.fields.city)}">تصفّح الغرف الحين</a>${u2 ? '<a class="btn ghost" href="/my/requests">طلباتي</a>' : `<a class="btn ghost" href="/register?next=/my/requests">أنشئ حساب لمتابعة طلبك</a>`}</div></div></main>` + Footer()); bindNav(); window.scrollTo(0, 0); return; }
         catch (err) { toast(errMsg(err), 'err'); st.busy = false; paint(); }
       });
       window.scrollTo(0, 0);

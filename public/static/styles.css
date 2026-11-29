@@ -1277,7 +1277,7 @@ main{animation:page-in .3s var(--ease)}
 .lang-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .feat-tag.on-card{top:50px;bottom:auto}
 html[dir="ltr"] .rail-head h2 .ic,html[dir="ltr"] .rail-btn .ic,html[dir="ltr"] .back-link .ic,html[dir="ltr"] .sc .arrow .ic{transform:scaleX(-1)}
-/* pricing (Wesal layout, RentShare colors) */
+/* pricing (Wesal layout, ShareRent colors) */
 .pr-sec{padding-top:40px}
 .pr-head h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 6px}
 .pr-head p{margin:0 0 28px;color:var(--ink-2)}
@@ -1310,3 +1310,34 @@ html[dir="ltr"] .rail-head h2 .ic,html[dir="ltr"] .rail-btn .ic,html[dir="ltr"] 
 .pay-tap{display:grid;gap:10px}
 .pay-logos{display:flex;flex-wrap:wrap;gap:6px}
 .pay-logos span{border:1px solid var(--line);border-radius:var(--r-sm);padding:4px 10px;font-size:13px;font-weight:600;direction:ltr}
+/* ===== posting flow ===== */
+.kind-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:8px}
+.kind-card{display:grid;justify-items:start;gap:6px;padding:16px;border:1.5px solid var(--line);border-radius:var(--r-md);background:#fff;text-align:start;cursor:pointer;font:inherit;color:inherit}
+.kind-card .ic{color:var(--brand)}
+.kind-card b{font-size:16px}
+.kind-card small{color:var(--ink-2);font-size:13px}
+.kind-card.on{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand);background:var(--brand-50)}
+.stepper{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line-2)}
+.stp{display:inline-flex;align-items:center;gap:14px}
+.stp button{width:36px;height:36px;border-radius:50%;border:1px solid var(--field);background:#fff;font-size:20px;line-height:1;cursor:pointer;color:var(--ink)}
+.stp button:disabled{opacity:.3;cursor:not-allowed}
+.stp b{min-width:22px;text-align:center;font-size:17px}
+.tgl{display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer;font-weight:500}
+.tgl input{width:20px;height:20px;accent-color:var(--brand)}
+.tgl.sm{padding:0;font-size:12.5px;gap:6px}
+.tgl.sm input{width:16px;height:16px}
+details.more{border:1px solid var(--line);border-radius:var(--r-md);padding:12px 16px;margin:10px 0}
+details.more>summary{cursor:pointer;font-weight:600;list-style-position:inside}
+details.more[open]>summary{margin-bottom:12px}
+.pick-map{height:300px;border-radius:var(--r-md);border:1px solid var(--line);margin-top:8px;background:var(--bg-2);z-index:0}
+.pick-pin{width:30px;height:42px;background:var(--brand);border:3px solid #fff;border-radius:50% 50% 50% 0;transform:rotate(-45deg);transform-origin:center;box-shadow:var(--sh-2);margin:-4px 0 0 0}
+.even-note{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg-2);border-radius:var(--r-sm);padding:10px 12px;font-size:14px}
+.even-note .link{margin-inline-start:auto}
+.existing-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--brand-50);color:var(--brand-ink);border-radius:var(--r-sm);padding:10px 12px;margin-bottom:16px;font-size:14px}
+.existing-row .link{font-weight:600}
+.share-row{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:center}
+.sr-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center}
+@media(max-width:560px){.kind-grid{grid-template-columns:1fr}.sr-main{grid-template-columns:1fr 1fr}.sr-main .tgl{grid-column:1/-1}.share-row{grid-template-columns:minmax(0,1fr) 90px}}
+.me-card{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:var(--r-md);padding:12px 14px;margin-bottom:12px}
+.me-card .av{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--brand-50);color:var(--brand-ink);font-weight:700}
+.me-card>div:nth-child(2){display:grid;flex:1}

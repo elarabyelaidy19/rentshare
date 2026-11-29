@@ -1,4 +1,4 @@
-/* RentShare — interactive map search (Leaflet + OSM data; nothing invented) */
+/* ShareRent — interactive map search (Leaflet + OSM data; nothing invented) */
 (() => {
   'use strict';
   const { fmt, esc, icon, api, META, toast, errMsg, route, go, replace, mount, Nav, bindNav, Footer, Ph, Img, Status } = RS;

@@ -1,4 +1,4 @@
-/* RentShare — public pages: home, browse, detail, booking, photography, safety, auth, my bookings */
+/* ShareRent — public pages: home, browse, detail, booking, photography, safety, auth, my bookings */
 (() => {
   'use strict';
   const { fmt, esc, icon, AMENITY_ICONS, Rail, bindRails, todayPlus, fmtDate, fmtDT, api, post, META, user, setUser, toast, errMsg, route, go, replace, mount, loadingPage, notFound, requireLogin, Ph, Img, Lightbox, GenderBadge, ProBadge, Verified, Slots, Status, Nav, bindNav, Footer, ListingCard, PayMethods, Price, PromoTag, Prog, chips, mkField, captureFields, requireFields, confirmPayment } = RS;
@@ -9,7 +9,7 @@
   const Compare = (id) => `
     <div class="compare" id="${id}" style="--pos:50%;--cut:50%">
       <div class="cmp-before"></div><div class="cmp-after"></div><div class="cmp-handle"></div>
-      <span class="cmp-lbl a">تصوير رينت شير</span><span class="cmp-lbl b">صورة الجوال</span>
+      <span class="cmp-lbl a">تصوير شير رنت</span><span class="cmp-lbl b">صورة الجوال</span>
       <input type="range" min="5" max="95" value="50" aria-label="قارن بين صورة الجوال والصورة الاحترافية">
     </div>`;
   const bindCompare = (id) => { const el = document.getElementById(id); if (!el) return; const r = el.querySelector('input'); const set = () => { const v = +r.value; el.style.setProperty('--pos', v + '%'); el.style.setProperty('--cut', (100 - v) + '%'); }; r.addEventListener('input', set); set(); };
@@ -44,7 +44,7 @@
       <div>
         <div class="cover-mark">${icon('shield', 34)}حجز <span>آمن</span></div>
         <h2>تواصل آمن، وبياناتك ما تطلع من الموقع</h2>
-        <p>كل الخطوات — من الحجز إلى موافقة المؤجر — تصير داخل رينت شير. ما يظهر رقم جوال لأي طرف، وما تدفع إلا العمولة، والإيجار يبقى بينك وبين المؤجر وقت الاستلام.</p>
+        <p>كل الخطوات — من الحجز إلى موافقة المؤجر — تصير داخل شير رنت. ما يظهر رقم جوال لأي طرف، وما تدفع إلا العمولة، والإيجار يبقى بينك وبين المؤجر وقت الاستلام.</p>
         <a class="link" href="/trust">اعرف أكثر عن الثقة والأمان</a>
       </div>
       <ul class="shield">
@@ -79,7 +79,7 @@
     return {
       cities: ['المدن', META.cities.map((c) => { const n = all.filter((l) => l.city === c).length; return [`/browse?city=${encodeURIComponent(c)}`, c, n ? `${fmt(n)} إعلان متاح` : 'إعلانات جديدة قريباً']; })],
       areas: ['الأحياء', areas.map((l) => [`/map?near=${l.lat},${l.lng}&radius=3&g=${l.g}`, l.area, l.city])],
-      owners: ['للملاك', [['/post/owner', 'اعرض غرفتك', 'أضف شقتك وغرفها'], ['/plans', 'الأسعار', `الإعلان ${fmt(META.fees.listing)} ر.س لمدة ${fmt(META.fees.listing_days)} يوم`], ['/photography', 'التصوير الاحترافي', 'قريباً'], ['/requests', 'طلبات السكن', 'باحثون ينتظرون عرضك'], ['/for-owners', 'لماذا رينت شير', 'بدون نسبة من الإيجار'], ['/dashboard', 'لوحة المالك', 'الحجوزات والرسائل']]],
+      owners: ['للملاك', [['/post/owner', 'اعرض غرفتك', 'أضف شقتك وغرفها'], ['/plans', 'الأسعار', `الإعلان ${fmt(META.fees.listing)} ر.س لمدة ${fmt(META.fees.listing_days)} يوم`], ['/photography', 'التصوير الاحترافي', 'قريباً'], ['/for-owners', 'لماذا شير رنت', 'بدون نسبة من الإيجار'], ['/dashboard', 'لوحة المالك', 'الحجوزات والرسائل']]],
       guides: ['الدليل', (RS.GUIDES || []).map((g) => [`/guides/${g.slug}`, g.t, `${g.who} · ${fmt(g.min)} دقائق`])],
     };
   };
@@ -110,10 +110,9 @@
       <div class="wrap wide" id="home-rails">
         ${featured.length ? Rail('featured-rooms', 'إعلانات مميّزة', '/browse', cards(featured), { tag: 'مميّز' }) : ''}
         <div id="recent-viewed"></div>
-        ${latest.length ? Rail('latest-rooms', 'أحدث الإعلانات', '/browse', cards(latest), { tag: 'تُضاف يومياً' }) : `<div class="empty"><h3>لا توجد إعلانات حالياً</h3><p>كن أول من يعرض غرفته على رينت شير.</p><a class="btn" href="/post/owner">اعرض غرفتك</a></div>`}
+        ${latest.length ? Rail('latest-rooms', 'أحدث الإعلانات', '/browse', cards(latest), { tag: 'تُضاف يومياً' }) : `<div class="empty"><h3>لا توجد إعلانات حالياً</h3><p>كن أول من يعرض غرفته على شير رنت.</p><a class="btn" href="/post/owner">اعرض غرفتك</a></div>`}
         ${cityRails.map(([c, a], i) => Rail('city-rail-' + i, `سكن مشترك في ${esc(c)}`, `/browse?city=${encodeURIComponent(c)}`, cards(a))).join('')}
         ${girls.length >= 3 ? Rail('girls-rail', 'سكن البنات', '/browse?g=f', cards(girls), { tag: 'قسم مستقل' }) : ''}
-        <div id="home-requests">${Rail('latest-requests', 'أحدث طلبات السكن', '/requests', reqSkel, { cls: 'req', tag: 'مجاني · بدون رقم جوال' })}</div>
       </div>
 
       <section class="wrap sect split-cta" id="cta-section">
@@ -127,8 +126,8 @@
         <a class="sc seeker" href="/requests/new">
           <div class="sc-art" aria-hidden="true"><img src="${PH}bedroom-coral.svg" alt="" loading="lazy" decoding="async"></div>
           <span class="eyebrow">تدوّر على سكن؟</span>
-          <h2>اعرض طلبك مجاناً، والملاك يراسلونك</h2>
-          <p>اكتب مواصفات السكن والحي والميزانية — طلبك يظهر مباشرة للملاك والباحثين عن شركاء، بدون رقم جوال. أو احجز غرفة من الموقع بعمولة ${fmt(META.fees.commission)} ر.س فقط، ترجع كاملة لو المؤجر ما وافق.</p>
+          <h2>قل لنا وش تدوّر عليه، ونرشّح لك</h2>
+          <p>اكتب الحي والميزانية ونوع السكن. طلبك يوصل لفريق شير رنت بس — ما يظهر للعامة — ونرشّح لك الغرف المناسبة، ويوصلك تنبيه أول ما ينزل سكن يطابق طلبك. أو احجز غرفة من الموقع بعمولة ${fmt(META.fees.commission)} ر.س فقط، ترجع كاملة لو المؤجر ما وافق.</p>
           <div class="sc-foot"><span class="free-pill">عرض الطلب مجاني · ٠ ريال</span><span class="arrow">${icon('arrow-left', 20)}</span></div>
         </a>
       </section>
@@ -147,7 +146,7 @@
           <div class="promo-copy">
             <span class="eyebrow">${icon('camera', 16)}خدمة التصوير الاحترافي · <span class="soon-pill">قريباً</span></span>
             <h2>الفرق بين صورة الجوال والصورة الاحترافية</h2>
-            <p>اسحب المقبض وشوف الفرق. خدمة تصوير الشقق من رينت شير بترجع قريب — لين ذلك ارفع صورك وفيديو الشقة بنفسك من لوحة المالك.</p>
+            <p>اسحب المقبض وشوف الفرق. خدمة تصوير الشقق من شير رنت بترجع قريب — لين ذلك ارفع صورك وفيديو الشقة بنفسك من لوحة المالك.</p>
             <ul class="promo-list"><li>${icon('clock', 15)}زيارة خلال ٤٨ ساعة</li><li>${icon('camera', 15)}١٠–١٥ صورة معدّلة</li><li>${icon('check', 15)}تُضاف لإعلانك مباشرة</li></ul>
             <div class="promo-actions"><a class="btn ghost" href="/photography">الخدمة قريباً</a></div>
           </div>
@@ -409,7 +408,7 @@
         <div class="host-stats">${l.verified ? `<span>${icon('shield', 16)}مؤجر موثّق</span>` : ''}${stats.rating_count ? `<span>${icon('star', 16)}${fmt(stats.rating)} من ٥ · ${fmt(stats.rating_count)} تقييم</span>` : ''}${stats.response_time ? `<span>${icon('clock', 16)}يرد ${stats.response_time}</span>` : ''}${sinceTxt ? `<span>${icon('calendar', 16)}عضو منذ ${sinceTxt}</span>` : ''}${stats.response_rate != null ? `<span>${icon('message', 16)}يرد في الوقت ${fmt(stats.response_rate)}٪</span>` : ''}</div>
         <button type="button" class="btn ghost" id="ask-btn" aria-expanded="false" aria-controls="ask-box">${icon('message', 18)}اسأل المؤجر داخل الموقع</button>
         <div id="ask-box" class="ask-box hide"><textarea id="ask-msg" rows="3" placeholder="سؤالك للمؤجر… (بدون أرقام تواصل)" aria-label="سؤالك للمؤجر"></textarea><button type="button" class="btn sm" id="ask-send">${icon('send', 16)}إرسال</button></div>
-        <p class="fine">${icon('lock', 14)} لا تشارك رقم جوالك ولا تدفع خارج المنصة — كل التواصل داخل رينت شير.</p>
+        <p class="fine">${icon('lock', 14)} لا تشارك رقم جوالك ولا تدفع خارج المنصة — كل التواصل داخل شير رنت.</p>
       </div></section>`;
     const rules = l.house_rules && l.house_rules.length ? l.house_rules : null;
     const know = `<section class="pdp-sec"><h3>أمور تهمك قبل الحجز</h3><div class="know-grid">
@@ -556,8 +555,9 @@
       if (st.step === 1) return `
         <h2>عرّفنا بنفسك</h2>
         <p class="muted">بياناتك تُعرض للمؤجر فقط بعد الدفع، عشان يقرّر الموافقة خلال ٤٨ ساعة.${!u ? ' <a class="link" href="/login?next=' + encodeURIComponent(location.pathname + location.search) + '">سجّل الدخول</a> لحفظ حجوزاتك ومتابعتها.' : ''}</p>
-        <div class="two">${F.inp('name', 'الاسم الأول', 'placeholder="أحمد" required')}${F.inp('age', 'العمر', 'placeholder="27" inputmode="numeric" required')}</div>
-        ${F.inp('job', 'المهنة', 'placeholder="مثال: محاسب، مهندس، طالب جامعي" required')}
+        ${u && st.fields.name && st.fields.age && st.fields.job && !st.editMe ? `<div class="me-card"><div class="av">${esc(String(st.fields.name)[0])}</div><div><b>${esc(st.fields.name)}، ${fmt(st.fields.age)}</b><span class="muted">${esc(st.fields.job)}</span></div><button type="button" class="link" data-edit-me>تعديل</button><input type="hidden" name="name" value="${esc(st.fields.name)}"><input type="hidden" name="age" value="${esc(st.fields.age)}"><input type="hidden" name="job" value="${esc(st.fields.job)}"></div>`
+          : `<div class="two">${F.inp('name', 'الاسم الأول', 'placeholder="أحمد" required')}${F.inp('age', 'العمر', 'placeholder="27" inputmode="numeric" required')}</div>
+        ${F.inp('job', 'المهنة', 'placeholder="مثال: محاسب، مهندس، طالب جامعي" required')}`}
         <div class="fld"><label>صفاتك</label>${chips(META.traits, st.traits, 'traits')}</div>
         <div class="match-box" id="match-box">
           <div class="match-head"><span>تطابقك مع مواصفات المؤجر</span><b class="${pct() < 50 ? 'low' : ''}">${fmt(pct())}٪</b></div>
@@ -623,6 +623,7 @@
       form.addEventListener('click', (e) => {
         const rm = e.target.closest('[data-rooms] .pm'); if (rm && !rm.disabled) { st.roomId = +rm.dataset.v; captureFields(st); paint(); return; }
         const d = e.target.closest('[data-dur] .pm'); if (d) { st.duration = d.dataset.v; captureFields(st); paint(); return; }
+        if (e.target.closest('[data-edit-me]')) { captureFields(st); st.editMe = true; paint(); return; }
         const chip = e.target.closest('[data-chips] .chip'); if (chip) { const v = chip.dataset.v; st.traits = st.traits.includes(v) ? st.traits.filter((x) => x !== v) : [...st.traits, v]; captureFields(st); paint(); return; }
         const pm = e.target.closest('[data-pay]'); if (pm) { st.pay = pm.dataset.pay; paint(); return; }
         if (e.target.closest('[data-nav="prev"]')) { captureFields(st); st.step--; paint(); }
@@ -671,17 +672,17 @@
     mount(Nav('photography') + `
     <main id="photography-page">
       <div class="wrap">
-        <header class="page-head"><span class="eyebrow">خدمة التصوير الاحترافي · <s>${fmt(META.fees.photo_list)}</s> ${fmt(META.fees.photo)} ر.س مع النشر على المنصة ${PromoTag(META.fees.photo, META.fees.photo_list)}</span><h1>غرفتك تستاهل صور تبيّن جمالها</h1><p class="lead">الإعلانات المصوّرة باحتراف تجذب حجوزات أكثر وأسرع. مصوّر من رينت شير يزورك، يصوّر الغرفة والشقة، ونرفع الصور على إعلانك بشارة «تصوير رينت شير».</p></header>
+        <header class="page-head"><span class="eyebrow">خدمة التصوير الاحترافي · <s>${fmt(META.fees.photo_list)}</s> ${fmt(META.fees.photo)} ر.س مع النشر على المنصة ${PromoTag(META.fees.photo, META.fees.photo_list)}</span><h1>غرفتك تستاهل صور تبيّن جمالها</h1><p class="lead">الإعلانات المصوّرة باحتراف تجذب حجوزات أكثر وأسرع. مصوّر من شير رنت يزورك، يصوّر الغرفة والشقة، ونرفع الصور على إعلانك بشارة «تصوير شير رنت».</p></header>
         <div class="promo"><div class="promo-art">${Compare('photo-compare')}</div><div class="promo-copy"><span class="eyebrow">قارن بنفسك</span><h2>صورة الجوال مقابل الصورة الاحترافية</h2><p>اسحب المقبض يمين ويسار. إضاءة صحيحة، زوايا واسعة، وتعديل ألوان — الفرق واضح من أول نظرة، والمستأجر يقرّر أسرع.</p><a class="btn" href="/photography/book">احجز جلسة تصوير</a></div></div>
       </div>
       <section class="wrap sect"><div class="sect-head"><h2>كيف تشتغل الخدمة</h2></div>
         <div class="feature-grid">
           <div class="feat"><span class="ico">${icon('calendar', 22)}</span><h3>١ · احجز الموعد</h3><p>اختر اليوم والفترة المناسبة لك — مع إعلانك الجديد أو لإعلان موجود.</p></div>
           <div class="feat"><span class="ico">${icon('camera', 22)}</span><h3>٢ · زيارة المصوّر</h3><p>خلال ٤٨ ساعة، جلسة تصوير للغرفة والصالة والمطبخ والمرافق المشتركة. التنسيق داخل الموقع.</p></div>
-          <div class="feat"><span class="ico">${icon('sparkles', 22)}</span><h3>٣ · صورك على إعلانك</h3><p>١٠–١٥ صورة معدّلة تُرفع مباشرة على إعلانك مع شارة «تصوير رينت شير».</p></div>
+          <div class="feat"><span class="ico">${icon('sparkles', 22)}</span><h3>٣ · صورك على إعلانك</h3><p>١٠–١٥ صورة معدّلة تُرفع مباشرة على إعلانك مع شارة «تصوير شير رنت».</p></div>
         </div></section>
       <section class="wrap sect"><div class="pricing two-up">
-        <div class="pc"><span class="eyebrow">السعر ${PromoTag(META.fees.photo, META.fees.photo_list)}</span><div class="pc-price">${Price(META.fees.photo, META.fees.photo_list)} <small class="unit">للجلسة الواحدة</small></div><ul><li>تصوير احترافي مع النشر على المنصة</li><li>١٠–١٥ صورة معدّلة بجودة عالية</li><li>زيارة خلال ٤٨ ساعة في مدينتك</li><li>شارة «تصوير رينت شير» على الإعلان</li></ul><a class="btn brand block" href="/photography/book">احجز جلسة تصوير</a></div>
+        <div class="pc"><span class="eyebrow">السعر ${PromoTag(META.fees.photo, META.fees.photo_list)}</span><div class="pc-price">${Price(META.fees.photo, META.fees.photo_list)} <small class="unit">للجلسة الواحدة</small></div><ul><li>تصوير احترافي مع النشر على المنصة</li><li>١٠–١٥ صورة معدّلة بجودة عالية</li><li>زيارة خلال ٤٨ ساعة في مدينتك</li><li>شارة «تصوير شير رنت» على الإعلان</li></ul><a class="btn brand block" href="/photography/book">احجز جلسة تصوير</a></div>
         <div class="pc mint"><span class="eyebrow">ليش تهم الصور؟</span><div class="pc-price"><b>٣×</b> <small class="unit">تواصل أكثر</small></div><ul><li>الإعلانات المصوّرة تظهر أعلى في النتائج</li><li>المستأجر يثق أكثر ويحجز أسرع</li><li>تقلّل الأسئلة والزيارات غير الجادة</li><li>صورك ملكك وتقدر تستخدمها بأي مكان</li></ul><a class="btn ghost block" href="/post/owner?photo=1">اعرض غرفتك مع التصوير</a></div>
       </div></section>
     </main>` + Footer());
@@ -696,7 +697,7 @@
     const st = { step: 0, slot: '', pay: 'mada', paying: false, fields: { date: todayPlus(2), city: META.cities[0], unit_id: units[0]?.id || '' } };
     const F = mkField(st);
     const body = () => st.step === 0 ? `
-        <h2>احجز جلسة تصوير</h2><p class="muted">السعر ${fmt(META.fees.photo)} ر.س شامل النشر على المنصة. بعد إنجاز الجلسة تظهر شارة «تصوير رينت شير» على إعلانات الشقة.</p>
+        <h2>احجز جلسة تصوير</h2><p class="muted">السعر ${fmt(META.fees.photo)} ر.س شامل النشر على المنصة. بعد إنجاز الجلسة تظهر شارة «تصوير شير رنت» على إعلانات الشقة.</p>
         ${units.length ? F.sel('unit_id', 'الشقة', units.map((x) => [x.id, `${x.title} — ${x.district}، ${x.city}`])) : `<div class="alert info">${icon('info', 18)}<span>ما عندك شقق مضافة بعد — تقدر تحجز الجلسة الآن وتربطها لاحقاً من لوحتك.</span></div>`}
         <div class="two">${F.sel('city', 'المدينة', META.cities)}${F.inp('district', 'الحي', 'placeholder="مثال: حي الملقا" required')}</div>
         <div class="two">${F.inp('date', 'موعد الزيارة', `type="date" min="${todayPlus(1)}" required`)}<div class="fld"><label>الفترة</label><div class="slots" data-slots>${META.photoSlots.map((s) => `<button type="button" class="chip ${st.slot === s ? 'on' : ''}" data-v="${esc(s)}">${esc(s)}</button>`).join('')}</div></div></div>
@@ -730,7 +731,7 @@
     if (user()) return go(r.q.get('next') || '/');
     mount(Nav('') + `<main class="wrap"><form class="auth" id="login-form" novalidate>
       <div class="auth-head"><h1>تسجيل الدخول</h1></div>
-      <h2>أهلاً بك في رينت شير</h2>
+      <h2>أهلاً بك في شير رنت</h2>
       <div class="fld-group">
         <div class="fld"><label for="l-email">البريد الإلكتروني</label><input id="l-email" name="email" type="email" dir="ltr" autocomplete="email" required></div>
         <div class="fld"><label for="l-pass">كلمة المرور</label><input id="l-pass" name="password" type="password" dir="ltr" autocomplete="current-password" required></div>
@@ -754,7 +755,7 @@
     const paint = () => {
       mount(Nav('') + `<main class="wrap"><form class="auth" id="reg-form" novalidate>
         <div class="auth-head"><h1>إنشاء حساب</h1></div>
-        <h2>أهلاً بك في رينت شير</h2>
+        <h2>أهلاً بك في شير رنت</h2>
         <div class="role-pick" id="role-pick"><button type="button" class="pm ${st.role === 'tenant' ? 'on' : ''}" data-role="tenant"><b>مستأجر</b><small>أبحث عن غرفة أو شركاء</small></button><button type="button" class="pm ${st.role === 'owner' ? 'on' : ''}" data-role="owner"><b>مالك</b><small>عندي شقة أو غرف للتأجير</small></button></div>
         <div class="fld"><label>القسم</label><div class="seg big" id="reg-gender"><button type="button" data-g="m" class="${st.gender === 'm' ? 'on' : ''}">${st.role === 'owner' ? 'سكن شباب' : 'شاب'}</button><button type="button" data-g="f" class="${st.gender === 'f' ? 'on' : ''}">${st.role === 'owner' ? 'سكن بنات' : 'بنت'}</button></div></div>
         <div class="fld-group">

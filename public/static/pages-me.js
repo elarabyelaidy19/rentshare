@@ -1,4 +1,4 @@
-/* RentShare — favorites, compare, profile (workplace, bio, referral) */
+/* ShareRent — favorites, compare, profile (workplace, bio, referral) */
 (() => {
   'use strict';
   const { fmt, esc, icon, fmtDate, api, post, META, user, setUser, toast, errMsg, route, go, mount, loadingPage, requireLogin, GenderBadge, Verified, Nav, bindNav, Footer, ListingCard, chips } = RS;
