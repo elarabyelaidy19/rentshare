@@ -143,3 +143,25 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--navy);outline-of
 .st.feat{background:var(--amberl);color:var(--amber)}
 .sugg{display:grid;gap:8px}
 .sugg-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+/* ---------- clickable numbers & reports ---------- */
+.clk{cursor:pointer;transition:background .15s,transform .15s,box-shadow .15s,color .15s}
+button.kpi{font:inherit;text-align:inherit;color:inherit;width:100%;display:block}
+.kpi.clk:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(15,40,60,.10);border-color:var(--navy)}
+.kpi.clk:focus-visible{outline:3px solid var(--navy);outline-offset:2px}
+.kpi.clk::after{content:'عرض التقرير ←';display:block;margin-top:6px;font-size:12px;font-weight:700;color:var(--navy);opacity:0;transition:opacity .15s}
+.kpi.clk:hover::after{opacity:1}
+@media (hover:none){.kpi.clk::after{opacity:.75}}
+.hb .clk:hover,.hb .clk:hover~*{color:var(--navy)}
+.hb span.clk:hover{text-decoration:underline}
+.hb .tr.clk:hover i{filter:brightness(1.12)}
+.frow.clk,.lg li.clk{border-radius:10px;padding:4px 6px;margin:0 -6px}
+.frow.clk:hover,.lg li.clk:hover{background:var(--soft)}
+.heat .hc.clk:hover{outline:2px solid var(--navy);outline-offset:1px}
+.drawer.wide{width:min(100%,860px)}
+table.rep tr.clk:hover td{background:var(--soft)}
+table.rep td{vertical-align:top}
+.drawer{animation:drIn .22s ease-out}
+.ov{animation:ovIn .18s ease-out}
+@keyframes drIn{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.drawer,.ov,.clk{animation:none;transition:none}}
