@@ -383,7 +383,10 @@ window.RS = (() => {
   });
 
   // Shared form bits
-  const PayMethods = (pay) => `
+  const PayMethods = (pay) => META.payment_mode !== 'sandbox' ? `
+    <div class="pay-tap"><div class="pay-logos"><span>مدى</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>STC Pay</span></div>
+      <p class="fine">${icon('lock', 14)} بتنتقل لصفحة الدفع الآمنة من ${META.payment_provider === 'moyasar' ? 'ميسّر (Moyasar)' : 'Tap'}، وتختار طريقة الدفع هناك. بيانات بطاقتك ما تمر على رينت شير.</p>
+      ${META.payment_mode === 'test' ? `<div class="alert warn">${icon('alert', 18)}<span>وضع الاختبار: استخدم بطاقات الاختبار من ${META.payment_provider === 'moyasar' ? 'Moyasar' : 'Tap'} — ما يُخصم أي مبلغ حقيقي.</span></div>` : ''}</div>` : `
     <div class="paym" id="pay-methods" role="radiogroup">
       ${[['mada', 'مدى'], ['apple', 'Apple Pay'], ['stc', 'STC Pay'], ['card', 'بطاقة ائتمانية']].map(([k, n]) => `<button type="button" role="radio" aria-checked="${pay === k}" class="pm ${pay === k ? 'on' : ''}" data-pay="${k}"><span class="radio"></span>${n}</button>`).join('')}
     </div>
@@ -467,7 +470,16 @@ window.RS = (() => {
   };
 
   // Sandbox payment confirm helper (replaced by gateway redirect/webhook in production)
-  const confirmPayment = async (paymentId) => post(`/api/payments/${paymentId}/confirm`, {});
+  // sandbox: confirms right away. With Tap: goes to Tap's payment page; /pay/return finishes the job.
+  const confirmPayment = async (paymentId) => {
+    const r = await post(`/api/payments/${paymentId}/confirm`, {});
+    if (r && r.redirect) {
+      try { sessionStorage.setItem('rs_pay_back', location.pathname + location.search); } catch { }
+      location.href = r.redirect;
+      await new Promise(() => { });
+    }
+    return r;
+  };
 
   // boot
   const boot = async () => {
