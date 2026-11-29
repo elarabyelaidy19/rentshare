@@ -94,12 +94,12 @@
         ${ctxLink}
       </header>
       ${c.masked ? `<p class="fine">${icon('lock', 14)} يظهر الاسم الأول فقط للطرفين حتى يكتمل حجز مدفوع بينكما.</p>` : ''}
-      ${GUARD_HINT}
+      ${c.contact_allowed ? `<div class="alert ok">${icon('check-circle', 18)}<span>الحجز مؤكد ومدفوع — المحادثة مفتوحة وتقدرون تتبادلون أرقام التواصل وتتفقون على الاستلام.</span></div>` : GUARD_HINT}
       <section class="thread" id="thread" aria-live="polite">${d.messages.map(bubble).join('')}</section>
-      ${d.suspended_until ? `<div class="guard-note" role="alert">${icon('ban', 18)}<span>المراسلة معلّقة حتى ${fmtDT(d.suspended_until)} بسبب تكرار محاولات تبادل أرقام الجوال. يمكنك القراءة ومتابعة الحجوزات. <a class="link" href="/trust">التفاصيل</a></span></div>` : `
-      <div class="quick-replies" id="quick-replies">${(u.role === 'owner' ? ['نعم، الغرفة ما زالت متاحة', 'تقدر تحجز من الموقع وأرد خلال ساعات', 'المعاينة ممكنة — اقترح يوماً ووقتاً', 'قواعد الشقة موضحة في الإعلان، هل عندك سؤال؟', 'الإيجار يشمل الإنترنت والماء'] : ['هل الغرفة ما زالت متاحة؟', 'متى أقدر أعاين الغرفة؟', 'هل الإيجار يشمل الفواتير؟', 'من يسكن حالياً في الشقة؟', 'ما قواعد الضيوف والهدوء؟']).map((q) => `<button type="button" class="chip" data-qr="${esc(q)}">${esc(q)}</button>`).join('')}</div>
+      ${!c.open ? `<div class="chat-lock">${icon('lock', 18)}<div><b>المحادثة مقفلة لين يتأكد الحجز</b><span>${esc(d.closed_notice || '')}</span></div></div>` : d.suspended_until && !c.contact_allowed ? `<div class="guard-note" role="alert">${icon('ban', 18)}<span>المراسلة معلّقة حتى ${fmtDT(d.suspended_until)} بسبب تكرار محاولات تبادل أرقام الجوال. يمكنك القراءة ومتابعة الحجوزات. <a class="link" href="/trust">التفاصيل</a></span></div>` : `
+      <div class="quick-replies" id="quick-replies">${(!c.contact_allowed ? [] : u.role === 'owner' ? ['أهلاً وسهلاً! الحجز مؤكد ✓', 'متى يناسبك الاستلام؟', 'هذا رقمي للتنسيق: ', 'الموقع بالتفصيل: ', 'الإيجار يُدفع وقت الاستلام'] : ['أهلاً! متى يناسبك الاستلام؟', 'هذا رقمي للتنسيق: ', 'أرسل لي الموقع بالتفصيل', 'هل الإيجار يشمل الفواتير؟', 'ما قواعد الضيوف والهدوء؟']).map((q) => `<button type="button" class="chip" data-qr="${esc(q)}">${esc(q)}</button>`).join('')}</div>
       <form class="composer" id="composer">
-        <textarea id="composer-txt" rows="2" maxlength="2000" placeholder="اكتب رسالتك… (بدون أرقام جوال أو وسائل تواصل خارجية)" required></textarea>
+        <textarea id="composer-txt" rows="2" maxlength="2000" placeholder="${c.contact_allowed ? 'اكتب رسالتك…' : 'اكتب رسالتك… (بدون أرقام جوال أو وسائل تواصل خارجية)'}" required></textarea>
         <button class="btn" type="submit" id="composer-send">${icon('send', 18)}إرسال</button>
       </form>`}
       <div id="composer-note"></div>
@@ -120,7 +120,7 @@
         th.insertAdjacentHTML('beforeend', bubble({ id: res.message_id, sender_id: u.id, body: res.body, blocked: res.blocked ? 1 : 0, created_at: new Date().toISOString() }));
         if (res.blocked) note.innerHTML = `<div class="guard-note" role="alert">${icon('ban', 18)}<span>${esc(res.notice)}</span></div>`;
         ta.value = ''; th.scrollTop = th.scrollHeight;
-      } catch (err) { if ((err.status === 400 && err.data?.error === 'blocked') || err.data?.error === 'suspended') note.innerHTML = `<div class="guard-note" role="alert">${icon('ban', 18)}<span>${esc(err.data.message)}</span></div>`; else toast(errMsg(err), 'err'); }
+      } catch (err) { if ((err.status === 400 && err.data?.error === 'blocked') || err.data?.error === 'suspended' || err.data?.error === 'chat_closed') note.innerHTML = `<div class="guard-note" role="alert">${icon('ban', 18)}<span>${esc(err.data.message)}</span></div>`; else toast(errMsg(err), 'err'); }
       btn.disabled = false; ta.focus();
     });
     // light polling for new messages while the thread is open

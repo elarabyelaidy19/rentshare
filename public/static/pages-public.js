@@ -19,13 +19,13 @@
       <div>
         <div class="cover-mark">${icon('shield', 34)}حجز <span>آمن</span></div>
         <h2>تواصل آمن، وبياناتك ما تطلع من الموقع</h2>
-        <p>كل الخطوات — من الحجز إلى موافقة المؤجر — تصير داخل شير رنت. ما يظهر رقم جوال لأي طرف، وما تدفع إلا العمولة، والإيجار يبقى بينك وبين المؤجر وقت الاستلام.</p>
+        <p>كل الخطوات — من الحجز إلى موافقة المؤجر — تصير داخل شير رنت. طلب الحجز مجاني، وتدفع العمولة بس بعد ما يأكد المؤجر إن الغرفة متاحة — وبعدها تنفتح المحادثة بينكم. الإيجار يبقى بينك وبين المؤجر وقت الاستلام.</p>
         <a class="link" href="/trust">اعرف أكثر عن الثقة والأمان</a>
       </div>
       <ul class="shield">
         <li><span class="ico">${icon('user-check', 22)}</span><div><b>مؤجرون موثّقون</b><span>نتحقق من هوية المؤجر قبل ظهور شارة «مؤجر موثّق».</span></div></li>
         <li><span class="ico">${icon('lock', 22)}</span><div><b>بدون أرقام جوال</b><span>الرسائل والإشعارات داخل المنصة فقط. لا يُشارك أي رقم مع الطرف الآخر.</span></div></li>
-        <li><span class="ico">${icon('refund', 22)}</span><div><b>استرجاع كامل</b><span>لو ما وافق المؤجر خلال ٤٨ ساعة، ترجع العمولة كاملة تلقائياً.</span></div></li>
+        <li><span class="ico">${icon('refund', 22)}</span><div><b>ما تدفع قبل الموافقة</b><span>ترسل الطلب مجاناً، وتدفع العمولة بس بعد ما يأكد المؤجر إن الغرفة متاحة.</span></div></li>
         <li><span class="ico">${icon('key', 22)}</span><div><b>الإيجار عند الاستلام</b><span>ما ندفع الإيجار نيابةً عنك ولا نأخذ منه شي — تدفعه للمؤجر مباشرة.</span></div></li>
       </ul>
     </div>`;
@@ -105,7 +105,7 @@
       <section class="wrap sect trust-strip" id="safety">
         <div>${icon('shield', 22)}<span><b>مؤجرون موثّقون</b> نتحقق من الهوية قبل الشارة</span></div>
         <div>${icon('lock', 22)}<span><b>بدون أرقام جوال</b> كل التواصل داخل المنصة</span></div>
-        <div>${icon('refund', 22)}<span><b>استرجاع كامل</b> لو المؤجر ما وافق</span></div>
+        <div>${icon('refund', 22)}<span><b>تدفع بعد موافقة المؤجر</b> فقط</span></div>
       </section>
     </main>` + Footer());
     bindNav(); bindRails(); RS.fillRecent('recent-viewed');
@@ -322,7 +322,7 @@
     if (l.verified) hl.push(['shield', 'مؤجر موثّق', 'تحققنا من هوية المؤجر قبل ظهور الشارة على إعلانه.']);
     if (l.work_km != null) hl.push(['briefcase', `${fmt(l.work_km)} كم من عملك`, `المسافة المباشرة إلى ${esc(u.workplace.label)} <span data-travel="${l.id}"></span>`]);
     if (l.nearest_metro && l.nearest_metro.length) hl.push(['train', 'قريب من المترو', `أقرب محطة «${esc(l.nearest_metro[0].name)}» على بعد ${fmt(l.nearest_metro[0].distance_km)} كم.`]);
-    hl.push(['refund', 'استرجاع كامل للعمولة', `لو ما وافق المؤجر خلال ${fmt(META.fees.approvalHours)} ساعة، ترجع لك العمولة كاملة.`]);
+    hl.push(['refund', 'ما تدفع قبل موافقة المؤجر', `الطلب مجاني. العمولة ${fmt(META.fees.commission)} ر.س تدفعها بعد ما يأكد المؤجر إن الغرفة متاحة.`]);
     hl.push(['lock', 'تواصل بدون أرقام جوال', 'الأسئلة والحجز والاتفاق على الاستلام كلها داخل المنصة.']);
     const highlights = `<section class="pdp-sec"><ul class="highlights">${hl.slice(0, 3).map(([ic, b, s]) => `<li>${icon(ic, 26)}<div><b>${b}</b><span>${s}</span></div></li>`).join('')}</ul></section>`;
     const about = `<section class="pdp-sec"><h3>عن السكن</h3><p class="about">${esc(l.about || '—')}</p></section>`;
@@ -330,13 +330,18 @@
     const share1 = isApt && availRooms[0] ? availRooms[0].share : l.price;
     const costSec = `<section class="pdp-sec" id="movein-cost"><h3>تكلفة الانتقال كاملة</h3><div class="cost-box">
       <div><span>إيجار أول شهر (تدفعه للمؤجر وقت الاستلام)</span><b>${fmt(share1)} ر.س</b></div>
-      <div><span>عمولة الحجز (ترجع لو المؤجر ما وافق)</span><b>${fmt(META.fees.commission)} ر.س</b></div>
+      <div><span>عمولة الحجز (بعد موافقة المؤجر)</span><b>${fmt(META.fees.commission)} ر.س</b></div>
       <div class="tot"><span>المجموع عند الانتقال</span><b>${fmt(share1 + META.fees.commission)} ر.س</b></div></div>
       <ul class="cost-notes"><li>${icon('receipt', 16)}<span>${(l.bills || []).length ? `الفواتير المشمولة في الإيجار: <b>${l.bills.map(esc).join('، ')}</b>` : 'الفواتير غير مشمولة — تتقسّم بين الساكنين'}</span></li><li>${icon('calendar', 16)}<span>${l.min_months ? `أقل مدة سكن: <b>${fmt(l.min_months)} أشهر</b>` : 'بدون حد أدنى لمدة السكن'}</span></li></ul></section>`;
     const reviewsSec = `<section class="pdp-sec" id="host-reviews"><h3>تقييمات المؤجر</h3><div id="rv-box"><div class="skel" style="height:60px"></div></div></section>`;
     const roomsSec = isApt && l.rooms && l.rooms.length ? `<section class="pdp-sec"><h3>الغرف وحصّة كل فرد</h3><div class="room-cards">${l.rooms.map((rm) => `<div class="room-card ${rm.status !== 'available' ? 'off' : ''}">${icon('bed', 30)}<b>${esc(rm.name)}</b><small>${esc(rm.room_type)}${rm.size ? ` · ${fmt(rm.size)} م²` : ''}${rm.private_bath ? ' · حمام خاص' : ''}</small><div class="rc-price"><span>${fmt(rm.share)} ر.س</span>${Status(rm.status)}</div></div>`).join('')}</div><p class="fine">مجموع الحصص = ${fmt(l.total_rent)} ر.س (الإيجار الإجمالي). التوزيع حسب الغرفة وقد يكون غير متساوٍ.</p></section>` : '';
     const myTraits = (u && u.traits) || [];
-    const traitsSec = `<section class="pdp-sec"><h3>المواصفات المطلوبة في الشريك</h3>${l.traits.length || l.age_from ? `<div class="trait-list">${l.traits.map((t) => `<span class="trait ${myTraits.includes(t) ? 'hit' : ''}">${icon('check', 15)}${esc(t)}</span>`).join('')}${l.age_from ? `<span class="trait">${icon('user', 15)}العمر ${fmt(l.age_from)}–${fmt(l.age_to)}</span>` : ''}</div>` : '<p class="muted">لم يحدّد المؤجر مواصفات — الكل مرحّب به.</p>'}</section>`;
+    const hasReq = l.traits.length || l.age_from || l.partner_note;
+    const hits = l.traits.filter((t) => myTraits.includes(t)).length;
+    const traitsSec = `<section class="pdp-sec who-sec" id="who-wanted"><h3>${isApt ? 'مواصفات الشركاء المطلوبين' : 'مواصفات المستأجر المطلوب'}</h3>${hasReq ? `
+      ${l.traits.length || l.age_from ? `<div class="trait-list">${l.traits.map((t) => `<span class="trait ${myTraits.includes(t) ? 'hit' : ''}">${icon('check', 15)}${esc(t)}</span>`).join('')}${l.age_from ? `<span class="trait">${icon('user', 15)}العمر من ${fmt(l.age_from)} إلى ${fmt(l.age_to)} سنة</span>` : ''}</div>` : ''}
+      ${l.partner_note ? `<blockquote class="who-note"><b>${icon('message', 15)} ملاحظة المؤجر</b><p>${esc(l.partner_note)}</p></blockquote>` : ''}
+      ${u && l.traits.length ? `<p class="fine">${hits ? `عندك ${fmt(hits)} من ${fmt(l.traits.length)} صفات مطلوبة (المظلّلة).` : 'ما أضفت صفاتك بعد في ملفك — أضفها عشان نحسب تطابقك.'}</p>` : !u && l.traits.length ? `<p class="fine"><a class="link" href="/login?next=/listing/${l.id}">سجّل دخولك</a> ونوضح لك كم صفة تطابقك.</p>` : ''}` : '<p class="muted">لم يحدّد المؤجر مواصفات — الكل مرحّب به.</p>'}</section>`;
     const occSec = l.occupants && l.occupants.length ? `<section class="pdp-sec"><h3>من يسكن حالياً</h3><div class="occupants">${l.occupants.map((o) => `<span class="occupant"><span class="av">${icon('user', 15)}</span>${esc(o.job || 'ساكن')}${o.age_band ? ` · ${esc(o.age_band)} سنة` : ''}</span>`).join('')}</div><p class="fine">معلومات مجمّعة بدون أسماء لحماية الخصوصية.</p></section>` : '';
     const amSec = l.am && l.am.length ? `<section class="pdp-sec"><h3>ما يقدّمه السكن</h3><ul class="amenities">${l.am.map((a) => `<li>${icon(AMENITY_ICONS[a] || 'check', 24)}<span>${esc(a)}</span></li>`).join('')}</ul></section>` : '';
     const metro = l.nearest_metro && l.nearest_metro.length ? `<details class="fold sm"><summary><h4 class="sub-h">أقرب محطات مترو الرياض (${fmt(l.nearest_metro.length)})</h4></summary><ul class="metro-list">${l.nearest_metro.map((m) => `<li>${m.lines.map((ln) => `<span class="line-dot" style="background:${LINE_COLORS[ln] || '#999'}" title="المسار ${LINE_NAMES[ln] || ln}"></span>`).join('')}<span>${esc(m.name)}</span><span class="muted">${fmt(m.distance_km)} كم (مسافة مباشرة)</span></li>`).join('')}</ul><p class="src">المصدر: OpenStreetMap · المسافة الجوية وليست مسار المشي</p></details>` : (l.city === 'الرياض' ? `<p class="src">موقع الإعلان غير محدّد على الخريطة، لذلك لا نعرض قرب المترو.</p>` : '');
@@ -345,15 +350,13 @@
       <div class="host-card">
         <a class="host-row" href="/profile/${l.owner_id}"><div class="av ${l.g}">${esc(l.host[0])}</div><div><b>${esc(l.host)}${l.age ? `، ${fmt(l.age)}` : ''}</b><span class="muted">${esc(l.job || 'مؤجر')}</span></div></a>
         <div class="host-stats">${l.verified ? `<span>${icon('shield', 16)}مؤجر موثّق</span>` : ''}${stats.rating_count ? `<span>${icon('star', 16)}${fmt(stats.rating)} من ٥ · ${fmt(stats.rating_count)} تقييم</span>` : ''}${stats.response_time ? `<span>${icon('clock', 16)}يرد ${stats.response_time}</span>` : ''}${sinceTxt ? `<span>${icon('calendar', 16)}عضو منذ ${sinceTxt}</span>` : ''}${stats.response_rate != null ? `<span>${icon('message', 16)}يرد في الوقت ${fmt(stats.response_rate)}٪</span>` : ''}</div>
-        <button type="button" class="btn ghost" id="ask-btn" aria-expanded="false" aria-controls="ask-box">${icon('message', 18)}اسأل المؤجر داخل الموقع</button>
-        <div id="ask-box" class="ask-box hide"><textarea id="ask-msg" rows="3" placeholder="سؤالك للمؤجر… (بدون أرقام تواصل)" aria-label="سؤالك للمؤجر"></textarea><button type="button" class="btn sm" id="ask-send">${icon('send', 16)}إرسال</button></div>
-        <p class="fine">${icon('lock', 14)} لا تشارك رقم جوالك ولا تدفع خارج المنصة — كل التواصل داخل شير رنت.</p>
+        <div class="chat-lock">${icon('lock', 18)}<div><b>المحادثة مع المؤجر تنفتح بعد تأكيد الحجز</b><span>أرسل طلب الحجز مجاناً ← المؤجر يأكد إن الغرفة متاحة ← تدفع العمولة ${fmt(META.fees.commission)} ر.س ← تنفتح المحادثة وتتبادلون أرقام التواصل.</span></div></div>
       </div></section>`;
     const rules = l.house_rules && l.house_rules.length ? l.house_rules : null;
     const know = `<section class="pdp-sec"><details class="fold"><summary><h3>قواعد الشقة، الأمان وسياسة الاسترداد</h3></summary><div class="know-grid">
       <div><h4>قواعد الشقة</h4><ul>${rules ? rules.slice(0, 6).map((x) => `<li>${icon('check', 18)}<span>${esc(x)}</span></li>`).join('') : `<li>${icon('info', 18)}<span>لم يضع المؤجر قواعد خاصة — تتفقون عليها داخل الموقع.</span></li>`}</ul>${rules ? '<p class="fine">توافق على هذه القواعد عند الحجز.</p>' : ''}</div>
       <div><h4>الأمان والخصوصية</h4><ul><li>${icon('lock', 18)}<span>بدون أرقام جوال — التواصل داخل المنصة</span></li><li>${icon('user-check', 18)}<span>بياناتك تظهر للمؤجر بعد الدفع فقط</span></li><li>${icon('flag', 18)}<span>أبلغنا عن أي طلب دفع خارج المنصة</span></li></ul></div>
-      <div><h4>سياسة الاسترداد</h4><ul><li>${icon('refund', 18)}<span>العمولة ترجع كاملة لو رفض المؤجر أو انتهت مهلة ${fmt(META.fees.approvalHours)} ساعة</span></li><li>${icon('banknote', 18)}<span>الإيجار تدفعه للمؤجر وقت الاستلام — ما نأخذ منه شي</span></li></ul><a class="link sm" href="/refunds">اقرأ السياسة كاملة</a></div>
+      <div><h4>الدفع والاسترداد</h4><ul><li>${icon('refund', 18)}<span>طلب الحجز مجاني. تدفع العمولة بس بعد موافقة المؤجر، ولو طلع الإعلان مضلل ترجع لك كاملة بعد البلاغ.</span></li><li>${icon('banknote', 18)}<span>الإيجار تدفعه للمؤجر وقت الاستلام — ما نأخذ منه شي</span></li></ul><a class="link sm" href="/refunds">اقرأ السياسة كاملة</a></div>
     </div></details></section>`;
 
     const promoOn = META.promo && META.promo.active && META.fees.commission_list > META.fees.commission;
@@ -378,11 +381,11 @@
           </div>
           <button class="btn brand block lg" type="submit">${isApt ? 'انضم كشريك' : 'احجز الغرفة'}</button>
         </form>
-        <p class="book-note">ما يُدفع الإيجار الآن — تدفع عمولة الحجز فقط</p>
+        <p class="book-note">طلب الحجز مجاني — العمولة بعد موافقة المؤجر</p>
         <div class="book-lines" id="book-lines">${lines(share0, defDur)}</div>
       </div>`;
     const aside = `<aside class="book-aside" aria-label="الحجز">${bookCard}
-      <ul class="book-assure"><li>${icon('check-circle', 18)}المؤجر يرد خلال ${fmt(META.fees.approvalHours)} ساعة</li><li>${icon('refund', 18)}لو رفض، ترجع العمولة كاملة</li><li>${icon('lock', 18)}كل التواصل داخل الموقع</li></ul>
+      <ul class="book-assure"><li>${icon('check-circle', 18)}المؤجر يرد خلال ${fmt(META.fees.approvalHours)} ساعة</li><li>${icon('refund', 18)}الطلب مجاني — تدفع العمولة بعد موافقة المؤجر</li><li>${icon('lock', 18)}كل التواصل داخل الموقع</li></ul>
       ${u ? `<div class="book-after">${RS.ReportLink('listing', l.id, 'الإبلاغ عن هذا الإعلان')}</div>` : ''}</aside>`;
     const sticky = l.is_full ? '' : `<div class="sticky-cta" id="sticky-cta"><div><b id="sticky-price">${l.price_from ? 'من ' : ''}${fmt(l.price)} ر.س</b><small>شهرياً${isApt ? ' للفرد' : ''} · عمولة ${fmt(META.fees.commission)} ر.س</small></div><a class="btn brand" id="sticky-book" href="/book/${l.id}">${isApt ? 'انضم كشريك' : 'احجز'}</a></div>`;
 
@@ -399,7 +402,7 @@
       </div>
       ${gallery}
       <div class="detail-grid">
-        <article class="pdp-main">${overview}${costSec}${highlights}${about}${videoSec}${roomsSec}${traitsSec}${amSec}${hostCard}${reviewsSec}${locSec}${occSec}${know}</article>
+        <article class="pdp-main">${overview}${costSec}${traitsSec}${highlights}${about}${videoSec}${roomsSec}${amSec}${hostCard}${reviewsSec}${locSec}${occSec}${know}</article>
         ${aside}
       </div>
       <div id="recent-viewed" class="pdp-recent"></div>
@@ -427,21 +430,6 @@
       bf.addEventListener('submit', (e) => { e.preventDefault(); const mv = bf.elements.move; if (!mv.value || mv.value < todayPlus(0)) { mv.closest('.bb-cell').classList.add('invalid'); toast('اختر تاريخ انتقال صحيح', 'err'); mv.focus(); return; } go(bf.dataset.href); });
       sync();
     }
-    const askBtn = $id('ask-btn'), askBox = $id('ask-box');
-    askBtn.addEventListener('click', () => { if (!requireLogin()) return; const open = askBox.classList.toggle('hide') === false; askBtn.setAttribute('aria-expanded', open); if (open) $id('ask-msg').focus(); });
-    $id('ask-send').addEventListener('click', async () => {
-      const msg = $id('ask-msg').value.trim();
-      if (msg.length < 3) return toast('اكتب رسالتك', 'err');
-      const old = askBox.querySelector('.guard-note'); if (old) old.remove();
-      try {
-        const res = await post(`/api/listings/${l.id}/inquiries`, { message: msg });
-        toast('وصلت رسالتك للمؤجر — يرد عليك داخل الموقع', 'ok'); askBox.classList.add('hide'); askBtn.setAttribute('aria-expanded', 'false');
-        if (res && res.conversation_id) go('/messages/' + res.conversation_id);
-      } catch (e) {
-        if (e.status === 400 && e.data && e.data.error === 'blocked') { askBox.insertAdjacentHTML('beforeend', `<div class="guard-note" role="alert">${icon('ban', 18)}<span>${esc(e.data.message)}</span></div>`); }
-        else toast(errMsg(e), 'err');
-      }
-    });
     if (l.lat != null && window.L) {
       const map = L.map('detail-map', { scrollWheelZoom: false, attributionControl: true }).setView([l.lat, l.lng], 14);
       RS.baseMap(map);
@@ -467,6 +455,8 @@
     let l; try { l = await api('/api/listings/' + r.id); } catch (e) { if (e.status === 404) return notFound(); throw e; }
     if (l.is_full) { toast('اكتمل هذا الإعلان', 'err'); return go('/listing/' + l.id); }
     const u = user();
+    // a booking request needs an account: the owner's approval and the payment link reach the tenant there
+    if (!u) { toast('سجّل دخولك أو أنشئ حساب عشان ترسل طلب الحجز', 'info'); return go('/login?next=' + encodeURIComponent(location.pathname + location.search)); }
     const isApt = l.kind === 'apartment';
     const availRooms = isApt ? (l.rooms || []).filter((x) => x.status === 'available') : [];
     const qMove = r.q.get('move'), qDur = r.q.get('dur'), qRoom = +r.q.get('room');
@@ -475,7 +465,7 @@
     const roomId = isApt ? (availRooms.some((x) => x.id === qRoom) ? qRoom : (availRooms[0] || {}).id) : null;
     const st = { step: 0, duration, roomId, traits: u?.traits?.slice() || [], pay: 'mada', paying: false, acceptRules: false, fields: { moveDate, name: u?.name || '', age: u?.age || '', job: u?.job || '' }, result: null };
     const F = mkField(st);
-    const steps = ['التاريخ والمدة', 'بياناتك والتطابق', 'عمولة الحجز'];
+    const steps = ['التاريخ والمدة', 'بياناتك والتطابق', 'إرسال الطلب'];
     const room = () => isApt ? (l.rooms || []).find((x) => x.id === st.roomId) : null;
     const share = () => isApt ? (room() ? room().share : l.price) : l.price;
     const matched = () => l.traits.filter((t) => st.traits.includes(t));
@@ -490,10 +480,10 @@
         <div class="fld"><label>مدة السكن <span class="muted">(اختياري)</span></label>
           <div class="dur" data-dur>${META.durations.map((d) => `<button type="button" class="pm ${st.duration === d.key ? 'on' : ''}" data-v="${d.key}"><b>${esc(d.label)}</b><small>${fmt(share() * d.months)} ر.س إجمالي الإيجار</small></button>`).join('')}<button type="button" class="pm ${st.duration === '' ? 'on' : ''}" data-v=""><b>ما حدّدت</b><small>أقرّر لاحقاً مع المؤجر</small></button></div>
         </div>
-        <div class="inline-note">${icon('lock', 18)}<span>المؤجر ما يشوف بياناتك إلا بعد الدفع — وكل التواصل داخل الموقع.</span></div>`;
+        <div class="inline-note">${icon('lock', 18)}<span>ما تدفع شي الحين. ترسل الطلب، المؤجر يأكد إن الغرفة متاحة ويوافق، وبعدها تدفع العمولة وتنفتح المحادثة بينكم.</span></div>`;
       if (st.step === 1) return `
         <h2>عرّفنا بنفسك</h2>
-        <p class="muted">بياناتك تُعرض للمؤجر فقط بعد الدفع، عشان يقرّر الموافقة خلال ٤٨ ساعة.${!u ? ' <a class="link" href="/login?next=' + encodeURIComponent(location.pathname + location.search) + '">سجّل الدخول</a> لحفظ حجوزاتك ومتابعتها.' : ''}</p>
+        <p class="muted">المؤجر يشوف اسمك الأول وعمرك ومهنتك ونسبة تطابقك، ويرد خلال ${fmt(META.fees.approvalHours)} ساعة. لا تكتب أي رقم أو وسيلة تواصل — الطلب ينرفض.</p>
         ${u && st.fields.name && st.fields.age && st.fields.job && !st.editMe ? `<div class="me-card"><div class="av">${esc(String(st.fields.name)[0])}</div><div><b>${esc(st.fields.name)}، ${fmt(st.fields.age)}</b><span class="muted">${esc(st.fields.job)}</span></div><button type="button" class="link" data-edit-me>تعديل</button><input type="hidden" name="name" value="${esc(st.fields.name)}"><input type="hidden" name="age" value="${esc(st.fields.age)}"><input type="hidden" name="job" value="${esc(st.fields.job)}"></div>`
           : `<div class="two">${F.inp('name', 'الاسم الأول', 'placeholder="أحمد" required')}${F.inp('age', 'العمر', 'placeholder="27" inputmode="numeric" required')}</div>
         ${F.inp('job', 'المهنة', 'placeholder="مثال: محاسب، مهندس، طالب جامعي" required')}`}
@@ -502,21 +492,31 @@
           <div class="match-head"><span>تطابقك مع مواصفات المؤجر</span><b class="${pct() < 50 ? 'low' : ''}">${fmt(pct())}٪</b></div>
           <div class="meter"><i class="${pct() < 50 ? 'low' : ''}" style="width:${pct()}%"></i></div>
           <div class="match-list">${l.traits.map((t) => `<span class="tag ${st.traits.includes(t) ? 'ok' : 'no'}">${icon(st.traits.includes(t) ? 'check' : 'x', 13)}${esc(t)}</span>`).join('')}</div>
-          <p class="fine">${pct() === 100 ? 'ممتاز — تطابق كامل، فرصتك عالية بالموافقة.' : pct() >= 50 ? 'تطابق جيد. تقدر تكتب رسالة قصيرة للمؤجر توضّح فيها الباقي.' : 'تطابق منخفض — المؤجر قد يرفض. تقدر تكمّل، والعمولة ترجع لك كاملة لو رفض.'}</p>
+          ${l.age_from ? `<p class="fine">${icon('user', 13)} العمر المطلوب: من ${fmt(l.age_from)} إلى ${fmt(l.age_to)} سنة</p>` : ''}
+          ${l.partner_note ? `<blockquote class="who-note sm"><b>ملاحظة المؤجر</b><p>${esc(l.partner_note)}</p></blockquote>` : ''}
+          <p class="fine">${pct() === 100 ? 'ممتاز — تطابق كامل، فرصتك عالية بالموافقة.' : pct() >= 50 ? 'تطابق جيد. تقدر تكتب رسالة قصيرة للمؤجر توضّح فيها الباقي.' : 'تطابق منخفض — المؤجر قد يعتذر. تقدر تكمّل، وما تدفع شي إلا لو وافق.'}</p>
         </div>
-        ${F.ta('note', 'رسالة للمؤجر (اختياري)', 'عرّف بنفسك بسطرين…')}
+        ${F.ta('note', 'رسالة للمؤجر (اختياري)', 'عرّف بنفسك بسطرين… بدون أرقام أو وسائل تواصل')}
         ${u ? `<p class="fine">${icon('sparkles', 14)} عُبّئت بياناتك من ملفك الشخصي — عدّلها هنا إن لزم، وتُحفظ صفاتك الجديدة في ملفك تلقائياً.</p>` : ''}`;
-      return `<h2>عمولة الحجز ${PromoTag(META.fees.commission, META.fees.commission_list)}</h2>
-        ${l.house_rules && l.house_rules.length ? `<div class="rules-accept" id="rules-accept"><h4>قواعد الشقة التي يضعها المؤجر</h4><ul class="rules-list">${l.house_rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><label class="consent"><input type="checkbox" id="accept-rules" ${st.acceptRules ? 'checked' : ''}> <span>أوافق على قواعد الشقة أعلاه وعلى <a href="/terms" target="_blank">شروط الحجز</a></span></label></div>` : ''}<p class="muted">تدفع الآن ${Price(META.fees.commission, META.fees.commission_list, 'ر.س')} فقط. حصّتك من الإيجار (${fmt(share())} ر.س/شهر) تدفعها للمؤجر وقت الاستلام.</p>${PayMethods(st.pay)}<div class="inline-note">${icon('refund', 18)}<span>لو ما وافق المؤجر خلال ٤٨ ساعة، تُرجع العمولة كاملة تلقائياً لنفس وسيلة الدفع.</span></div>`;
+      return `<h2>راجع وأرسل الطلب</h2>
+        ${l.house_rules && l.house_rules.length ? `<div class="rules-accept" id="rules-accept"><h4>قواعد الشقة التي يضعها المؤجر</h4><ul class="rules-list">${l.house_rules.map((x) => `<li>${esc(x)}</li>`).join('')}</ul><label class="consent"><input type="checkbox" id="accept-rules" ${st.acceptRules ? 'checked' : ''}> <span>أوافق على قواعد الشقة أعلاه وعلى <a href="/terms" target="_blank">شروط الحجز</a></span></label></div>` : ''}
+        <ol class="timeline flow-steps">
+          <li class="now"><span class="tdot">١</span><div><b>ترسل طلب الحجز — مجاناً</b><span>بدون أي دفع الحين.</span></div></li>
+          <li><span class="tdot">٢</span><div><b>المؤجر يأكد إن الغرفة متاحة ويوافق</b><span>خلال ${fmt(META.fees.approvalHours)} ساعة، ويوصلك إشعار.</span></div></li>
+          <li><span class="tdot">٣</span><div><b>تدفع عمولة الحجز ${Price(META.fees.commission, META.fees.commission_list, 'ر.س')}</b><span>خلال ${fmt(META.fees.payHours || 24)} ساعة من الموافقة — الغرفة محجوزة لك فيها.</span></div></li>
+          <li><span class="tdot">٤</span><div><b>تنفتح المحادثة مع المؤجر</b><span>تتبادلون أرقام التواصل وتتفقون على الاستلام. حصّتك ${fmt(share())} ر.س/شهر تدفعها للمؤجر مباشرة.</span></div></li>
+        </ol>
+        <div class="inline-note">${icon('lock', 18)}<span>قبل الدفع ما فيه محادثة ولا تبادل أرقام بأي شكل — هذا يحميك ويحمي المؤجر.</span></div>`;
     };
     const Success = (res) => `
       <main class="wrap post"><div class="success wide" id="booking-success">
-        <div class="ok-dot">${icon('check', 30)}</div><h1>تم استلام طلب حجزك!</h1>
+        <div class="ok-dot">${icon('check', 30)}</div><h1>وصل طلب حجزك للمؤجر!</h1>
         <p>رقم طلبك — احتفظ فيه لمتابعة الحالة داخل الموقع:</p><div class="ref">${esc(res.ref)}</div>
         <ol class="timeline">
-          <li class="done"><span class="tdot">${icon('check', 14)}</span><div><b>دفعت عمولة الحجز ${fmt(res.amount)} ر.س</b><span>${esc(isApt ? (room() || {}).name || '' : l.room)} · ${esc(l.area)}، ${esc(l.city)} · الانتقال ${fmtDate(st.fields.moveDate)}${st.duration ? ' · ' + durLabel() : ''}</span></div></li>
-          <li class="now"><span class="tdot">٢</span><div><b>بانتظار موافقة المؤجر (${fmt(META.fees.approvalHours)} ساعة)</b><span>${esc(l.host)} يشوف بياناتك ونسبة تطابقك ${fmt(res.match ? res.match.pct : pct())}٪ ويقرّر ${res.owner_deadline ? 'قبل ' + fmtDT(res.owner_deadline) : 'خلال ' + fmt(META.fees.approvalHours) + ' ساعة'}. لو رفض، ترجع لك العمولة كاملة.</span></div></li>
-          <li><span class="tdot">٣</span><div><b>تأكيد الحجز والاستلام</b><span>بعد الموافقة تتفقون على موعد الاستلام داخل الموقع، وتدفع حصّتك ${fmt(res.share)} ر.س للمؤجر مباشرة.</span></div></li>
+          <li class="done"><span class="tdot">${icon('check', 14)}</span><div><b>أرسلت طلب الحجز</b><span>${esc(isApt ? (room() || {}).name || '' : l.room)} · ${esc(l.area)}، ${esc(l.city)} · الانتقال ${fmtDate(st.fields.moveDate)}${st.duration ? ' · ' + durLabel() : ''}</span></div></li>
+          <li class="now"><span class="tdot">٢</span><div><b>بانتظار تأكيد المؤجر إن الغرفة متاحة</b><span>${esc(l.host)} يشوف بياناتك ونسبة تطابقك ${fmt(res.match_pct != null ? res.match_pct : pct())}٪ ويرد ${res.owner_deadline ? 'قبل ' + fmtDT(res.owner_deadline) : 'خلال ' + fmt(META.fees.approvalHours) + ' ساعة'}.</span></div></li>
+          <li><span class="tdot">٣</span><div><b>تدفع العمولة ${fmt(META.fees.commission)} ر.س</b><span>يوصلك إشعار بالدفع أول ما يوافق — عندك ${fmt(META.fees.payHours || 24)} ساعة.</span></div></li>
+          <li><span class="tdot">٤</span><div><b>تنفتح المحادثة مع المؤجر</b><span>تتبادلون أرقام التواصل وتتفقون على الاستلام، وتدفع حصّتك ${fmt(res.share)} ر.س للمؤجر مباشرة.</span></div></li>
         </ol>
         <div class="row"><a class="btn" href="/booking/${esc(res.ref)}">متابعة الطلب</a>${u ? `<a class="btn ghost" href="/my/bookings">حجوزاتي</a>` : `<a class="btn ghost" href="/register?next=/my/bookings">أنشئ حساباً لحفظ الطلب</a>`}</div>
       </div></main>`;
@@ -527,7 +527,7 @@
         <div class="post-head"><a class="back-link" href="/listing/${l.id}">${icon('chevron-right', 16)}رجوع للإعلان</a><h1>${isApt ? 'الانضمام كشريك في ' + esc(l.unit_title) : 'حجز ' + esc(l.room) + ' في ' + esc(l.area)}</h1>${Prog(steps, st.step)}</div>
         <div class="post-grid">
           <form class="form" id="post-form" novalidate>${body()}
-            <div class="form-nav">${st.step > 0 ? '<button type="button" class="btn ghost" data-nav="prev">السابق</button>' : ''}${st.step < 2 ? '<button type="submit" class="btn">التالي</button>' : `<button type="submit" class="btn brand" id="pay-btn" ${st.paying ? 'disabled' : ''}>${st.paying ? 'جارٍ الدفع…' : `ادفع ${fmt(META.fees.commission)} ريال واحجز`}</button>`}</div>
+            <div class="form-nav">${st.step > 0 ? '<button type="button" class="btn ghost" data-nav="prev">السابق</button>' : ''}${st.step < 2 ? '<button type="submit" class="btn">التالي</button>' : `<button type="submit" class="btn brand" id="pay-btn" ${st.paying ? 'disabled' : ''}>${st.paying ? 'جارٍ الإرسال…' : 'أرسل طلب الحجز'}</button>`}</div>
           </form>
           <aside class="summary" id="book-summary">
             <div class="sum-listing">${Img(l.cover, '', null, null, l.g === 'f' ? 'coral' : 'mint', isApt ? 'شقة' : 'غرفة')}<div><b>${isApt ? esc(l.unit_title) : `${esc(l.room)} · ${esc(l.area)}`}</b><span>${esc(l.area)}، ${esc(l.city)}${isApt ? ` · ${fmt(l.bedrooms)} غرف / ${fmt(l.bathrooms)} حمام` : ''}</span><span>${esc(l.host)}${l.verified ? ' · مؤجر موثّق' : ''}</span></div></div>
@@ -538,8 +538,8 @@
             <div class="sum-row"><span>المدة</span><b>${st.duration ? durLabel() : 'غير محدّدة'}</b></div>
             ${st.step >= 1 ? `<div class="sum-row"><span>نسبة التطابق</span><b>${fmt(pct())}٪</b></div>` : ''}
             ${META.promo && META.promo.active ? `<div class="sum-row"><span>عمولة الحجز (السعر الأصلي)</span><b><s>${fmt(META.fees.commission_list)} ر.س</s></b></div><div class="sum-row"><span>${esc(META.promo.label)}</span><b style="color:var(--mint)">− ${fmt(META.fees.commission_list - META.fees.commission)} ر.س</b></div>` : ''}
-            <div class="sum-total"><span>تدفع الآن (عمولة)</span><b>${fmt(META.fees.commission)} ريال</b></div>
-            <p class="fine">الإيجار يُدفع للمؤجر وقت الاستلام · استرجاع كامل لو رفض المؤجر</p>
+            <div class="sum-total"><span>تدفع الآن</span><b>٠ ريال</b></div>
+            <p class="fine">العمولة ${fmt(META.fees.commission)} ر.س تدفعها بعد موافقة المؤجر فقط · الإيجار يُدفع للمؤجر وقت الاستلام</p>
           </aside>
         </div></main>` + Footer());
       bindNav(); bind(); window.scrollTo(0, 0);
@@ -549,12 +549,11 @@
       st.paying = true; paint();
       try {
         if (l.house_rules && l.house_rules.length && !st.acceptRules) { toast('وافق على قواعد الشقة أولاً', 'err'); st.paying = false; paint(); return; }
-        const created = await post('/api/bookings', { listingId: l.id, roomId: st.roomId, moveDate: st.fields.moveDate, duration: st.duration || null, name: st.fields.name, age: Number(st.fields.age), job: st.fields.job, traits: st.traits, note: st.fields.note, pay: st.pay, accept_rules: st.acceptRules });
+        const created = await post('/api/bookings', { listingId: l.id, roomId: st.roomId, moveDate: st.fields.moveDate, duration: st.duration || null, name: st.fields.name, age: Number(st.fields.age), job: st.fields.job, traits: st.traits, note: st.fields.note, accept_rules: st.acceptRules });
         // keep profile in sync (traits/age/job) so next booking is one click
         if (u) post('/api/auth/me', { traits: st.traits, age: Number(st.fields.age) || undefined, job: st.fields.job }, 'PATCH').then((r) => r && r.user && setUser(r.user)).catch(() => {});
-        const [conf] = await Promise.all([confirmPayment(created.payment_id), new Promise((x) => setTimeout(x, 900))]);
-        st.result = { ...created, ...conf }; st.step = 3;
-      } catch (e) { toast(errMsg(e), 'err'); if (e.status === 409) { st.step = 0; } }
+        st.result = created; st.step = 3;
+      } catch (e) { toast(errMsg(e), 'err'); if (e.status === 409 && (e.data || {}).error === 'taken') { st.step = 0; } else if ((e.data || {}).error === 'blocked') { st.step = 1; } }
       st.paying = false; paint();
     };
     const bind = () => {
@@ -580,16 +579,23 @@
 
   // ---------- booking status by ref ----------
   const BookingCard = (b) => {
-    const steps = [['pending_owner', 'بانتظار موافقة المؤجر'], ['approved', 'تمت الموافقة — اتفقوا على الاستلام'], ['moved_in', 'تم الاستلام']];
+    // request → owner confirms the room → tenant pays → chat opens
+    const steps = [['pending_owner', 'المؤجر يأكد إن الغرفة متاحة'], ['awaiting_payment', 'تدفع عمولة الحجز'], ['approved', 'الحجز مؤكد — المحادثة مفتوحة'], ['moved_in', 'تم الاستلام']];
     const bad = ['declined', 'expired', 'cancelled'].includes(b.status);
+    const idx = steps.findIndex((s) => s[0] === b.status);
+    const badText = b.status === 'declined' ? 'اعتذر المؤجر عن الطلب — ما دفعت شي. شوف غرف ثانية تناسبك.' : b.status === 'expired' ? (b.pay_deadline ? 'انتهت مهلة الدفع، فرجعت الغرفة متاحة للباقين.' : 'المؤجر ما رد خلال المهلة — ما دفعت شي.') : 'تم إلغاء الطلب.';
+    const sub = (k) => k === 'pending_owner' && b.status === 'pending_owner' ? `<span>يرد قبل ${fmtDT(b.owner_deadline)} · ما تدفع شي الحين</span>`
+      : k === 'awaiting_payment' && b.status === 'awaiting_payment' ? `<span>وافق المؤجر والغرفة محجوزة لك لين ${fmtDT(b.pay_deadline)}</span>` : '';
     return `<div class="my-booking">
       <div class="panel-head"><div><div class="ref">${esc(b.ref)}</div></div>${Status(b.status)}</div>
       <div><b>${esc(b.room_name || (b.kind === 'apartment' ? 'شقة كاملة' : 'غرفة'))} · ${esc(b.district)}، ${esc(b.city)}</b><div class="muted">الانتقال ${fmtDate(b.move_date)}${b.duration_months ? ` · ${fmt(b.duration_months)} أشهر` : ''} · حصّتك ${fmt(b.share)} ر.س/شهر · تطابق ${fmt(b.match_pct)}٪</div></div>
-      ${bad ? `<div class="alert ${b.status === 'declined' || b.status === 'expired' ? 'info' : 'warn'}">${icon('info', 18)}<span>${b.status === 'declined' ? 'رفض المؤجر الطلب — تم استرجاع العمولة كاملة.' : b.status === 'expired' ? 'انتهت مهلة المؤجر (٤٨ ساعة) بدون رد — تم استرجاع العمولة كاملة.' : 'تم إلغاء الطلب.'}</span></div>`
-      : `<ol class="timeline">${steps.map(([k, t], i) => { const idx = steps.findIndex((s) => s[0] === b.status); return `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}"><span class="tdot">${i < idx ? icon('check', 14) : fmt(i + 1)}</span><div><b>${t}</b>${k === 'pending_owner' && b.status === 'pending_owner' ? `<span>المهلة تنتهي ${fmtDT(b.owner_deadline)} · لو رفض ترجع العمولة كاملة</span>` : ''}</div></li>`; }).join('')}</ol>`}
+      ${bad ? `<div class="alert info">${icon('info', 18)}<span>${badText}</span></div>`
+      : `<ol class="timeline">${steps.map(([k, t], i) => `<li class="${i < idx ? 'done' : i === idx ? 'now' : ''}"><span class="tdot">${i < idx ? icon('check', 14) : fmt(i + 1)}</span><div><b>${t}</b>${sub(k)}</div></li>`).join('')}</ol>`}
       ${b.status === 'pending_owner' && b.seen_at ? `<div class="seen-note">${icon('eye', 16)}<span>المؤجر شاف طلبك ${fmtDT(b.seen_at)}</span></div>` : ''}
+      ${b.status === 'awaiting_payment' && b.payment_id ? `<div class="pay-now"><div><b>وافق المؤجر 🎉 ادفع العمولة لتأكيد الحجز</b><span>بعد الدفع تنفتح المحادثة مع المؤجر وتقدرون تتبادلون أرقام التواصل.</span></div><button type="button" class="btn brand" data-pay-booking="${b.payment_id}" data-ref="${esc(b.ref)}">ادفع ${fmt(META.fees.commission)} ريال</button></div>` : ''}
+      ${['approved', 'moved_in'].includes(b.status) ? `<div class="alert ok">${icon('check-circle', 18)}<span>الحجز مؤكد. المحادثة مع المؤجر مفتوحة — اتفقوا على موعد الاستلام، وتدفع حصّتك للمؤجر مباشرة.</span></div>` : ''}
       ${RS.ReviewBox(b, 'tenant')}
-      <div class="row-actions"><a class="link" href="/listing/${b.listing_id}">عرض الإعلان</a>${RS.MovedInBtn(b)}${!bad && b.id ? `<button type="button" class="btn sm ghost" data-msg-booking="${b.id}">${icon('message', 16)}راسل المؤجر</button>` : ''}</div>
+      <div class="row-actions"><a class="link" href="/listing/${b.listing_id}">عرض الإعلان</a>${RS.MovedInBtn(b)}${['approved', 'moved_in'].includes(b.status) ? (b.conversation_id ? `<a class="btn sm" href="/messages/${b.conversation_id}">${icon('message', 16)}افتح المحادثة</a>` : `<button type="button" class="btn sm" data-msg-booking="${b.id}">${icon('message', 16)}افتح المحادثة</button>`) : ''}</div>
     </div>`;
   };
   const bindMsgButtons = () => document.querySelectorAll('[data-msg-booking]').forEach((b) => b.addEventListener('click', () => { if (!requireLogin()) return; b.disabled = true; RS.openConversation({ booking_id: +b.dataset.msgBooking }).finally(() => { b.disabled = false; }); }));
