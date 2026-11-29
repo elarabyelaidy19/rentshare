@@ -57,8 +57,10 @@
   const pending = () => S.data.listings.filter((l) => l.status === 'pending_review').sort((a, b) => ts(a.submitted_at || a.created_at) - ts(b.submitted_at || b.created_at));
 
   /* ---------- small chart helpers (same style as the reference panel) ---------- */
-  const bars = (rows, cls) => { const mx = Math.max(1, ...rows.map((r) => r[1])); return `<div class="hb">${rows.map((r) => `<span title="${esc(r[0])}">${esc(r[0])}</span><span class="tr"><i class="${cls || ''}" style="width:${(r[1] / mx * 100).toFixed(1)}%"></i></span><b>${fmt(r[1])}</b>`).join('')}</div>`; };
-  const funnel = (steps) => { const top = Math.max(1, steps[0][1]); return `<div class="fun">${steps.map((s, i) => `<div class="frow"><span>${esc(s[0])}</span><div class="ftr"><i style="width:${(s[1] / top * 100).toFixed(1)}%;background:${CH[i % 4]}"></i></div><b>${fmt(s[1])}</b><span class="small">${fmt(Math.round(s[1] / top * 100))}%</span></div>`).join('')}</div>`; };
+  // every chart row can open its own report: key(row) → report key
+  const rk = (k) => (k ? ` data-report="${esc(k)}" class="clk"` : '');
+  const bars = (rows, cls, key) => { const mx = Math.max(1, ...rows.map((r) => r[1])); return `<div class="hb">${rows.map((r) => { const a = rk(key && key(r)); return `<span title="${esc(r[0])}"${a}>${esc(r[0])}</span><span${a ? a.replace('class="clk"', 'class="tr clk"') : ' class="tr"'}><i class="${cls || ''}" style="width:${(r[1] / mx * 100).toFixed(1)}%"></i></span><b${a}>${fmt(r[1])}</b>`; }).join('')}</div>`; };
+  const funnel = (steps) => { const top = Math.max(1, steps[0][1]); return `<div class="fun">${steps.map((s, i) => `<div class="frow${s[2] ? ' clk' : ''}"${s[2] ? ` data-report="${esc(s[2])}"` : ''}><span>${esc(s[0])}</span><div class="ftr"><i style="width:${(s[1] / top * 100).toFixed(1)}%;background:${CH[i % 4]}"></i></div><b>${fmt(s[1])}</b><span class="small">${fmt(Math.round(s[1] / top * 100))}%</span></div>`).join('')}</div>`; };
   const donut = (items, total, center) => {
     const R = 58, r = 40, C = 2 * Math.PI; let a = -Math.PI / 2; const nz = items.filter((d) => d.v > 0); const tot = Math.max(1, nz.reduce((s, d) => s + d.v, 0));
     const segs = nz.map((d) => {
@@ -67,13 +69,13 @@
       const [x0, y0] = p(R, a0), [x1, y1] = p(R, a1), [x2, y2] = p(r, a1), [x3, y3] = p(r, a0);
       return `<path d="M${x0},${y0}A${R},${R} 0 ${big} 1 ${x1},${y1}L${x2},${y2}A${r},${r} 0 ${big} 0 ${x3},${y3}Z" fill="${d.c}"><title>${esc(d.k)}: ${d.v}</title></path>`;
     }).join('');
-    return `<div class="donut"><svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="${esc(center)}">${segs || '<circle cx="70" cy="70" r="49" fill="none" stroke="#ebebeb" stroke-width="18"/>'}<text x="70" y="68" text-anchor="middle" font-size="22" font-weight="700" fill="#222">${fmt(total)}</text><text x="70" y="86" text-anchor="middle" font-size="10" fill="#929292">${esc(center)}</text></svg><ul class="lg">${items.map((d) => `<li><i style="background:${d.c}"></i><span>${esc(d.k)}</span><b>${fmt(d.v)}</b><span class="small">${fmt(Math.round(d.v / tot * 100))}%</span></li>`).join('')}</ul></div>`;
+    return `<div class="donut"><svg viewBox="0 0 140 140" width="140" height="140" role="img" aria-label="${esc(center)}">${segs || '<circle cx="70" cy="70" r="49" fill="none" stroke="#ebebeb" stroke-width="18"/>'}<text x="70" y="68" text-anchor="middle" font-size="22" font-weight="700" fill="#222">${fmt(total)}</text><text x="70" y="86" text-anchor="middle" font-size="10" fill="#929292">${esc(center)}</text></svg><ul class="lg">${items.map((d) => `<li${d.key ? ` class="clk" data-report="${esc(d.key)}"` : ''}><i style="background:${d.c}"></i><span>${esc(d.k)}</span><b>${fmt(d.v)}</b><span class="small">${fmt(Math.round(d.v / tot * 100))}%</span></li>`).join('')}</ul></div>`;
   };
   const heat = (times) => {
     const days = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], blocks = ['١٢ص–٦ص', '٦ص–١٢ظ', '١٢ظ–٦م', '٦م–١٢ص'], g = days.map(() => [0, 0, 0, 0]);
     times.forEach((t) => { if (!t) return; const d = new Date(t); g[d.getDay()][Math.floor(d.getHours() / 6)]++; });
     const mx = Math.max(1, ...g.flat());
-    return `<div class="heat"><span></span>${blocks.map((b) => `<span class="hh">${b}</span>`).join('')}${days.map((dn, i) => `<span class="hd">${dn}</span>${g[i].map((v, k) => `<span class="hc" style="background:${v ? SEQ[Math.min(4, 1 + Math.floor(v / mx * 3.99))] : '#f7f7f7'};color:${v / mx > 0.6 ? '#fff' : '#222'}" title="${dn} ${blocks[k]}: ${v}">${v ? fmt(v) : ''}</span>`).join('')}`).join('')}</div>`;
+    return `<div class="heat"><span></span>${blocks.map((b) => `<span class="hh">${b}</span>`).join('')}${days.map((dn, i) => `<span class="hd">${dn}</span>${g[i].map((v, k) => `<span class="hc${v ? ' clk' : ''}"${v ? ` data-report="heat:${i}:${k}"` : ''} style=""background:${v ? SEQ[Math.min(4, 1 + Math.floor(v / mx * 3.99))] : '#f7f7f7'};color:${v / mx > 0.6 ? '#fff' : '#222'}" title="${dn} ${blocks[k]}: ${v}">${v ? fmt(v) : ''}</span>`).join('')}`).join('')}</div>`;
   };
   const areaChart = (el, series, label) => {
     if (!el) return;
@@ -97,6 +99,46 @@
   };
 
   /* ---------- overview ---------- */
+  /* ---------- reports: every number / chart row opens the records behind it ---------- */
+  const rangeOf = () => { const RG = S.range, now = Date.now(); const from = RG === 'all' ? 0 : now - RG * D; return { RG, from, inR: (x) => ts(x) >= from, label: RG === 'all' ? 'من البداية' : `آخر ${fmt(RG)} يوم` }; };
+  const leadTable = (list) => ({ head: ['العميل', 'المصدر', 'الإعلان / الطلب', 'المدينة', 'المرحلة', 'التاريخ'], rows: list.map((l) => ({ open: `data-open-lead="${esc(l.key)}"`, cells: [`<b>${esc(l.name)}</b><div class="small">${esc(l.contact || '')}</div>`, srcTag(l), esc(l.listing || ''), esc(l.city || ''), stageTag(l), dstr(new Date(l.at).toISOString())], csv: [l.name, SRC[l.src], l.listing, l.city, l.stage, new Date(l.at).toISOString().slice(0, 10), l.contact] })), csvHead: ['العميل', 'المصدر', 'الإعلان/الطلب', 'المدينة', 'المرحلة', 'التاريخ', 'التواصل'] });
+  const listingTable = (list) => ({ head: ['الإعلان', 'المالك', 'المدينة', 'السعر', 'مشاهدات / استفسارات', 'المدة', 'الحالة'], rows: list.map((l) => ({ open: `data-open-listing="${l.id}"`, cells: [`<b>${esc(l.title)}</b><div class="small">${esc(l.district || '')}</div>`, esc(l.owner_name || ''), esc(l.city || ''), fmt(l.price), `${fmt(l.views)} / ${fmt(l.inquiries)}`, period(l), st(LST, l.display_status)], csv: [l.title, l.owner_name, l.city, l.price, l.views, l.inquiries, (LST[l.display_status] || [l.display_status])[0]] })), csvHead: ['الإعلان', 'المالك', 'المدينة', 'السعر', 'مشاهدات', 'استفسارات', 'الحالة'] });
+  const bookingTable = (list) => ({ head: ['المستأجر', 'رقم الحجز', 'الإعلان', 'العمولة', 'الحالة', 'التاريخ'], rows: list.map((b) => ({ open: `data-open-lead="${esc(b.key)}"`, cells: [`<b>${esc(b.name)}</b><div class="small">${esc(b.email || 'بدون حساب')}</div>`, esc(b.ref), esc(b.listing_title || ''), b.amount ? fmt(b.amount) + ' ر.س' : '—', st(BST, b.status), dstr(b.created_at)], csv: [b.name, b.ref, b.listing_title, b.amount, (BST[b.status] || [b.status])[0], b.created_at, b.email] })), csvHead: ['المستأجر', 'رقم الحجز', 'الإعلان', 'العمولة', 'الحالة', 'التاريخ', 'الإيميل'] });
+  const report = (key) => {
+    const d = S.data, R = rangeOf(), all = leads(), cur = all.filter((l) => l.at >= R.from);
+    const bk = d.bookings.filter((b) => R.inR(b.created_at)), paid = bk.filter((b) => b.status !== 'pending_payment');
+    const [kind, ...restParts] = key.split(':'); const rest = restParts.join(':');
+    const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], BL = ['١٢ص–٦ص', '٦ص–١٢ظ', '١٢ظ–٦م', '٦م–١٢ص'];
+    switch (kind) {
+      case 'leads': return { title: 'العملاء الجدد', sub: R.label, ...leadTable(cur) };
+      case 'guests': return { title: 'عملاء من الرابط بدون حساب', sub: R.label, ...leadTable(cur.filter((l) => l.src === 'guest' || (l.kind === 'r' && !l.raw.account))) };
+      case 'stage': return { title: `العملاء في مرحلة «${rest}»`, sub: 'كل الفترات', ...leadTable(all.filter((l) => l.stage === rest)) };
+      case 'src': return { title: `العملاء من «${SRC[rest] || rest}»`, sub: R.label, ...leadTable(cur.filter((l) => l.src === rest)) };
+      case 'city': return { title: `العملاء في ${rest}`, sub: R.label, ...leadTable(cur.filter((l) => (l.city || 'غير محدد') === rest)) };
+      case 'owner': { const ids = new Set(d.listings.filter((l) => l.owner_name === rest).map((l) => l.id)); return { title: `عملاء إعلانات ${rest}`, sub: R.label, ...leadTable(cur.filter((l) => (l.raw.owner_name === rest) || ids.has(l.listing_id))) }; }
+      case 'heat': { const [di, bi] = rest.split(':').map(Number); return { title: `الطلبات يوم ${DAYS[di]} · ${BL[bi]}`, sub: R.label, ...leadTable(cur.filter((l) => { const t = new Date(l.at); return t.getDay() === di && Math.floor(t.getHours() / 6) === bi; })) }; }
+      case 'listing': return null;
+      case 'pending': return { title: 'إعلانات بانتظار موافقتك', sub: 'اضغط على أي إعلان للموافقة أو الرفض', ...listingTable(pending()) };
+      case 'live': return { title: 'الإعلانات المنشورة الآن', sub: '', ...listingTable(d.listings.filter((l) => ['active', 'full'].includes(l.display_status))) };
+      case 'lcity': return { title: `الإعلانات المنشورة في ${rest}`, sub: '', ...listingTable(d.listings.filter((l) => ['active', 'full'].includes(l.display_status) && (l.city || '—') === rest)) };
+      case 'f': {
+        const m = { started: ['بدأوا الحجز', bk], paid: ['حجوزات مدفوعة', paid], approved: ['وافق المالك', paid.filter((b) => ['approved', 'moved_in'].includes(b.status))], moved: ['استلموا السكن', bk.filter((b) => b.status === 'moved_in')] }[rest];
+        return { title: m[0], sub: R.label, ...bookingTable(m[1]) };
+      }
+      case 'decided': return { title: 'حجوزات اتحسم أمرها', sub: R.label, ...bookingTable(paid.filter((b) => ['approved', 'declined', 'moved_in'].includes(b.status))) };
+      case 'users': { const list = d.users.filter((u) => R.inR(u.created_at)).sort((a, b) => ts(b.created_at) - ts(a.created_at)); return { title: 'الحسابات الجديدة', sub: R.label, head: ['الاسم', 'الإيميل', 'النوع', 'إعلانات / حجوزات', 'تاريخ التسجيل'], rows: list.map((u) => ({ open: `data-find-user="${esc(u.email)}"`, cells: [`<b>${esc(u.name)}</b>`, `<span dir="ltr">${esc(u.email)}</span>`, esc(ROLE[u.role] || u.role), `${fmt(u.listings)} / ${fmt(u.bookings)}`, dstr(u.created_at)], csv: [u.name, u.email, ROLE[u.role] || u.role, u.listings, u.bookings, u.created_at] })), csvHead: ['الاسم', 'الإيميل', 'النوع', 'إعلانات', 'حجوزات', 'تاريخ التسجيل'] }; }
+      case 'revenue': {
+        const ps = d.payments.filter((p) => p.status === 'paid' && R.inR(p.paid_at || p.created_at)).sort((a, b) => b.id - a.id);
+        const by = {}; ps.forEach((p) => { by[PKIND[p.kind] || p.kind] = (by[PKIND[p.kind] || p.kind] || 0) + p.amount; });
+        return { title: 'الإيراد', sub: `${R.label} · الإجمالي ${fmt(ps.reduce((n, p) => n + p.amount, 0))} ريال`, summary: bars(Object.entries(by).sort((a, b) => b[1] - a[1]), 'm'), head: ['التاريخ', 'النوع', 'المستخدم', 'المبلغ'], rows: ps.map((p) => { const u = d.users.find((x) => x.id === p.user_id); return { cells: [dstr(p.paid_at || p.created_at), esc(PKIND[p.kind] || p.kind), u ? esc(u.name) : '<span class="small">زائر</span>', `<b>${fmt(p.amount)}</b>`], csv: [p.paid_at || p.created_at, PKIND[p.kind] || p.kind, u ? u.email : '', p.amount] }; }), csvHead: ['التاريخ', 'النوع', 'المستخدم', 'المبلغ'] };
+      }
+      default: return { title: 'تقرير', sub: '', head: [], rows: [] };
+    }
+  };
+  const renderReport = (r) => `<div class="row" style="justify-content:space-between;align-items:flex-start"><div><h2>${esc(r.title)}</h2><p class="small" style="margin:2px 0 0">${esc(r.sub || '')}${r.sub ? ' · ' : ''}${fmt(r.rows.length)} سجل</p></div><div class="row">${r.rows.length && r.csv !== false ? '<button class="ghost sm" data-act="reportCsv">تصدير CSV</button>' : ''}<button class="ghost sm" data-act="closeDrawer">إغلاق</button></div></div>
+    ${r.summary || ''}
+    ${r.rows.length ? `<div class="scroll"><table class="rep"><thead><tr>${r.head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${r.rows.map((x) => `<tr${x.open ? ` class="clk" ${x.open}` : ''}>${x.cells.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('')}</tbody></table></div>` : '<div class="empty">مفيش سجلات في التقرير ده.</div>'}`;
+
   const renderOverview = () => {
     const d = S.data, now = Date.now(), RG = S.range, from = RG === 'all' ? 0 : now - RG * D, prevFrom = RG === 'all' ? 0 : now - 2 * RG * D;
     const all = leads(), cur = all.filter((l) => l.at >= from), prev = RG === 'all' ? [] : all.filter((l) => l.at >= prevFrom && l.at < from);
@@ -116,15 +158,15 @@
     const waiting = all.filter((l) => l.step === 1), stale = all.filter((l) => l.step === 0 && l.at < now - 3 * D);
     const guests = cur.filter((l) => l.src === 'guest' || (l.kind === 'r' && !l.raw.account)).length;
     const kpi = [
-      [fmt(cur.length), 'عميل جديد · ' + rlabel, delta(cur.length, prev.length)],
-      [fmt(guests), 'جاو من الرابط بدون حساب', `<em>${fmt(cur.length - guests)} من حسابات مسجّلة</em>`],
-      [fmt(newUsers.length), 'حساب جديد · ' + rlabel, delta(newUsers.length, prevUsers.length)],
-      [fmt(pend.length), 'إعلان بانتظار موافقتك', pend.length ? '<em class="down">راجعهم من «الموافقات»</em>' : '<em>مفيش حاجة مستنية</em>'],
-      [fmt(live.length), 'إعلان منشور الآن', `<em>${fmt(newListings)} إعلان جديد · ${rlabel}</em>`],
-      [fmt(paidB.length), 'حجز مدفوع · ' + rlabel, `<em>${fmt(bk.length - paidB.length)} ما كملوش الدفع</em>`],
-      [decided.length ? fmt(Math.round(okB.length / decided.length * 100)) + '%' : '—', 'نسبة موافقة الملاك', `<em>${fmt(okB.length)} من ${fmt(decided.length)} اتحسم أمرهم</em>`],
-      [fmt(revenue) + ' ر.س', 'الإيراد · ' + rlabel, delta(revenue, prevRevenue)],
-      [fmt(waiting.length), 'عميل دفع ومستني رد المؤجر', `<em>${fmt(all.filter((l) => l.step === 2).length)} تم حجزهم · ${fmt(all.filter((l) => l.step === 3).length)} مغلقة</em>`],
+      [fmt(cur.length), 'عميل جديد · ' + rlabel, delta(cur.length, prev.length), 'leads'],
+      [fmt(guests), 'جاو من الرابط بدون حساب', `<em>${fmt(cur.length - guests)} من حسابات مسجّلة</em>`, 'guests'],
+      [fmt(newUsers.length), 'حساب جديد · ' + rlabel, delta(newUsers.length, prevUsers.length), 'users'],
+      [fmt(pend.length), 'إعلان بانتظار موافقتك', pend.length ? '<em class="down">اضغط للمراجعة</em>' : '<em>مفيش حاجة مستنية</em>', 'pending'],
+      [fmt(live.length), 'إعلان منشور الآن', `<em>${fmt(newListings)} إعلان جديد · ${rlabel}</em>`, 'live'],
+      [fmt(paidB.length), 'حجز مدفوع · ' + rlabel, `<em>${fmt(bk.length - paidB.length)} ما كملوش الدفع</em>`, 'f:paid'],
+      [decided.length ? fmt(Math.round(okB.length / decided.length * 100)) + '%' : '—', 'نسبة موافقة الملاك', `<em>${fmt(okB.length)} من ${fmt(decided.length)} اتحسم أمرهم</em>`, 'decided'],
+      [fmt(revenue) + ' ر.س', 'الإيراد · ' + rlabel, delta(revenue, prevRevenue), 'revenue'],
+      [fmt(waiting.length), 'عميل دفع ومستني رد المؤجر', `<em>${fmt(all.filter((l) => l.step === 2).length)} تم حجزهم · ${fmt(all.filter((l) => l.step === 3).length)} مغلقة</em>`, 'stage:دفع العمولة'],
     ];
     const al = [];
     if (pend.length) al.push(['hi', `${fmt(pend.length)} إعلان مستني موافقتك قبل ما يظهر للناس.`, '<button class="sm" data-tab="appr">راجعهم</button>']);
@@ -147,28 +189,28 @@
 
     const bySrc = {}; cur.forEach((l) => { bySrc[SRC[l.src]] = (bySrc[SRC[l.src]] || 0) + 1; });
     const perL = {}; cur.forEach((l) => { if (l.listing_id) perL[l.listing_id] = (perL[l.listing_id] || 0) + 1; });
-    const topL = d.listings.map((l) => [l.title, perL[l.id] || 0]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const topL = d.listings.map((l) => [l.title, perL[l.id] || 0, l.id]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]).slice(0, 8);
     const byCity = {}; cur.forEach((l) => { const c = l.city || 'غير محدد'; byCity[c] = (byCity[c] || 0) + 1; });
     const lCity = {}; live.forEach((l) => { lCity[l.city || '—'] = (lCity[l.city || '—'] || 0) + 1; });
     const ownersTop = {}; cur.forEach((l) => { if (l.raw.owner_name) ownersTop[l.raw.owner_name] = (ownersTop[l.raw.owner_name] || 0) + 1; else if (l.listing_id) { const x = d.listings.find((y) => y.id === l.listing_id); if (x) ownersTop[x.owner_name] = (ownersTop[x.owner_name] || 0) + 1; } });
-    const leadSt = d.stages.map((s) => ({ k: s, v: all.filter((l) => l.stage === s).length, c: STAGEC[s] }));
+    const leadSt = d.stages.map((s) => ({ k: s, v: all.filter((l) => l.stage === s).length, c: STAGEC[s], key: 'stage:' + s }));
 
     return `
     <div class="sh"><div><h2>${cur.length ? `${fmt(cur.length)} عميل · ${rlabel}` : 'متابعة المنصة'}</h2><p>المنصة فيها ${fmt(live.length)} إعلان منشور في ${fmt(new Set(live.map((l) => l.city)).size)} مدينة، و${fmt(d.users.length)} حساب، و${fmt(all.length)} عميل من البداية.</p></div>
       <div class="row"><div class="seg" role="group" aria-label="الفترة">${[[7, '٧ أيام'], [30, '٣٠ يوم'], [90, '٩٠ يوم'], ['all', 'الكل']].map((r) => `<button class="${String(RG) === String(r[0]) ? 'on' : ''}" data-range="${r[0]}">${r[1]}</button>`).join('')}</div><button class="ghost sm" data-act="refresh">تحديث البيانات</button></div></div>
-    <div class="kpis">${kpi.map((k) => `<div class="kpi"><b>${k[0]}</b><span>${k[1]}</span>${k[2]}</div>`).join('')}</div>
+    <div class="kpis">${kpi.map((k) => `<button type="button" class="kpi clk" data-report="${esc(k[3])}" title="اضغط لعرض التقرير"><b>${k[0]}</b><span>${k[1]}</span>${k[2]}</button>`).join('')}</div>
     <div class="cgrid">
       <div class="panel wide"><h3>العملاء يوم بيوم</h3><p class="pp">حجوزات وطلبات سكن واستفسارات · ${rlabel} · حرّك الماوس على الرسم</p><div class="area" id="areaC"></div></div>
-      <div class="panel"><h3>رحلة الحجز</h3><p class="pp">من بداية الحجز لاستلام السكن · ${rlabel}</p>${bk.length ? funnel([['بدأوا الحجز', bk.length], ['دفعوا العمولة', paidB.length], ['وافق المالك', okB.length], ['استلموا السكن', bk.filter((b) => b.status === 'moved_in').length]]) : '<p class="small">مفيش حجوزات في الفترة دي.</p>'}</div>
+      <div class="panel"><h3>رحلة الحجز</h3><p class="pp">من بداية الحجز لاستلام السكن · ${rlabel}</p>${bk.length ? funnel([['بدأوا الحجز', bk.length, 'f:started'], ['دفعوا العمولة', paidB.length, 'f:paid'], ['وافق المالك', okB.length, 'f:approved'], ['استلموا السكن', bk.filter((b) => b.status === 'moved_in').length, 'f:moved']]) : '<p class="small">مفيش حجوزات في الفترة دي.</p>'}</div>
       <div class="panel"><h3>مراحل العملاء</h3><p class="pp">بتتحدّث لوحدها حسب اللي العميل والمؤجر عملوه</p>${donut(leadSt, all.length, 'عميل')}</div>
-      <div class="panel"><h3>مصدر العملاء</h3><p class="pp">${rlabel}</p>${Object.keys(bySrc).length ? bars(Object.entries(bySrc).sort((a, b) => b[1] - a[1]), 'v') : '<p class="small">لسه مفيش عملاء.</p>'}</div>
+      <div class="panel"><h3>مصدر العملاء</h3><p class="pp">${rlabel}</p>${Object.keys(bySrc).length ? bars(Object.entries(bySrc).sort((a, b) => b[1] - a[1]), 'v', (r) => 'src:' + Object.keys(SRC).find((k) => SRC[k] === r[0])) : '<p class="small">لسه مفيش عملاء.</p>'}</div>
       <div class="panel"><h3>أوقات الطلبات</h3><p class="pp">أكتر الأيام والأوقات اللي الناس بتطلب فيها</p>${cur.length ? heat(cur.map((l) => l.at)) : '<p class="small">لسه مفيش بيانات.</p>'}</div>
       <div class="panel"><h3>يحتاج انتباهك</h3><p class="pp">${al[0][0] === 'ok' ? 'مفيش تنبيهات' : fmt(al.length) + ' تنبيه'}</p><div class="alerts">${al.map((a) => `<div class="alert ${a[0]}"><span>${a[1]}</span>${a[2]}</div>`).join('')}</div></div>
       <div class="panel"><h3>آخر النشاط</h3><p class="pp">آخر ١٥ حدث على المنصة</p><div class="feed">${ev.slice(0, 15).map((e) => `<div><i class="${e[1]}"></i><span>${e[2]}</span><span class="small">${e[0] ? ago(e[0]) : ''}</span></div>`).join('') || '<p class="small">مفيش نشاط لسه.</p>'}</div></div>
-      <div class="panel"><h3>أكتر الإعلانات طلبًا</h3><p class="pp">عدد العملاء · ${rlabel}</p>${topL.length ? bars(topL, 'm') : '<p class="small">لسه مفيش طلبات.</p>'}</div>
-      <div class="panel"><h3>أكتر الملاك جذبًا للعملاء</h3><p class="pp">${rlabel}</p>${Object.keys(ownersTop).length ? bars(Object.entries(ownersTop).sort((a, b) => b[1] - a[1]).slice(0, 8), 'v') : '<p class="small">لسه مفيش بيانات.</p>'}</div>
-      <div class="panel"><h3>العملاء حسب المدينة</h3><p class="pp">${rlabel}</p>${Object.keys(byCity).length ? bars(Object.entries(byCity).sort((a, b) => b[1] - a[1]).slice(0, 10), 'b') : '<p class="small">لسه مفيش عملاء.</p>'}</div>
-      <div class="panel"><h3>الإعلانات المنشورة حسب المدينة</h3><p class="pp">الإعلانات الظاهرة الآن</p>${Object.keys(lCity).length ? bars(Object.entries(lCity).sort((a, b) => b[1] - a[1]).slice(0, 10)) : '<p class="small">مفيش إعلانات منشورة.</p>'}</div>
+      <div class="panel"><h3>أكتر الإعلانات طلبًا</h3><p class="pp">عدد العملاء · ${rlabel}</p>${topL.length ? bars(topL, 'm', (r) => 'listing:' + r[2]) : '<p class="small">لسه مفيش طلبات.</p>'}</div>
+      <div class="panel"><h3>أكتر الملاك جذبًا للعملاء</h3><p class="pp">${rlabel}</p>${Object.keys(ownersTop).length ? bars(Object.entries(ownersTop).sort((a, b) => b[1] - a[1]).slice(0, 8), 'v', (r) => 'owner:' + r[0]) : '<p class="small">لسه مفيش بيانات.</p>'}</div>
+      <div class="panel"><h3>العملاء حسب المدينة</h3><p class="pp">${rlabel}</p>${Object.keys(byCity).length ? bars(Object.entries(byCity).sort((a, b) => b[1] - a[1]).slice(0, 10), 'b', (r) => 'city:' + r[0]) : '<p class="small">لسه مفيش عملاء.</p>'}</div>
+      <div class="panel"><h3>الإعلانات المنشورة حسب المدينة</h3><p class="pp">الإعلانات الظاهرة الآن</p>${Object.keys(lCity).length ? bars(Object.entries(lCity).sort((a, b) => b[1] - a[1]).slice(0, 10), '', (r) => 'lcity:' + r[0]) : '<p class="small">مفيش إعلانات منشورة.</p>'}</div>
       <div class="panel wide"><h3>أداء كل إعلان</h3><p class="pp">${fmt(d.listings.length)} إعلان · العملاء ${rlabel}</p>
         <div class="scroll"><table><thead><tr><th>الإعلان</th><th>المالك</th><th>المدينة</th><th>السعر</th><th>مشاهدات</th><th>استفسارات</th><th>حجوزات</th><th>متوسط التطابق</th><th>الحالة</th></tr></thead><tbody>${d.listings.slice().sort((a, b) => ts(b.created_at) - ts(a.created_at)).map((l) => {
           const bs = d.bookings.filter((b) => b.listing_id === l.id && b.status !== 'pending_payment' && inR(b.created_at)); const ms = bs.map((b) => b.match_pct).filter((x) => x != null);
@@ -259,7 +301,9 @@
   const renderDrawer = () => {
     if (!S.drawer) return '';
     let body = '';
-    if (S.drawer.type === 'lead') {
+    const back = S.drawer.back ? `<button class="ghost sm" data-act="drawerBack">→ رجوع للتقرير</button>` : '';
+    if (S.drawer.type === 'report') { const r = report(S.drawer.key); body = r ? renderReport(r) : ''; }
+    else if (S.drawer.type === 'lead') {
       const l = leads().find((x) => x.key === S.drawer.key); if (!l) return '';
       const r = l.raw;
       const rows = l.kind === 'b'
@@ -267,7 +311,7 @@
         : l.kind === 'r'
           ? [['التواصل', r.contact], ['المدينة', r.city], ['الأحياء', Array.isArray(r.districts) ? r.districts.join('، ') : r.districts], ['الميزانية', r.budget_max ? fmt(r.budget_max) + ' ريال' : null], ['نوع الغرفة', r.room_pref], ['تاريخ الانتقال', r.move_date], ['المدة', r.duration_months ? fmt(r.duration_months) + ' شهر' : null], ['العمر', r.age], ['الوظيفة', r.job], ['الصفات', (r.traits || []).join('، ')], ['ملاحظات', r.notes], ['مشاهدات', fmt(r.views)], ['حالة الطلب', r.status === 'active' ? 'نشط' : 'مقفول'], ['بحساب؟', r.account ? `نعم · ${r.email || ''}` : 'لا، من الرابط'], ['تاريخ الطلب', dstr(r.created_at)]]
           : [['الإعلان', r.listing_title], ['الإيميل', r.email], ['الرسالة', r.message], ['التاريخ', dstr(r.created_at)]];
-      body = `<div class="row" style="justify-content:space-between"><h2>${esc(l.name)}</h2><button class="ghost sm" data-act="closeDrawer">إغلاق</button></div><div class="row">${srcTag(l)} ${stageTag(l)}</div><p class="small" style="margin:0;color:var(--head)">${esc(l.reason)}</p>${kv(rows)}
+      body = `<div class="row" style="justify-content:space-between"><h2>${esc(l.name)}</h2><div class="row">${back}<button class="ghost sm" data-act="closeDrawer">إغلاق</button></div></div><div class="row">${srcTag(l)} ${stageTag(l)}</div><p class="small" style="margin:0;color:var(--head)">${esc(l.reason)}</p>${kv(rows)}
         ${l.kind === 'r' ? `<h3 style="margin:8px 0 0">رشّح له سكن</h3><p class="small" style="margin:0">الطلب ما يظهر للعامة. اللي تختاره يوصله إشعار${r.account ? ' في حسابه' : ''} وإيميل على ${esc(r.contact || '')}. والإعلانات الجديدة المطابقة توصله تلقائياً.</p>
           ${(r.matches || []).length ? `<div class="sugg">${r.matches.map((m) => `<div class="sugg-row"><div><a href="/listing/${m.id}" target="_blank" rel="noopener"><b>${esc(m.kind === 'apartment' ? 'شقة مع شركاء' : m.room)} · ${esc(m.area)}</b></a><div class="small">${fmt(m.price)} ريال${m.fits ? ' · <span class="st ok">يطابق طلبه</span>' : ' · خارج ميزانيته أو نوعه'}</div></div>${m.suggested ? '<span class="st info">اترشّح</span>' : m.sent ? '<span class="st vio">وصله تلقائياً</span>' : ''}<button class="${m.suggested ? 'ghost' : 'ok'} sm" data-act="suggest" data-id="${r.id}" data-listing="${m.id}">${m.suggested ? 'رشّح تاني' : 'رشّح'}</button></div>`).join('')}</div>` : '<p class="small">مفيش إعلانات منشورة في مدينته وقسمه دلوقتي.</p>'}` : ''}
         <label>ملاحظاتك الخاصة (محدش بيشوفها غيرك)<textarea id="leadNote">${esc(l.lead.note || '')}</textarea></label><div class="row"><button data-act="saveNote" data-key="${esc(l.key)}">حفظ الملاحظة</button>${l.lead.at ? `<span class="small">آخر تحديث ${ago(ts(l.lead.at))}</span>` : ''}</div>`;
@@ -275,14 +319,14 @@
       const l = S.data.listings.find((x) => x.id === S.drawer.id); if (!l) return '';
       const bs = S.data.bookings.filter((b) => b.listing_id === l.id);
       const iq = S.data.inquiries.filter((i) => i.listing_id === l.id);
-      body = `<div class="row" style="justify-content:space-between"><h2>${esc(l.title)}</h2><button class="ghost sm" data-act="closeDrawer">إغلاق</button></div>
+      body = `<div class="row" style="justify-content:space-between"><h2>${esc(l.title)}</h2><div class="row">${back}<button class="ghost sm" data-act="closeDrawer">إغلاق</button></div></div>
         ${l.cover ? `<div style="aspect-ratio:16/9;border-radius:14px;background:url('${esc(l.cover)}') center/cover"></div>` : ''}
         ${kv([['الحالة', st(LST, l.display_status), 1], ['المالك', `${esc(l.owner_name || '')}${l.owner_verified ? ' ✓' : ''} · <span dir="ltr">${esc(l.owner_email || '')}</span>`, 1], ['المكان', `${l.district || ''}، ${l.city || ''}`], ['النوع', l.kind === 'apartment' ? `شقة كاملة · ${fmt(l.partners_needed)} شريك` : 'غرفة'], ['السعر', fmt(l.price) + ' ريال'], ['إجمالي الإيجار', l.total_rent ? fmt(l.total_rent) + ' ريال' : null], ['الغرف', l.rooms], ['أماكن متاحة', l.slots_left], ['الصور', fmt(l.photos)], ['الصفات المطلوبة', l.traits.join('، ')], ['عن السكن', l.about], ['مشاهدات', fmt(l.views)], ['تاريخ الإنشاء', dstr(l.created_at)], ['تاريخ الموافقة', l.approved_at ? dstr(l.approved_at) : null], ['المدة المدفوعة', period(l), 1], ['أقل مدة سكن', l.min_months ? fmt(l.min_months) + ' أشهر' : null], ['فيديو', l.video ? 'موجود' : null], ['سبب الرفض', l.reject_reason]])}
         <div class="row">${['pending_review', 'rejected'].includes(l.status) ? `<button class="ok sm" data-act="approve" data-id="${l.id}">موافقة ونشر</button>` : ''}${l.status === 'pending_review' ? `<button class="warn sm" data-act="reject" data-id="${l.id}" data-from-drawer="1">رفض</button>` : ''}${l.status === 'active' ? `<a href="/listing/${l.id}" target="_blank" rel="noopener">فتح الإعلان</a>` : ''}</div>
         <h3 style="margin:8px 0 0">الحجوزات (${fmt(bs.length)})</h3>${bs.length ? bs.map((b) => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><a href="#" data-open-lead="${esc(b.key)}">${esc(b.name)}</a>${b.guest ? '<span class="src guest">بدون حساب</span>' : ''}${st(BST, b.status)}<span class="small">${dstr(b.created_at)}</span></div>`).join('') : '<p class="small">مفيش حجوزات.</p>'}
         <h3 style="margin:8px 0 0">الاستفسارات (${fmt(iq.length)})</h3>${iq.length ? iq.map((i) => `<div style="border-bottom:1px solid var(--line);padding:6px 0"><a href="#" data-open-lead="${esc(i.key)}">${esc(i.name || '')}</a> <span class="small">${dstr(i.created_at)}</span><div class="small">${esc(i.message)}</div></div>`).join('') : '<p class="small">مفيش استفسارات.</p>'}`;
     }
-    return `<div class="ov" data-act="closeDrawerBg"><aside class="drawer" role="dialog" aria-modal="true">${body}</aside></div>`;
+    return `<div class="ov" data-act="closeDrawerBg"><aside class="drawer${S.drawer.type === 'report' ? ' wide' : ''}" role="dialog" aria-modal="true">${body}</aside></div>`;
   };
 
   /* ---------- shell ---------- */
@@ -366,7 +410,7 @@
 
   /* ---------- events ---------- */
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-tab],[data-range],[data-lview],[data-act],[data-open-lead],[data-open-listing]');
+    const t = e.target.closest('[data-tab],[data-range],[data-lview],[data-act],[data-open-lead],[data-open-listing],[data-report],[data-find-user]');
     if (!t) return;
     if (t.dataset.act === 'closeDrawerBg') { if (e.target === t) { S.drawer = null; render(); } return; }
     if (t.tagName === 'A' && !t.dataset.openLead && !t.dataset.openListing) return;
@@ -374,8 +418,11 @@
     if (t.dataset.tab) { S.tab = t.dataset.tab; S.drawer = null; S.rejecting = null; render(); window.scrollTo(0, 0); return; }
     if (t.dataset.range) { S.range = t.dataset.range === 'all' ? 'all' : +t.dataset.range; render(); return; }
     if (t.dataset.lview) { S.lview = t.dataset.lview; render(); return; }
-    if (t.dataset.openLead) { S.drawer = { type: 'lead', key: t.dataset.openLead }; render(); return; }
-    if (t.dataset.openListing) { S.drawer = { type: 'listing', id: +t.dataset.openListing }; render(); return; }
+    const fromReport = S.drawer && S.drawer.type === 'report' ? S.drawer : null;
+    if (t.dataset.report) { const k = t.dataset.report; if (k.startsWith('listing:')) S.drawer = { type: 'listing', id: +k.slice(8) }; else S.drawer = { type: 'report', key: k }; render(); return; }
+    if (t.dataset.findUser) { S.drawer = null; S.tab = 'acc'; S.accF = { role: '', q: t.dataset.findUser }; render(); window.scrollTo(0, 0); return; }
+    if (t.dataset.openLead) { S.drawer = { type: 'lead', key: t.dataset.openLead, back: fromReport }; render(); return; }
+    if (t.dataset.openListing) { S.drawer = { type: 'listing', id: +t.dataset.openListing, back: fromReport }; render(); return; }
     const id = t.dataset.id;
     switch (t.dataset.act) {
       case 'refresh': act(() => Promise.resolve(), 'اتحدثت البيانات'); break;
@@ -404,6 +451,8 @@
         S.armed = null; act(() => api(`/api/control/users/${id}`, { method: 'DELETE' }), 'اتحذف الحساب وإعلاناته'); break;
       case 'hideReview': act(() => api(`/api/control/reviews/${id}`, { method: 'PATCH', body: { hidden: t.dataset.v === '1' } }), t.dataset.v === '1' ? 'اتخفى التقييم' : 'التقييم رجع يظهر'); break;
       case 'closeDrawer': S.drawer = null; render(); break;
+      case 'drawerBack': S.drawer = S.drawer && S.drawer.back; render(); break;
+      case 'reportCsv': { const r = report(S.drawer.key); download('report', r.csvHead || r.head, r.rows.map((x) => x.csv || [])); break; }
       case 'saveNote': setLead(t.dataset.key, { note: ($('#leadNote') || {}).value || '' }); break;
       default:
     }
