@@ -165,3 +165,11 @@ table.rep td{vertical-align:top}
 @keyframes drIn{from{transform:translateX(-24px);opacity:.4}to{transform:none;opacity:1}}
 @keyframes ovIn{from{opacity:0}to{opacity:1}}
 @media (prefers-reduced-motion:reduce){.drawer,.ov,.clk{animation:none;transition:none}}
+/* ---------- prices tab ---------- */
+.price-form{display:grid;gap:14px}
+.price-box h3{margin:0 0 4px;font-size:17px}
+.pb-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.pf{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:10px}
+.pf label{display:grid;gap:6px;font-size:13.5px;font-weight:600;color:var(--head)}
+.pf label small{font-weight:500;color:var(--muted);font-size:12px}
+.pf input{font:inherit;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:#fff}

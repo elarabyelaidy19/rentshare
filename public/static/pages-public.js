@@ -81,7 +81,7 @@
           <span class="eyebrow">عندك غرفة أو شقة فاضية؟</span>
           <h2>اعرضها في دقيقتين</h2>
           <p>حدّد مكانها على الخريطة، ارفع صورها، واختر مين يناسبك. بدون ما تشارك رقمك.</p>
-          <div class="sc-foot"><span class="free-pill">${fmt(META.fees.listing)} ر.س لمدة ${fmt(META.fees.listing_days)} يوم · بعد موافقتنا</span><span class="arrow">${icon('arrow-left', 20)}</span></div>
+          <div class="sc-foot"><span class="free-pill">${META.fees.listing === 0 ? `نشر مجاني ${RS.FeeUntil('listing')}` : `${fmt(META.fees.listing)} ر.س لمدة ${fmt(META.fees.listing_days)} يوم`}</span><span class="arrow">${icon('arrow-left', 20)}</span></div>
         </a>
         <a class="sc seeker" href="/requests/new">
           <span class="eyebrow">ما لقيت اللي يناسبك؟</span>

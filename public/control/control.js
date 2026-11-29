@@ -348,8 +348,8 @@
   const render = () => {
     if (!S.data) return;
     const pc = pending().length, newLeads = leads().filter((l) => l.step === 1).length;
-    const tabs = [['ov', 'المتابعة'], ['appr', 'الموافقات', pc], ['leads', 'العملاء', newLeads], ['listings', 'الإعلانات'], ['acc', 'الحسابات'], ['rev', 'التقييمات'], ['pay', 'المدفوعات']];
-    const body = S.tab === 'appr' ? renderApprovals() : S.tab === 'leads' ? renderLeads() : S.tab === 'listings' ? renderListings() : S.tab === 'acc' ? renderAccounts() : S.tab === 'rev' ? renderReviews() : S.tab === 'pay' ? renderPayments() : renderOverview();
+    const tabs = [['ov', 'المتابعة'], ['appr', 'الموافقات', pc], ['leads', 'العملاء', newLeads], ['listings', 'الإعلانات'], ['acc', 'الحسابات'], ['rev', 'التقييمات'], ['pay', 'المدفوعات'], ['price', 'الأسعار']];
+    const body = S.tab === 'appr' ? renderApprovals() : S.tab === 'leads' ? renderLeads() : S.tab === 'listings' ? renderListings() : S.tab === 'acc' ? renderAccounts() : S.tab === 'rev' ? renderReviews() : S.tab === 'pay' ? renderPayments() : S.tab === 'price' ? renderPricing() : renderOverview();
     const focusF = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null;
     $('#app').innerHTML = `<header class="ctlbar"><div class="in"><div class="row"><div class="logo"><span class="dot"></span>لوحة التحكم</div><span class="small">${new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
       <nav class="tabs" role="tablist">${tabs.map((t) => `<button role="tab" class="${S.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}">${t[1]}${t[2] ? `<span class="cnt">${fmt(t[2])}</span>` : ''}</button>`).join('')}</nav>
@@ -402,6 +402,43 @@
     return `<div class="sh"><div><h2>التقييمات</h2><p>${fmt(rv.length)} تقييم بين المستأجرين والمؤجرين بعد الاستلام. تقدر تخفي أي تقييم مسيء.</p></div></div>
       <div class="panel scroll">${rv.length ? `<table><thead><tr><th>من</th><th>إلى</th><th>التقييم</th><th>النص</th><th>التاريخ</th><th></th></tr></thead><tbody>${rv.map((r) => `<tr><td>${esc(r.from_name || '')}<div class="small">${r.role === 'tenant' ? 'مستأجر' : 'مؤجر'}</div></td><td>${esc(r.to_name || '')}</td><td><b>${fmt(r.rating)}</b> / ٥</td><td class="small">${esc(r.text || '—')}</td><td class="small">${dstr(r.created_at)}</td><td>${r.hidden ? `<span class="st bad">مخفي</span> <button class="ghost sm" data-act="hideReview" data-id="${r.id}" data-v="0">إظهار</button>` : `<button class="ghost sm" data-act="hideReview" data-id="${r.id}" data-v="1">إخفاء</button>`}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">مفيش تقييمات لسه.</div>'}</div>`;
   };
+  /* ---------- prices: changed here, live on the site within a minute, no deploy ---------- */
+  const loadPricing = async () => { try { S.pricing = await api('/api/control/pricing'); render(); } catch (err) { toast(err.message, 1); } };
+  const renderPricing = () => {
+    if (!S.pricing) return '<div class="panel empty">جارٍ التحميل…</div>';
+    const p = S.pricing.pricing, live = S.pricing.live;
+    const today = new Date().toISOString().slice(0, 10);
+    const feeBox = (key, title, hint, liveNow, liveList, liveUntil) => {
+      const f = p[key] || {}; const on = liveList > liveNow;
+      return `<div class="panel price-box"><div class="pb-head"><h3>${title}</h3><span class="st ${on ? 'ok' : ''}">${on ? `الحالي: ${liveNow === 0 ? 'مجاني' : fmt(liveNow) + ' ريال'}${liveUntil ? ' لحد ' + new Date(liveUntil + 'T12:00:00').toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' }) : ''}` : `الحالي: ${fmt(liveNow)} ريال`}</span></div><p class="pp">${hint}</p>
+        <div class="pf"><label>السعر الأساسي (ريال)<input type="number" min="0" max="5000" name="${key}.base" value="${esc(f.base ?? '')}" required></label>
+        <label>سعر الإطلاق (ريال) <small>اتركه فاضي لو مفيش عرض، واكتب 0 لو مجاني</small><input type="number" min="0" max="5000" name="${key}.launch" value="${esc(f.launch ?? '')}"></label>
+        <label>العرض ينتهي يوم <small>اتركه فاضي لو العرض مستمر لحد ما تغيّره</small><input type="date" min="${today}" name="${key}.until" value="${esc(f.until || '')}"></label></div></div>`;
+    };
+    return `<div class="sh"><div><h2>الأسعار</h2><p>غيّر أي سعر هنا ويتطبّق على الموقع خلال دقيقة — بدون Deploy. سعر الإطلاق يشتغل لحد تاريخ نهايته، وبعدها يرجع السعر الأساسي تلقائي.</p></div></div>
+      <form id="pricing-form" class="price-form">
+        ${feeBox('listing', 'رسوم نشر الإعلان (المؤجر)', 'يدفعها المؤجر وقت رفع الإعلان. لو سعرها صفر، الإعلان ينتشر مجاناً من غير صفحة دفع.', live.listing, live.listing_list, live.listing_until)}
+        ${feeBox('commission', 'عمولة الحجز (المستأجر)', 'يدفعها المستأجر بعد موافقة المؤجر، وبعدها تنفتح المحادثة.', live.commission, live.commission_list, live.commission_until)}
+        ${feeBox('featured', 'إضافة الإعلان المميّز', 'إضافة اختيارية مع باقة الإعلان.', live.featured, live.featured_list, live.featured_until)}
+        <div class="panel price-box"><h3>المدد والمهل</h3><div class="pf">
+          <label>مدة الإعلان (يوم)<input type="number" min="1" max="365" name="listing_days" value="${esc(p.listing_days)}"></label>
+          <label>مدة التمييز (يوم)<input type="number" min="1" max="90" name="featured_days" value="${esc(p.featured_days)}"></label>
+          <label>مهلة رد المؤجر (ساعة)<input type="number" min="1" max="168" name="approvalHours" value="${esc(p.approvalHours)}"></label>
+          <label>مهلة دفع المستأجر بعد الموافقة (ساعة)<input type="number" min="1" max="168" name="payHours" value="${esc(p.payHours)}"></label>
+          <label>اسم العرض اللي يظهر للناس<input name="label" maxlength="40" value="${esc(p.label || 'عرض الإطلاق')}"></label></div></div>
+        <div class="row"><button class="ok" type="submit">احفظ الأسعار</button><span class="small">آخر تعديل: ${esc(dstr(p.updated_at))}</span></div>
+      </form>`;
+  };
+  document.addEventListener('submit', async (e) => {
+    if (e.target.id !== 'pricing-form') return;
+    e.preventDefault();
+    const fd = new FormData(e.target), body = { listing: {}, commission: {}, featured: {} };
+    for (const [k, v] of fd.entries()) { const [a, b] = k.split('.'); if (b) body[a][b] = v; else body[a] = v; }
+    const btn = e.target.querySelector('[type=submit]'); btn.disabled = true;
+    try { S.pricing = await api('/api/control/pricing', { method: 'POST', body }); S.data.fees = S.pricing.live; render(); toast('اتحفظت الأسعار — هتظهر على الموقع خلال دقيقة'); }
+    catch (err) { toast(err.message, 1); btn.disabled = false; }
+  });
+
   const renderPayments = () => {
     const ps = S.data.payments.slice().sort((a, b) => b.id - a.id);
     const sum = (k) => ps.filter((p) => p.status === 'paid' && (!k || p.kind === k)).reduce((n, p) => n + p.amount, 0);
@@ -418,7 +455,7 @@
     if (t.dataset.act === 'closeDrawerBg') { if (e.target === t) { S.drawer = null; render(); } return; }
     if (t.tagName === 'A' && !t.dataset.openLead && !t.dataset.openListing) return;
     e.preventDefault();
-    if (t.dataset.tab) { S.tab = t.dataset.tab; S.drawer = null; S.rejecting = null; render(); window.scrollTo(0, 0); return; }
+    if (t.dataset.tab) { S.tab = t.dataset.tab; S.drawer = null; S.rejecting = null; render(); window.scrollTo(0, 0); if (S.tab === 'price') loadPricing(); return; }
     if (t.dataset.range) { S.range = t.dataset.range === 'all' ? 'all' : +t.dataset.range; render(); return; }
     if (t.dataset.lview) { S.lview = t.dataset.lview; render(); return; }
     const fromReport = S.drawer && S.drawer.type === 'report' ? S.drawer : null;

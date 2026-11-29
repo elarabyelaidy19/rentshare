@@ -21,6 +21,9 @@ const UPLOADS = path.join(STATE, 'uploads');
 }
 
 control.migrate();
+// prices come from the control panel; launch prices switch to the base price on their end date
+require('./lib/pricing').apply();
+setInterval(() => { try { require('./lib/pricing').apply(); } catch (e) { console.error('pricing failed', e.message); } }, 60e3).unref();
 require('./lib/wesal').migrate();
 // expiries and reminders also run every 15 minutes, not only when someone opens a page
 // queued notification emails go out every minute once RESEND_API_KEY is set
