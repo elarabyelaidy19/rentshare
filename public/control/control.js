@@ -22,10 +22,13 @@
 
   /* ---------- labels ---------- */
   const LST = { active: ['منشور', 'ok'], full: ['مكتمل', 'info'], pending_review: ['بانتظار موافقتك', 'wait'], awaiting_payment: ['بانتظار الدفع', 'wait'], expired: ['انتهت مدته', ''], rejected: ['مرفوض', 'bad'], paused: ['متوقف', ''], draft: ['مسودة', ''], archived: ['مؤرشف', ''] };
-  const BST = { pending_payment: ['لم يكمل الدفع', ''], pending_owner: ['بانتظار المالك', 'wait'], approved: ['وافق المالك', 'ok'], declined: ['رفض المالك', 'bad'], expired: ['انتهت المهلة', 'bad'], cancelled: ['ملغي', 'bad'], moved_in: ['تم الاستلام', 'vio'] };
+  const BST = { pending_payment: ['لم يكمل الدفع', ''], pending_owner: ['بانتظار رد المالك', 'wait'], awaiting_payment: ['وافق المالك · بانتظار الدفع', 'wait'], approved: ['مدفوع ومؤكد', 'ok'], declined: ['رفض المالك', 'bad'], expired: ['انتهت المهلة', 'bad'], cancelled: ['ملغي', 'bad'], moved_in: ['تم الاستلام', 'vio'] };
   const ROLE = { tenant: 'مستأجر', owner: 'مالك', admin: 'مسؤول الموقع' };
   const st = (map, s) => { const x = map[s] || [s, '']; return `<span class="st ${x[1]}">${esc(x[0])}</span>`; };
-  const STAGEC = { 'مهتم': '#0b766c', 'دفع العمولة': '#8f5200', 'تم الحجز': '#0e7c3a', 'مغلقة': '#929292' };
+  // new flow: request → owner confirms the room → tenant pays → chat opens
+  const isPaidB = (b) => ['approved', 'moved_in'].includes(b.status) || ['paid', 'refunded'].includes(b.payment_status);
+  const ownerOk = (b) => ['awaiting_payment', 'approved', 'moved_in'].includes(b.status) || (b.status === 'expired' && b.expired_reason === 'unpaid');
+  const STAGEC = { 'مهتم': '#0b766c', 'وافق المؤجر': '#8f5200', 'دفع العمولة': '#8f5200', 'تم الحجز': '#0e7c3a', 'مغلقة': '#929292' };
   const stageTag = (l) => `<span class="st" style="background:${STAGEC[l.stage]}22;color:${STAGEC[l.stage]}">${esc(l.stage)}</span>`;
   const CH = ['#0b766c', '#c2456b', '#8f5200', '#6a6a6a'];
   const SEQ = ['#ebf6f4', '#d4ece8', '#7cc4b9', '#0e8576', '#075c54'];
@@ -54,7 +57,7 @@
   const SRC = { guest: 'حجز من الرابط', acc: 'حجز بحساب', req: 'طلب سكن', inq: 'استفسار' };
   const srcTag = (l) => `<span class="src ${l.src === 'guest' ? 'guest' : l.src === 'acc' ? 'acc' : l.src}">${esc(SRC[l.src])}</span>`;
   const mBadge = (m) => (m == null ? '' : `<span class="mt ${m >= 75 ? 'h' : m >= 50 ? 'm' : 'l'}">${fmt(m)}%</span>`);
-  const pending = () => S.data.listings.filter((l) => l.status === 'pending_review').sort((a, b) => ts(a.submitted_at || a.created_at) - ts(b.submitted_at || b.created_at));
+  const pending = () => S.data.listings.filter((l) => l.status === 'pending_review' || l.review_pending).sort((a, b) => ts(a.submitted_at || a.created_at) - ts(b.submitted_at || b.created_at));
 
   /* ---------- small chart helpers (same style as the reference panel) ---------- */
   // every chart row can open its own report: key(row) → report key
@@ -106,7 +109,7 @@
   const bookingTable = (list) => ({ head: ['المستأجر', 'رقم الحجز', 'الإعلان', 'العمولة', 'الحالة', 'التاريخ'], rows: list.map((b) => ({ open: `data-open-lead="${esc(b.key)}"`, cells: [`<b>${esc(b.name)}</b><div class="small">${esc(b.email || 'بدون حساب')}</div>`, esc(b.ref), esc(b.listing_title || ''), b.amount ? fmt(b.amount) + ' ر.س' : '—', st(BST, b.status), dstr(b.created_at)], csv: [b.name, b.ref, b.listing_title, b.amount, (BST[b.status] || [b.status])[0], b.created_at, b.email] })), csvHead: ['المستأجر', 'رقم الحجز', 'الإعلان', 'العمولة', 'الحالة', 'التاريخ', 'الإيميل'] });
   const report = (key) => {
     const d = S.data, R = rangeOf(), all = leads(), cur = all.filter((l) => l.at >= R.from);
-    const bk = d.bookings.filter((b) => R.inR(b.created_at)), paid = bk.filter((b) => b.status !== 'pending_payment');
+    const bk = d.bookings.filter((b) => R.inR(b.created_at)), paid = bk.filter(isPaidB);
     const [kind, ...restParts] = key.split(':'); const rest = restParts.join(':');
     const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة', 'السبت'], BL = ['١٢ص–٦ص', '٦ص–١٢ظ', '١٢ظ–٦م', '٦م–١٢ص'];
     switch (kind) {
@@ -118,14 +121,14 @@
       case 'owner': { const ids = new Set(d.listings.filter((l) => l.owner_name === rest).map((l) => l.id)); return { title: `عملاء إعلانات ${rest}`, sub: R.label, ...leadTable(cur.filter((l) => (l.raw.owner_name === rest) || ids.has(l.listing_id))) }; }
       case 'heat': { const [di, bi] = rest.split(':').map(Number); return { title: `الطلبات يوم ${DAYS[di]} · ${BL[bi]}`, sub: R.label, ...leadTable(cur.filter((l) => { const t = new Date(l.at); return t.getDay() === di && Math.floor(t.getHours() / 6) === bi; })) }; }
       case 'listing': return null;
-      case 'pending': return { title: 'إعلانات بانتظار موافقتك', sub: 'اضغط على أي إعلان للموافقة أو الرفض', ...listingTable(pending()) };
+      case 'pending': return { title: 'إعلانات بانتظار مراجعتك', sub: 'المدفوعة منشورة تلقائي — اضغط على أي إعلان للاعتماد أو الرفض', ...listingTable(pending()) };
       case 'live': return { title: 'الإعلانات المنشورة الآن', sub: '', ...listingTable(d.listings.filter((l) => ['active', 'full'].includes(l.display_status))) };
       case 'lcity': return { title: `الإعلانات المنشورة في ${rest}`, sub: '', ...listingTable(d.listings.filter((l) => ['active', 'full'].includes(l.display_status) && (l.city || '—') === rest)) };
       case 'f': {
-        const m = { started: ['بدأوا الحجز', bk], paid: ['حجوزات مدفوعة', paid], approved: ['وافق المالك', paid.filter((b) => ['approved', 'moved_in'].includes(b.status))], moved: ['استلموا السكن', bk.filter((b) => b.status === 'moved_in')] }[rest];
+        const m = { started: ['طلبوا الحجز', bk], paid: ['حجوزات مدفوعة', paid], approved: ['وافق المالك', bk.filter(ownerOk)], moved: ['استلموا السكن', bk.filter((b) => b.status === 'moved_in')] }[rest];
         return { title: m[0], sub: R.label, ...bookingTable(m[1]) };
       }
-      case 'decided': return { title: 'حجوزات اتحسم أمرها', sub: R.label, ...bookingTable(paid.filter((b) => ['approved', 'declined', 'moved_in'].includes(b.status))) };
+      case 'decided': return { title: 'طلبات رد عليها المالك', sub: R.label, ...bookingTable(bk.filter((b) => ownerOk(b) || b.status === 'declined')) };
       case 'users': { const list = d.users.filter((u) => R.inR(u.created_at)).sort((a, b) => ts(b.created_at) - ts(a.created_at)); return { title: 'الحسابات الجديدة', sub: R.label, head: ['الاسم', 'الإيميل', 'النوع', 'إعلانات / حجوزات', 'تاريخ التسجيل'], rows: list.map((u) => ({ open: `data-find-user="${esc(u.email)}"`, cells: [`<b>${esc(u.name)}</b>`, `<span dir="ltr">${esc(u.email)}</span>`, esc(ROLE[u.role] || u.role), `${fmt(u.listings)} / ${fmt(u.bookings)}`, dstr(u.created_at)], csv: [u.name, u.email, ROLE[u.role] || u.role, u.listings, u.bookings, u.created_at] })), csvHead: ['الاسم', 'الإيميل', 'النوع', 'إعلانات', 'حجوزات', 'تاريخ التسجيل'] }; }
       case 'revenue': {
         const ps = d.payments.filter((p) => p.status === 'paid' && R.inR(p.paid_at || p.created_at)).sort((a, b) => b.id - a.id);
@@ -148,9 +151,9 @@
     const live = d.listings.filter((l) => ['active', 'full'].includes(l.display_status));
     const pend = pending();
     const bk = d.bookings.filter((b) => inR(b.created_at));
-    const paidB = bk.filter((b) => b.status !== 'pending_payment');
-    const decided = paidB.filter((b) => ['approved', 'declined', 'moved_in'].includes(b.status));
-    const okB = decided.filter((b) => b.status !== 'declined');
+    const paidB = bk.filter(isPaidB);
+    const decided = bk.filter((b) => ownerOk(b) || b.status === 'declined');
+    const okB = decided.filter(ownerOk);
     const revenue = d.payments.filter((p) => p.status === 'paid' && inR(p.paid_at || p.created_at)).reduce((n, p) => n + p.amount, 0);
     const prevRevenue = d.payments.filter((p) => p.status === 'paid' && inP(p.paid_at || p.created_at)).reduce((n, p) => n + p.amount, 0);
     const newUsers = d.users.filter((u) => inR(u.created_at)), prevUsers = d.users.filter((u) => inP(u.created_at));
@@ -161,12 +164,12 @@
       [fmt(cur.length), 'عميل جديد · ' + rlabel, delta(cur.length, prev.length), 'leads'],
       [fmt(guests), 'جاو من الرابط بدون حساب', `<em>${fmt(cur.length - guests)} من حسابات مسجّلة</em>`, 'guests'],
       [fmt(newUsers.length), 'حساب جديد · ' + rlabel, delta(newUsers.length, prevUsers.length), 'users'],
-      [fmt(pend.length), 'إعلان بانتظار موافقتك', pend.length ? '<em class="down">اضغط للمراجعة</em>' : '<em>مفيش حاجة مستنية</em>', 'pending'],
+      [fmt(pend.length), 'إعلان بانتظار مراجعتك', pend.length ? '<em class="down">اضغط للمراجعة</em>' : '<em>مفيش حاجة مستنية</em>', 'pending'],
       [fmt(live.length), 'إعلان منشور الآن', `<em>${fmt(newListings)} إعلان جديد · ${rlabel}</em>`, 'live'],
-      [fmt(paidB.length), 'حجز مدفوع · ' + rlabel, `<em>${fmt(bk.length - paidB.length)} ما كملوش الدفع</em>`, 'f:paid'],
+      [fmt(paidB.length), 'حجز مدفوع · ' + rlabel, `<em>${fmt(bk.length - paidB.length)} طلب لسه ما اندفعش</em>`, 'f:paid'],
       [decided.length ? fmt(Math.round(okB.length / decided.length * 100)) + '%' : '—', 'نسبة موافقة الملاك', `<em>${fmt(okB.length)} من ${fmt(decided.length)} اتحسم أمرهم</em>`, 'decided'],
       [fmt(revenue) + ' ر.س', 'الإيراد · ' + rlabel, delta(revenue, prevRevenue), 'revenue'],
-      [fmt(waiting.length), 'عميل دفع ومستني رد المؤجر', `<em>${fmt(all.filter((l) => l.step === 2).length)} تم حجزهم · ${fmt(all.filter((l) => l.step === 3).length)} مغلقة</em>`, 'stage:دفع العمولة'],
+      [fmt(waiting.length), 'وافق المؤجر ومستني دفع المستأجر', `<em>${fmt(all.filter((l) => l.step === 2).length)} تم حجزهم · ${fmt(all.filter((l) => l.step === 3).length)} مغلقة</em>`, 'stage:وافق المؤجر'],
     ];
     const al = [];
     if (pend.length) al.push(['hi', `${fmt(pend.length)} إعلان مستني موافقتك قبل ما يظهر للناس.`, '<button class="sm" data-tab="appr">راجعهم</button>']);
@@ -201,7 +204,7 @@
     <div class="kpis">${kpi.map((k) => `<button type="button" class="kpi clk" data-report="${esc(k[3])}" title="اضغط لعرض التقرير"><b>${k[0]}</b><span>${k[1]}</span>${k[2]}</button>`).join('')}</div>
     <div class="cgrid">
       <div class="panel wide"><h3>العملاء يوم بيوم</h3><p class="pp">حجوزات وطلبات سكن واستفسارات · ${rlabel} · حرّك الماوس على الرسم</p><div class="area" id="areaC"></div></div>
-      <div class="panel"><h3>رحلة الحجز</h3><p class="pp">من بداية الحجز لاستلام السكن · ${rlabel}</p>${bk.length ? funnel([['بدأوا الحجز', bk.length, 'f:started'], ['دفعوا العمولة', paidB.length, 'f:paid'], ['وافق المالك', okB.length, 'f:approved'], ['استلموا السكن', bk.filter((b) => b.status === 'moved_in').length, 'f:moved']]) : '<p class="small">مفيش حجوزات في الفترة دي.</p>'}</div>
+      <div class="panel"><h3>رحلة الحجز</h3><p class="pp">من بداية الحجز لاستلام السكن · ${rlabel}</p>${bk.length ? funnel([['طلبوا الحجز', bk.length, 'f:started'], ['وافق المالك', okB.length, 'f:approved'], ['دفعوا العمولة', paidB.length, 'f:paid'], ['استلموا السكن', bk.filter((b) => b.status === 'moved_in').length, 'f:moved']]) : '<p class="small">مفيش حجوزات في الفترة دي.</p>'}</div>
       <div class="panel"><h3>مراحل العملاء</h3><p class="pp">بتتحدّث لوحدها حسب اللي العميل والمؤجر عملوه</p>${donut(leadSt, all.length, 'عميل')}</div>
       <div class="panel"><h3>مصدر العملاء</h3><p class="pp">${rlabel}</p>${Object.keys(bySrc).length ? bars(Object.entries(bySrc).sort((a, b) => b[1] - a[1]), 'v', (r) => 'src:' + Object.keys(SRC).find((k) => SRC[k] === r[0])) : '<p class="small">لسه مفيش عملاء.</p>'}</div>
       <div class="panel"><h3>أوقات الطلبات</h3><p class="pp">أكتر الأيام والأوقات اللي الناس بتطلب فيها</p>${cur.length ? heat(cur.map((l) => l.at)) : '<p class="small">لسه مفيش بيانات.</p>'}</div>
@@ -240,8 +243,8 @@
       </div></div>`;
   const renderApprovals = () => {
     const p = pending(), rej = S.data.listings.filter((l) => l.status === 'rejected');
-    return `<div class="sh"><div><h2>طلبات النشر</h2><p>${S.data.review ? 'أي إعلان جديد من المالك بيستنى موافقتك هنا قبل ما يظهر للمستأجرين.' : 'المراجعة متوقفة (LISTING_REVIEW=false): الإعلانات بتتنشر على طول.'}</p></div></div>
-      <div class="appr">${p.length ? p.map((l) => listingCard(l, `<button class="ok sm" data-act="approve" data-id="${l.id}">موافقة ونشر</button><button class="warn sm" data-act="reject" data-id="${l.id}">رفض</button><button class="ghost sm" data-open-listing="${l.id}">كل التفاصيل</button>${!l.owner_verified ? `<button class="ghost sm" data-act="verify" data-id="${l.owner_id}" data-v="1">توثيق المالك</button>` : ''}`)).join('') : '<div class="panel empty">مفيش طلبات نشر جديدة 🎉</div>'}</div>
+    return `<div class="sh"><div><h2>طلبات النشر</h2><p>${S.data.review ? 'المالك بيدفع وقت رفع الإعلان، والإعلان المدفوع بيتنشر تلقائي. راجعه هنا: «اعتماد» يثبّته، و«رفض» ينزّله ويرجّع للمالك الرسوم.' : 'المراجعة متوقفة (LISTING_REVIEW=false): الإعلانات المدفوعة بتتنشر من غير مراجعة.'}</p></div></div>
+      <div class="appr">${p.length ? p.map((l) => listingCard(l, `${l.review_pending ? '<span class="st ok">منشور ومدفوع · مستني مراجعتك</span>' : ''}<button class="ok sm" data-act="approve" data-id="${l.id}">${l.review_pending ? 'اعتماد' : 'موافقة ونشر'}</button><button class="warn sm" data-act="reject" data-id="${l.id}">${l.review_pending ? 'رفض وإرجاع الرسوم' : 'رفض'}</button><button class="ghost sm" data-open-listing="${l.id}">كل التفاصيل</button>${!l.owner_verified ? `<button class="ghost sm" data-act="verify" data-id="${l.owner_id}" data-v="1">توثيق المالك</button>` : ''}`)).join('') : '<div class="panel empty">مفيش طلبات نشر جديدة 🎉</div>'}</div>
       ${rej.length ? `<div class="sh" style="margin-top:28px"><div><h2 style="font-size:20px">مرفوضة مؤخرًا</h2><p>لو المالك عدّلها وبعتها تاني هترجع لفوق.</p></div></div><div class="appr">${rej.map((l) => listingCard(l, `<button class="ok sm" data-act="approve" data-id="${l.id}">موافقة ونشر</button>`)).join('')}</div>` : ''}`;
   };
 
@@ -322,7 +325,7 @@
       body = `<div class="row" style="justify-content:space-between"><h2>${esc(l.title)}</h2><div class="row">${back}<button class="ghost sm" data-act="closeDrawer">إغلاق</button></div></div>
         ${l.cover ? `<div style="aspect-ratio:16/9;border-radius:14px;background:url('${esc(l.cover)}') center/cover"></div>` : ''}
         ${kv([['الحالة', st(LST, l.display_status), 1], ['المواصفات المطلوبة', [(l.traits || []).join('، '), l.age_from ? `العمر ${l.age_from}–${l.age_to}` : ''].filter(Boolean).join(' · ') || 'بدون'], ['ملاحظة المؤجر عن الشريك', l.partner_note || null], ['الباقة', l.want_featured ? `عرض الإعلان + مميّز (${fmt(S.data.fees ? S.data.fees.listing + S.data.fees.featured : 0)} ريال)` : 'عرض الإعلان فقط'], ['المالك', `${esc(l.owner_name || '')}${l.owner_verified ? ' ✓' : ''} · <span dir="ltr">${esc(l.owner_email || '')}</span>`, 1], ['المكان', `${l.district || ''}، ${l.city || ''}`], ['النوع', l.kind === 'apartment' ? `شقة كاملة · ${fmt(l.partners_needed)} شريك` : 'غرفة'], ['السعر', fmt(l.price) + ' ريال'], ['إجمالي الإيجار', l.total_rent ? fmt(l.total_rent) + ' ريال' : null], ['الغرف', l.rooms], ['أماكن متاحة', l.slots_left], ['الصور', fmt(l.photos)], ['الصفات المطلوبة', l.traits.join('، ')], ['عن السكن', l.about], ['مشاهدات', fmt(l.views)], ['تاريخ الإنشاء', dstr(l.created_at)], ['تاريخ الموافقة', l.approved_at ? dstr(l.approved_at) : null], ['المدة المدفوعة', period(l), 1], ['أقل مدة سكن', l.min_months ? fmt(l.min_months) + ' أشهر' : null], ['فيديو', l.video ? 'موجود' : null], ['سبب الرفض', l.reject_reason]])}
-        <div class="row">${['pending_review', 'rejected'].includes(l.status) ? `<button class="ok sm" data-act="approve" data-id="${l.id}">موافقة ونشر</button>` : ''}${l.status === 'pending_review' ? `<button class="warn sm" data-act="reject" data-id="${l.id}" data-from-drawer="1">رفض</button>` : ''}${l.status === 'active' ? `<a href="/listing/${l.id}" target="_blank" rel="noopener">فتح الإعلان</a>` : ''}</div>
+        <div class="row">${['pending_review', 'rejected'].includes(l.status) || l.review_pending ? `<button class="ok sm" data-act="approve" data-id="${l.id}">${l.review_pending ? 'اعتماد' : 'موافقة ونشر'}</button>` : ''}${l.status === 'pending_review' || l.review_pending ? `<button class="warn sm" data-act="reject" data-id="${l.id}" data-from-drawer="1">${l.review_pending ? 'رفض وإرجاع الرسوم' : 'رفض'}</button>` : ''}${l.status === 'active' ? `<a href="/listing/${l.id}" target="_blank" rel="noopener">فتح الإعلان</a>` : ''}</div>
         <h3 style="margin:8px 0 0">الحجوزات (${fmt(bs.length)})</h3>${bs.length ? bs.map((b) => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><a href="#" data-open-lead="${esc(b.key)}">${esc(b.name)}</a>${b.guest ? '<span class="src guest">بدون حساب</span>' : ''}${st(BST, b.status)}<span class="small">${dstr(b.created_at)}</span></div>`).join('') : '<p class="small">مفيش حجوزات.</p>'}
         <h3 style="margin:8px 0 0">الاستفسارات (${fmt(iq.length)})</h3>${iq.length ? iq.map((i) => `<div style="border-bottom:1px solid var(--line);padding:6px 0"><a href="#" data-open-lead="${esc(i.key)}">${esc(i.name || '')}</a> <span class="small">${dstr(i.created_at)}</span><div class="small">${esc(i.message)}</div></div>`).join('') : '<p class="small">مفيش استفسارات.</p>'}`;
     }

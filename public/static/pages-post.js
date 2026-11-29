@@ -195,12 +195,12 @@
         <button type="button" class="pkg feat ${st.feature ? 'on' : ''}" data-pkg="featured"><span class="radio"></span><span class="pkg-b"><span class="pkg-tag">${icon('star', 12, 'fill')} ظهور أكبر</span><b>عرض الإعلان + مميّز</b><span class="pkg-p">${fmt(META.fees.listing + META.fees.featured)} <small>ريال (${fmt(META.fees.listing)} للعرض + ${fmt(META.fees.featured)} للتمييز)</small></span>
           <ul><li>${icon('check', 13)}<span>كل مزايا باقة العرض</span></li>${RS.FEAT_ITEMS().map((t) => `<li>${icon('star', 13, 'fill')}<span>${t} — أول ${fmt(META.fees.featured_days)} أيام</span></li>`).join('')}</ul></span></button>
       </div></div>
-      <p class="fine">${META.review ? `ما تدفع شي الحين. نراجع الإعلان، وبعد الموافقة تدفع ${fmt(total())} ر.س وينتشر ${fmt(META.fees.listing_days)} يوم. تقدر تغيّر اختيارك وقت الدفع.` : `يظهر إعلانك ${fmt(META.fees.listing_days)} يوم بعد الدفع.`}</p>`}`; };
+      <p class="fine">${icon('lock', 14)} تدفع ${fmt(total())} ر.س الحين وينتشر إعلانك مباشرة لمدة ${fmt(META.fees.listing_days)} يوم. فريق المنصة يراجعه بعد النشر، ولو فيه مشكلة ونزّلناه ترجع لك الرسوم كاملة.</p>`}`; };
     const total = () => META.fees.listing + (st.feature ? META.fees.featured : 0);
 
     const Success = () => { const s = st.result.status; return `<main class="wrap post"><div class="success wide"><div class="ok-dot">${icon('check', 30)}</div>
       <h1>${s === 'active' ? (st.result.with_featured ? 'تم نشر إعلانك مميّزاً!' : 'تم نشر إعلانك!') : s === 'pending_review' ? 'إعلانك وصل للمراجعة' : s === 'awaiting_payment' ? 'باقي الدفع' : 'تم حفظ الإعلان كمسودة'}</h1>
-      <p>${s === 'pending_review' ? `بنراجعه ونبلّغك بإشعار. بعد الموافقة تدفع ${fmt(total())} ر.س${st.feature ? ' (العرض + المميّز)' : ''} من لوحة المالك وينتشر ${fmt(META.fees.listing_days)} يوم.` : s === 'active' ? 'إعلانك ظاهر الآن للمستأجرين. أول ما يحجز أحد يوصلك طلبه مع نسبة التطابق، وعندك ٤٨ ساعة توافق أو ترفض.' : s === 'awaiting_payment' ? `ادفع ${fmt(total())} ر.س وينتشر الإعلان.` : 'تقدر تنشره من لوحة المالك متى ما جهزت.'}</p>
+      <p>${s === 'active' ? `إعلانك ظاهر الآن للمستأجرين${st.result.with_featured ? ` ومميّز أول ${fmt(META.fees.featured_days)} أيام` : ''}. فريق المنصة يراجعه خلال وقت قصير. لما يوصلك طلب حجز أكّد إن الغرفة متاحة ووافق — بعدها المستأجر يدفع العمولة وتنفتح المحادثة بينكم.` : s === 'awaiting_payment' ? `باقي الدفع: ادفع ${fmt(total())} ر.س وينتشر إعلانك مباشرة.` : 'تقدر تنشره من لوحة المالك متى ما جهزت.'}</p>
       <div class="row">${s === 'awaiting_payment' ? `<button type="button" class="btn" data-pay-listing="${st.result.id}" data-featured="${st.feature ? 1 : 0}">ادفع ${fmt(total())} ريال وانشر</button>` : ''}<a class="btn ${s === 'awaiting_payment' ? 'ghost' : ''}" href="/dashboard/listings">لوحة المالك</a>${s === 'active' ? `<a class="btn ghost" href="/listing/${st.result.id}">عرض الإعلان</a>` : ''}</div></div></main>`; };
 
     const Summary = () => { const un = unit(); const rent = st.kind === 'room' ? +st.roomRent || (un && (un.rooms.find((x) => x.id === st.roomId) || {}).share) : +st.totalRent || (un && un.total_rent); return `<aside class="summary" id="post-summary"><span class="eyebrow">ملخص</span><h3>${st.kind === 'apartment' ? 'شقة كاملة مع شركاء' : 'غرفة في شقة'}</h3>
@@ -210,14 +210,14 @@
       ${st.kind === 'apartment' ? `<div class="sum-row"><span>الشركاء</span><b>${fmt(st.partners)}</b></div>` : ''}
       ${un ? `<div class="sum-row"><span>الصور</span><b>${fmt((un.photos || []).length)}${un.video ? ' + فيديو' : ''}</b></div>` : ''}
       ${st.step === 3 && !coveredBySub(need()) ? `<div class="sum-row"><span>الباقة</span><b>${st.feature ? 'العرض + مميّز' : 'عرض الإعلان'}</b></div>` : ''}
-      <div class="sum-total"><span>تدفع الآن</span><b>${META.review || coveredBySub(need()) ? '٠' : fmt(total())} ريال</b></div>${META.review && st.step === 3 && !coveredBySub(need()) ? `<p class="fine">بعد الموافقة: ${fmt(total())} ريال</p>` : ''}<p class="fine">بدون عمولة على الإيجار</p></aside>`; };
+      <div class="sum-total"><span>تدفع الآن</span><b>${coveredBySub(need()) ? '٠' : fmt(total())} ريال</b></div>${false ? `<p class="fine">بعد الموافقة: ${fmt(total())} ريال</p>` : ''}<p class="fine">بدون عمولة على الإيجار</p></aside>`; };
 
     const paint = () => {
       if (pickMap) { pickMap.remove(); pickMap = null; }
       if (st.step === 4) { mount(Nav('post') + Success() + Footer()); bindNav(); window.scrollTo(0, 0); return; }
       const saved = st.unitId && !st.pickExisting && st.step < 2 ? `<div class="alert info">${icon('check-circle', 18)}<span>تم حفظ الشقة. أي تعديل على بياناتها تسويه من لوحة المالك ← الوحدات والغرف.</span></div>` : '';
       const body = saved + [stepWhatWhere, stepDetails, stepMedia, stepPublish][st.step]();
-      const nextLabel = st.step === 3 ? (st.busy ? 'جارٍ الإرسال…' : coveredBySub(need()) ? 'انشر الإعلان' : META.review ? 'أرسل الإعلان للمراجعة' : `ادفع ${fmt(total())} ريال وانشر`) : st.step === 1 && !st.unitId ? (st.busy ? 'جارٍ الحفظ…' : 'احفظ وكمّل للصور') : 'التالي';
+      const nextLabel = st.step === 3 ? (st.busy ? 'جارٍ الإرسال…' : coveredBySub(need()) ? 'انشر الإعلان' : `ادفع ${fmt(total())} ريال وانشر`) : st.step === 1 && !st.unitId ? (st.busy ? 'جارٍ الحفظ…' : 'احفظ وكمّل للصور') : 'التالي';
       mount(Nav('post') + `
       <main class="wrap post" id="post-page">
         <div class="post-head"><div><span class="eyebrow">للملاك</span><h1>اعرض غرفتك أو شقتك</h1></div>${Prog(STEPS, st.step)}</div>

@@ -127,6 +127,19 @@
     if (rate) { const f = rate.closest('[data-review]'); f.dataset.rating = rate.dataset.rate; f.querySelectorAll('[data-rate]').forEach((b) => { const on = +b.dataset.rate <= +rate.dataset.rate; b.classList.toggle('on', on); b.setAttribute('aria-checked', String(+b.dataset.rate === +rate.dataset.rate)); }); return; }
     const mv = t.closest('[data-moved-in]');
     if (mv) { if (!confirm('تأكيد استلام السكن؟ بعدها تقدر تقيّم الطرف الآخر.')) return; mv.disabled = true; try { await post(`/api/bookings/${mv.dataset.movedIn}/moved-in`, {}); toast('تم تأكيد الاستلام — قيّم تجربتك', 'ok'); RS.render(); } catch (err) { toast(errMsg(err), 'err'); mv.disabled = false; } return; }
+    // tenant pays the commission after the owner approved — then the chat opens
+    const pb = t.closest('[data-pay-booking]');
+    if (pb) {
+      pb.disabled = true; const label = pb.textContent; pb.textContent = 'جارٍ الدفع…';
+      try {
+        const r = await confirmPayment(+pb.dataset.payBooking);
+        if (r && r.status === 'redirect') return;
+        if (r && r.booking_status === 'approved') { toast('تم الدفع — حجزك مؤكد والمحادثة مع المؤجر مفتوحة', 'ok'); return r.conversation_id ? go('/messages/' + r.conversation_id) : RS.render(); }
+        if (r && r.status === 'refunded') toast('الطلب ما عاد متاح — رجعنا لك المبلغ كامل', 'info');
+        RS.render();
+      } catch (err) { toast(errMsg(err), 'err'); pb.disabled = false; pb.textContent = label; }
+      return;
+    }
     const ew = t.closest('[data-edit-who]');
     if (ew) { let cur = {}; try { cur = JSON.parse(ew.dataset.who); } catch { } editWho(+ew.dataset.editWho, cur); return; }
     const pay = t.closest('[data-pay-listing]');
@@ -160,7 +173,7 @@
     'صور وفيديو وموقع على الخريطة',
     'تنبيه تلقائي للباحثين اللي طلبوا سكن بمواصفات إعلانك',
     'نرشّح إعلانك لطلبات السكن المناسبة عندنا',
-    'طلبات حجز جادّة — المستأجر يدفع العمولة قبل ما يوصلك الطلب',
+    'تقرر أنت قبل أي دفع — والمستأجر يدفع العمولة بعد موافقتك',
     'تقييمات وشارة «مضيف مميّز» ترفع ثقة المستأجر',
     'نص جاهز لمشاركة إعلانك على واتساب',
   ];
@@ -173,8 +186,8 @@
     return `<div class="pr-head"><h2>أسعار واضحة، مرة وحدة</h2><p>ما فيه أي نسبة من الإيجار. الإيجار كامل للمؤجر. الدفع بمدى أو Apple Pay أو STC Pay أو البطاقة الائتمانية.</p></div>
       <div class="pr-grid">
         ${card('', 'للمستأجر', 'ten', 'التصفّح وطلب الترشيح', '0', 'ريال', ['كل الغرف على الخريطة', 'طلب ترشيح سكن بمواصفاتك', 'حفظ الغرف اللي تعجبك'], `<a class="btn ghost block" href="/browse">تصفّح الغرف</a>`)}
-        ${card('dark pr-pkg', 'للمؤجر', 'own', 'باقة عرض الإعلان', String(f.listing), `ريال / ${f.listing_days} يوم`, PKG_ITEMS(), `${FeatAddon()}<a class="btn brand block" href="${u ? '/post/owner' : '/register?role=owner&next=/post/owner'}">اعرض غرفتك</a><small class="pr-note">تُدفع بعد مراجعة الإعلان والموافقة عليه</small>`)}
-        ${card('', 'للمستأجر', 'ten', 'عمولة الحجز', String(f.commission), 'ريال مرة وحدة', ['تأكيد طلب الحجز على الغرفة', `استرجاع كامل تلقائي لو المؤجر ما وافق خلال ${fmt(f.approvalHours)} ساعة`, 'الإيجار تدفعه للمؤجر وقت الاستلام'], `<a class="btn ink block" href="/browse">ابدأ البحث</a>`)}
+        ${card('dark pr-pkg', 'للمؤجر', 'own', 'باقة عرض الإعلان', String(f.listing), `ريال / ${f.listing_days} يوم`, PKG_ITEMS(), `${FeatAddon()}<a class="btn brand block" href="${u ? '/post/owner' : '/register?role=owner&next=/post/owner'}">اعرض غرفتك</a><small class="pr-note">تدفع وقت رفع الإعلان وينتشر مباشرة — ولو نزّلناه في المراجعة ترجع لك</small>`)}
+        ${card('', 'للمستأجر', 'ten', 'عمولة الحجز', String(f.commission), 'ريال مرة وحدة', ['طلب الحجز مجاني — تدفع بعد ما يأكد المؤجر إن الغرفة متاحة', 'بعد الدفع تنفتح المحادثة مع المؤجر وتتبادلون أرقام التواصل', 'الإيجار تدفعه للمؤجر وقت الاستلام'], `<a class="btn ink block" href="/browse">ابدأ البحث</a>`)}
       </div>`;
   };
   route('/plans', async () => {
@@ -207,7 +220,7 @@
     if (d.error) return show('تعذّر التأكد من الدفع', `${esc(d.error)}. لو انخصم المبلغ بيتأكد تلقائياً خلال دقائق.`, `<a class="btn" href="/pay/return?pid=${esc(pid)}${tapId ? '&tap_id=' + esc(tapId) : ''}">حاول مرة ثانية</a><a class="btn ghost" href="/">الرئيسية</a>`, 'soon');
     if (d.status !== 'paid') return show('ما تم الدفع', 'العملية ما اكتملت ولا انخصم شي. تقدر ترجع وتحاول مرة ثانية.', `<a class="btn" href="${esc(back)}">رجوع</a><a class="btn ghost" href="/">الرئيسية</a>`, 'soon');
     try { sessionStorage.removeItem('rs_pay_back'); } catch { }
-    if (d.kind === 'commission' && d.ref) { toast('تم الدفع — طلبك وصل للمؤجر', 'ok'); return go('/booking/' + encodeURIComponent(d.ref)); }
+    if (d.kind === 'commission' && d.ref) { toast('تم الدفع — حجزك مؤكد والمحادثة مع المؤجر مفتوحة', 'ok'); return go(d.conversation_id ? '/messages/' + d.conversation_id : '/booking/' + encodeURIComponent(d.ref)); }
     if (d.kind === 'listing' || d.kind === 'featured') { afterPayToast(d, d.kind); return go('/dashboard/listings'); }
     toast('تم الدفع', 'ok'); go(back.startsWith('/pay') ? '/' : back);
   });
