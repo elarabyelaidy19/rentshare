@@ -232,6 +232,7 @@ window.RS = (() => {
           ${host}
           ${u ? `<a class="nav-icon ${page === 'messages' ? 'on' : ''}" href="/messages" aria-label="الرسائل" title="الرسائل">${icon('message', 20)}<span class="badge-n hide" data-badge="msgs">0</span></a>
           <a class="nav-icon ${page === 'notifications' ? 'on' : ''}" href="/notifications" aria-label="الإشعارات" title="الإشعارات">${icon('bell', 20)}<span class="badge-n hide" data-badge="bell">0</span></a>` : ''}
+          <button type="button" class="lang-top" data-lang-toggle data-no-tr aria-label="${document.documentElement.lang === 'en' ? 'العربية' : 'English'}" title="${document.documentElement.lang === 'en' ? 'العربية' : 'English'}">${icon('globe', 18)}<span>${document.documentElement.lang === 'en' ? 'ع' : 'EN'}</span></button>
           <button type="button" class="menu-btn" id="user-menu-btn" aria-haspopup="menu" aria-expanded="false" aria-label="${u ? 'قائمة الحساب — ' + esc(u.name) : 'القائمة'}">${icon('menu', 16)}<span class="menu-av ${u ? 'in' : ''} ${u && u.gender === 'f' ? 'f' : ''}">${u ? esc(u.name[0]) : icon('user', 17)}</span><span class="menu-dot hide" data-badge="any"></span></button>
         </div>
       </div>
@@ -278,12 +279,11 @@ window.RS = (() => {
           + (u.role === 'tenant' ? a('/my/bookings', 'حجوزاتي', true) + a('/favorites', 'المفضلة', true) : a('/dashboard', 'لوحة المالك', true) + a('/post/owner', 'اعرض غرفة جديدة', true)),
         (u.role === 'admin' ? a('/admin', 'إدارة المنصة') : '') + (u.role === 'tenant' ? a('/my/requests', 'طلباتي') + a('/my/alerts', 'تنبيهات الغرف') : a('/plans', 'الأسعار') + a('/photography', 'خدمة التصوير', false, '<span class="soon-pill sm">قريباً</span>') + a('/favorites', 'المفضلة') + a('/my/alerts', 'تنبيهات الغرف')) + a('/profile', 'ملفي الشخصي'),
         a('/map', 'البحث على الخريطة') + (u.role === 'tenant' ? a('/requests/new', 'اطلب سكن') : '') + a('/trust', 'الثقة والأمان'),
-        `<a href="#" data-lang-toggle role="menuitem" data-no-tr><span>${document.documentElement.lang === 'en' ? 'العربية' : 'English'}</span></a><a href="#" id="logout-link" role="menuitem"><span>تسجيل الخروج</span></a>`,
+        `<a href="#" id="logout-link" role="menuitem"><span>تسجيل الخروج</span></a>`,
       ].filter(Boolean).join(sep) : [
         a('/login', 'تسجيل الدخول', true) + a('/register', 'إنشاء حساب'),
         a('/requests/new', 'اطلب سكن') + a('/post/owner', 'اعرض غرفتك') + a('/photography', 'خدمة التصوير', false, '<span class="soon-pill sm">قريباً</span>') + a('/plans', 'الأسعار'),
         a('/map', 'البحث على الخريطة') + a('/guides', 'الدليل') + a('/trust', 'الثقة والأمان'),
-        `<a href="#" data-lang-toggle role="menuitem" data-no-tr><span>${document.documentElement.lang === 'en' ? 'العربية' : 'English'}</span></a>`,
       ].join(sep);
       document.getElementById('site-nav').appendChild(m);
       btn.setAttribute('aria-expanded', 'true');
@@ -323,7 +323,7 @@ window.RS = (() => {
         </div>
         <div class="foot-bottom">
           <div class="foot-legal"><span>© ٢٠٢٦ شير رنت</span><span aria-hidden="true">·</span><a href="/terms">الشروط</a><span aria-hidden="true">·</span><a href="/privacy">الخصوصية</a><span aria-hidden="true">·</span><span>بيانات الخرائط © OpenStreetMap</span></div>
-          <div class="foot-loc"><button type="button" class="lang-btn" data-lang-toggle data-no-tr>${icon('globe', 16)} ${document.documentElement.lang === 'en' ? 'العربية' : 'English'}</button><span>ر.س SAR</span></div>
+          <div class="foot-loc"><span>ر.س SAR</span></div>
         </div>
       </div>
     </footer>`;

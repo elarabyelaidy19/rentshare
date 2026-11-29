@@ -45,7 +45,9 @@
     if (!window.L) { $('map').innerHTML = '<div class="loading">تعذّر تحميل مكتبة الخريطة — تحقق من الاتصال.</div>'; return; }
     const map = L.map('map', { zoomControl: true }).setView(CITY_CENTER[st.city] || CITY_CENTER['الرياض'], 11);
     RS.baseMap(map);
-    const markers = L.layerGroup().addTo(map), metroLayer = L.layerGroup().addTo(map);
+    // nearby listings group into a circle with their count (featured ones always stay visible on their own)
+    const markers = (L.markerClusterGroup ? L.markerClusterGroup({ showCoverageOnHover: false, maxClusterRadius: 48, spiderfyOnMaxZoom: true, iconCreateFunction: (c) => L.divIcon({ className: '', html: `<div class="cluster-marker">${fmt(c.getChildCount())}</div>`, iconSize: [42, 42], iconAnchor: [21, 21] }) }) : L.layerGroup()).addTo(map);
+    const featLayer = L.layerGroup().addTo(map), metroLayer = L.layerGroup().addTo(map);
     let originMarker = null, radiusCircle = null;
     const priceIcon = (l, on) => L.divIcon({ className: '', html: `<div class="price-marker ${l.kind === 'apartment' ? 'apt' : ''} ${on ? 'on' : ''} ${l.featured ? 'feat' : ''}">${l.featured ? '★ ' : ''}${l.price_from ? 'من ' : ''}${fmt(l.price)}</div>`, iconSize: [0, 0], iconAnchor: [0, 0] });
 
@@ -115,9 +117,9 @@
       $('m-title').textContent = st.loading ? 'جارٍ التحميل…' : `${fmt(st.listings.length)} إعلان ${st.g === 'f' ? 'للبنات' : 'للشباب'} في ${st.city}${st.near ? ` قرب ${st.near.label}` : ''}`;
       $('m-results').innerHTML = st.loading ? '<div class="skel" style="height:80px"></div><div class="skel" style="height:80px"></div>' : (st.listings.length ? st.listings.map(card).join('') + (noGeo ? `<p class="src">${fmt(noGeo)} إعلان بدون موقع محدّد لا يظهر على الخريطة</p>` : '') : `<div class="empty" style="padding:28px"><h3 style="font-size:17px">لا توجد إعلانات هنا</h3><p>وسّع النطاق أو غيّر الفلاتر.</p></div>`);
       $('m-results').querySelectorAll('.map-card').forEach((c) => { c.addEventListener('mouseenter', () => highlight(+c.dataset.id)); });
-      markers.clearLayers();
+      markers.clearLayers(); featLayer.clearLayers();
       withGeo.forEach((l) => {
-        const m = L.marker([l.lat, l.lng], { icon: priceIcon(l, st.selected === l.id), riseOnHover: true }).addTo(markers);
+        const m = L.marker([l.lat, l.lng], { icon: priceIcon(l, st.selected === l.id), riseOnHover: true, zIndexOffset: l.featured ? 500 : 0 }).addTo(l.featured ? featLayer : markers);
         const t = st.travel[l.id];
         m.bindPopup(`<div class="mpop">${l.cover ? `<img src="${esc(l.cover)}" alt="">` : ''}<b class="mpop-price">${l.price_from ? 'من ' : ''}${fmt(l.price)} ر.س</b> <span class="muted">/ شهر${l.kind === 'apartment' ? ' للفرد' : ''}</span><br><b>${l.kind === 'apartment' ? esc(l.unit_title) : esc(l.room)}</b><br><span class="muted">${esc(l.area)}${l.kind === 'apartment' ? ` · ${fmt(l.bedrooms)} غرف · ${fmt(l.slots_left)} أماكن` : ''}</span>${t ? `<br><span class="travel">${icon(st.mode === 'foot' ? 'walk' : 'car', 14)} ${fmt(t.minutes)} دقيقة</span>` : ''}${l.verified ? '<br><span class="vbadge" style="margin-top:6px">مؤجر موثّق</span>' : ''}<a class="btn sm" href="/listing/${l.id}">عرض الإعلان</a></div>`);
         m.on('click', () => { st.selected = l.id; paintResults(); const el = $('m-results').querySelector(`[data-id="${l.id}"]`); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); m.openPopup(); });
@@ -127,7 +129,7 @@
       if (!st.loading && withGeo.length && !st._fitted) { const b = L.latLngBounds(withGeo.map((l) => [l.lat, l.lng])); if (st.near) b.extend([st.near.lat, st.near.lng]); map.fitBounds(b.pad(0.2), { maxZoom: 14 }); st._fitted = true; }
       else if (!st.loading && !withGeo.length && st.near) map.setView([st.near.lat, st.near.lng], 13);
     };
-    const highlight = (id) => { st.selected = id; markers.eachLayer((m) => { const l = st.listings.find((x) => x.id === m._rsId); if (l) m.setIcon(priceIcon(l, l.id === id)); }); $('m-results').querySelectorAll('.map-card').forEach((c) => c.classList.toggle('on', +c.dataset.id === id)); };
+    const highlight = (id) => { st.selected = id; [markers, featLayer].forEach((g) => g.eachLayer((m) => { const l = st.listings.find((x) => x.id === m._rsId); if (l) m.setIcon(priceIcon(l, l.id === id)); })); $('m-results').querySelectorAll('.map-card').forEach((c) => c.classList.toggle('on', +c.dataset.id === id)); };
 
     let seq = 0;
     const load = async () => {

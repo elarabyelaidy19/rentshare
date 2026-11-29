@@ -55,6 +55,36 @@
     setTimeout(() => pickMap.invalidateSize(), 50);
   };
 
+  // ---- "got a written ad?" — read a pasted WhatsApp/Haraj ad locally and fill what we can ----
+  const AR_D = '٠١٢٣٤٥٦٧٨٩';
+  const WORD_N = { 'غرفتين': 2, 'ثلاث': 3, 'ثلاثة': 3, 'اربع': 4, 'أربع': 4, 'اربعة': 4, 'أربعة': 4, 'خمس': 5, 'خمسة': 5, 'ست': 6, 'ستة': 6 };
+  const parseAd = (raw) => {
+    const t = String(raw || '').replace(/[٠-٩]/g, (d) => AR_D.indexOf(d)).replace(/(\d),(\d{3})/g, '$1$2').replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه');
+    const has = (re) => re.test(t);
+    const out = {};
+    if (has(/شقه\s*(كامله)?\s*.{0,20}(شركاء|شريك|مشاركه)|ابحث عن (شركاء|شريك)|شركاء/)) out.kind = 'apartment'; else if (has(/غرفه|غرف للايجار|سرير/)) out.kind = 'room';
+    if (has(/بنات|طالبات|موظفات|نساء|للبنات/)) out.g = 'f'; else if (has(/شباب|عزاب|رجال|موظفين|للشباب/)) out.g = 'm';
+    const city = META.cities.find((c) => t.includes(c.replace(/[إأآ]/g, 'ا').replace(/ة/g, 'ه')) || (c === 'مكة' && t.includes('مكه')));
+    if (city) out.city = city;
+    const dm = /حي\s+(ال[\u0621-\u064A]{2,}|[\u0621-\u064A]{3,})/.exec(String(raw || ''));
+    if (dm) out.district = dm[1];
+    const yearly = has(/سنوي|سنويا|بالسنه|في السنه/);
+    let m = /(\d{3,6})\s*(?:ريال|ر\.?\s?س|sar|﷼)/i.exec(t) || /(?:ايجار|الايجار|السعر|سعر|المبلغ)[^\d]{0,20}(\d{3,6})/.exec(t);
+    if (m) { let n = +m[1]; if (yearly && n > 6000) n = Math.round(n / 12); if (n >= 300 && n <= 30000) out.rent = n; }
+    if (has(/ماستر/)) out.roomType = 'غرفة ماستر'; else if (has(/سرير|غرفه مشتركه/)) out.roomType = 'سرير في غرفة مشتركة'; else if (out.kind === 'room') out.roomType = 'غرفة مفردة';
+    if (has(/حمام\s*خاص|دوره\s*مياه\s*خاصه|دورة مياه خاصة/)) out.privateBath = true;
+    m = /(\d{1,2})\s*غرف/.exec(t); if (m && +m[1] >= 1 && +m[1] <= 12) out.rooms = +m[1];
+    else { const w = Object.keys(WORD_N).find((k) => new RegExp('(^|\\s)' + k + '\\s+غرف').test(t) || (k === 'غرفتين' && t.includes(k))); if (w) out.rooms = WORD_N[w]; }
+    const AM = [['مكيف', /مكيف|تكييف|مكيفات/], ['حمام خاص', /حمام\s*خاص/], ['مطبخ مشترك', /مطبخ/], ['غسالة', /غساله/], ['إنترنت', /انترنت|واي\s?فاي|wifi|فايبر/i], ['موقف سيارة', /موقف|مواقف/], ['مفروشة', /مفروش|مؤثث|موثث/], ['قريبة من المترو', /مترو/]];
+    out.am = AM.filter(([, re]) => re.test(t)).map(([n]) => n);
+    if (has(/شامل|يشمل|مع الفواتير|شامله/)) out.bills = [['الكهرباء', /كهرب/], ['الماء', /الماء|المويه|مياه/], ['الإنترنت', /انترنت|واي\s?فاي|wifi/i], ['الغاز', /غاز/]].filter(([, re]) => re.test(t)).map(([n]) => n);
+    m = /(?:اقل\s*مده|لا يقل عن|حد ادنى)[^\d]{0,10}(\d{1,2})\s*(?:شهر|اشهر|شهور)/.exec(t); if (m) out.minMonths = +m[1]; else if (has(/عقد\s*سنوي|اقل\s*مده\s*سنه/)) out.minMonths = 12;
+    // description without phone numbers, links or "message me on WhatsApp"
+    const about = String(raw || '').replace(/(?:\+?\s?966|00966|0)?\s?5(?:[\s-]?[\d٠-٩]){8}|[\d٠-٩](?:[\s-]?[\d٠-٩]){6,}/g, '').replace(/https?:\/\/\S+/g, '').replace(/(?:للتواصل|تواصل|واتس\S*|whats\S*|اتصل|جوال)[^،.\n]*/gi, '').replace(/[\s،.]+$/, '').replace(/\n{3,}/g, '\n\n').trim();
+    if (about.length >= 20) out.about = about.slice(0, 900);
+    return out;
+  };
+
   route('/post', () => go('/post/owner'));
   route('/post/:role', async (r) => {
     if (r.role === 'seeker') return go('/browse');
@@ -92,6 +122,9 @@
 
     const stepWhatWhere = () => `
       ${dash.units.length ? `<div class="existing-row">${icon('building', 18)}<span>عندك ${fmt(dash.units.length)} ${dash.units.length === 1 ? 'شقة مضافة' : 'شقق مضافة'} من قبل؟</span><button type="button" class="link" data-existing>انشر منها</button></div>` : ''}
+      ${!st.unitId ? `<details class="more paste" ${st.pasteOpen ? 'open' : ''} data-paste><summary>${icon('sparkles', 16)} عندك إعلان مكتوب؟ <span class="muted">الصقه ونعبّي البيانات عنك</span></summary>
+        <textarea id="paste-ad" rows="5" placeholder="الصق نص إعلانك من الواتساب أو حراج… مثال: غرفة ماستر للشباب في حي الملقا بالرياض، 1800 ريال شهرياً شامل الكهرباء والانترنت، مكيفة ومفروشة"></textarea>
+        <button type="button" class="btn sm" data-parse>${icon('sparkles', 16)}عبّي البيانات</button></details>` : ''}
       <h2>وش تعرض؟</h2>
       <div class="kind-grid">${Choice('data-kind', 'room', st.kind === 'room', 'غرفة في شقة', 'غرفة وحدة، وباقي الشقة مسكون', 'bed')}${Choice('data-kind', 'apartment', st.kind === 'apartment', 'شقة كاملة مع شركاء', 'تدوّر شركاء يتقاسمون الشقة', 'building')}</div>
       <div class="fld"><label>القسم</label><div class="seg" data-seg="g"><button type="button" data-v="m" class="${st.g === 'm' ? 'on' : ''}">شباب</button><button type="button" data-v="f" class="${st.g === 'f' ? 'on' : ''}">بنات</button></div></div>
@@ -229,6 +262,26 @@
       const sd = document.getElementById('save-draft'); if (sd) sd.addEventListener('click', () => submit(false));
       form.addEventListener('click', (e) => {
         const t = e.target;
+        if (t.closest('[data-parse]')) {
+          const txt = (document.getElementById('paste-ad') || {}).value || '';
+          if (txt.trim().length < 10) return toast('الصق نص الإعلان أول', 'err');
+          readFields(); const r = parseAd(txt); const got = [];
+          if (r.kind) { st.kind = r.kind; got.push(r.kind === 'apartment' ? 'شقة مع شركاء' : 'غرفة'); }
+          if (r.g) { st.g = r.g; got.push(r.g === 'f' ? 'بنات' : 'شباب'); }
+          if (r.city) { st.city = r.city; got.push(r.city); }
+          if (r.district) { st.district = r.district; got.push('حي ' + r.district); }
+          if (r.rent) { if (st.kind === 'apartment') st.totalRent = String(r.rent); else st.roomRent = String(r.rent); got.push(fmt(r.rent) + ' ر.س'); }
+          if (r.roomType) st.roomType = r.roomType;
+          if (r.privateBath) st.privateBath = true;
+          if (r.rooms) { if (st.kind === 'apartment') { st.bedrooms = r.rooms; st.partners = r.rooms; } else st.flatRooms = r.rooms; got.push(fmt(r.rooms) + ' غرف'); }
+          if (r.am && r.am.length) { st.am = [...new Set([...st.am, ...r.am])]; got.push(fmt(r.am.length) + ' مميزات'); }
+          if (r.bills && r.bills.length) { st.bills = r.bills; st.prefs = true; got.push('الفواتير'); }
+          if (r.minMonths) { st.minMonths = String(r.minMonths); st.prefs = true; }
+          if (r.about) { st.about = r.about; st.more = true; got.push('الوصف'); }
+          st.pasteOpen = false;
+          toast(got.length ? `عبّينا: ${got.join('، ')} — راجعها قبل ما تكمّل` : 'ما قدرنا نقرأ تفاصيل من النص — عبّيها يدوي', got.length ? 'ok' : 'err');
+          paint(); return;
+        }
         if (t.closest('[data-existing]')) { st.pickExisting = true; st.unitId = dash.units[0].id; st.step = 3; const a = unit().rooms.find((x) => x.status === 'available'); st.roomId = a ? a.id : null; paint(); return; }
         if (t.closest('[data-clear-pin]')) { st.lat = null; st.lng = null; st.geoLabel = ''; paint(); return; }
         const kd = t.closest('[data-kind]'); if (kd) { readFields(); st.kind = kd.dataset.kind; if (st.kind === 'apartment') { st.partners = st.bedrooms; } paint(); return; }
@@ -242,7 +295,7 @@
         if (t.closest('[data-feature]')) { st.feature = !st.feature; paint(); return; }
         if (t.closest('[data-nav="prev"]')) { readFields(); st.step = st.pickExisting && st.step === 3 ? 0 : st.step - 1; if (st.step === 0) st.pickExisting = false; paint(); }
       });
-      form.addEventListener('toggle', (e) => { if (e.target.matches('[data-more]')) st.more = e.target.open; if (e.target.matches('[data-prefs]')) st.prefs = e.target.open; }, true);
+      form.addEventListener('toggle', (e) => { if (e.target.matches('[data-paste]')) st.pasteOpen = e.target.open; if (e.target.matches('[data-more]')) st.more = e.target.open; if (e.target.matches('[data-prefs]')) st.prefs = e.target.open; }, true);
       form.addEventListener('change', (e) => {
         const t = e.target;
         if (t.dataset.t) { st[t.dataset.t] = t.checked; readFields(); if (t.dataset.t === 'ownerLives') { st.partners = Math.max(1, st.bedrooms - (st.ownerLives ? 1 : 0)); } paint(); return; }
@@ -277,4 +330,5 @@
   });
 
   RS.VideoBox = VideoBox;
+  RS.parseAd = parseAd;
 })();
