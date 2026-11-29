@@ -630,8 +630,6 @@
       <div id="login-err"></div>
       <button class="btn brand block lg" type="submit">دخول</button>
       <p class="muted" style="text-align:center">ما عندك حساب؟ <a href="/register${r.q.get('next') ? '?next=' + encodeURIComponent(r.q.get('next')) : ''}">أنشئ حساباً</a></p>
-      <div class="or-sep">أو جرّب حساباً تجريبياً</div>
-      <div class="alert info">حسابات تجريبية: مالك <b dir="ltr">khalid@demo.sa / Owner123!</b> · مستأجر <b dir="ltr">ahmed@demo.sa / Tenant123!</b> · مدير <b dir="ltr">admin@rentshare.sa / Admin123!</b></div>
     </form></main>` + Footer()); bindNav();
     const f = document.getElementById('login-form');
     f.addEventListener('submit', async (e) => {
@@ -665,7 +663,7 @@
       f.addEventListener('submit', async (e) => {
         e.preventDefault(); if (!requireFields(['name', 'email', 'password'], 'reg-form')) return;
         const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'جارٍ الإنشاء…';
-        try { const { user: u } = await post('/api/auth/register', { name: f.elements.name.value, email: f.elements.email.value, password: f.elements.password.value, role: st.role, gender: st.gender, age: f.elements.age ? Number(f.elements.age.value) || undefined : undefined, job: f.elements.job ? f.elements.job.value : undefined, accept_terms: true, ref: r.q.get('ref') || undefined }); setUser(u); toast('تم إنشاء حسابك', 'ok'); go(r.q.get('next') || (u.role === 'owner' ? '/plans?welcome=1' : '/')); }
+        try { const { user: u } = await post('/api/auth/register', { name: f.elements.name.value, email: f.elements.email.value, password: f.elements.password.value, role: st.role, gender: st.gender, age: f.elements.age ? Number(f.elements.age.value) || undefined : undefined, job: f.elements.job ? f.elements.job.value : undefined, accept_terms: true, ref: r.q.get('ref') || undefined }); setUser(u); toast('تم إنشاء حسابك', 'ok'); const nx = r.q.get('next') || (u.role === 'owner' ? '/plans?welcome=1' : '/'); go(META.mail_enabled ? '/verify?next=' + encodeURIComponent(nx) : nx); }
         catch (err) { document.getElementById('reg-err').innerHTML = `<div class="alert err">${icon('alert', 18)}<span>${esc(errMsg(err))}</span></div>`; btn.disabled = false; btn.textContent = 'إنشاء الحساب'; }
       });
     };

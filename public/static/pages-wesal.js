@@ -2,7 +2,7 @@
    reviews, recently viewed, "alert me to new rooms", WhatsApp sharing, photography "coming soon". */
 (() => {
   'use strict';
-  const { fmt, esc, icon, fmtDate, fmtDT, api, post, META, user, toast, errMsg, route, go, mount, loadingPage, requireLogin, Nav, bindNav, Footer, PayMethods, confirmPayment } = RS;
+  const { setUser, fmt, esc, icon, fmtDate, fmtDT, api, post, META, user, toast, errMsg, route, go, mount, loadingPage, requireLogin, Nav, bindNav, Footer, PayMethods, confirmPayment } = RS;
   const F = () => META.fees || {};
 
   // ---------- small shared bits ----------
@@ -205,6 +205,49 @@
   });
 
   // ---------- back from Tap's payment page ----------
+  // ---------- email verification: a 6-digit code ----------
+  route('/verify', async (r) => {
+    if (!requireLogin()) return;
+    const u = user(); const next = r.q.get('next') || '/';
+    const safeNext = /^\/(?!\/)/.test(next) ? next : '/';
+    if (u.email_verified_at || !META.mail_enabled) return go(safeNext);
+    const st = { wait: 0, busy: false, msg: '' };
+    let timer = null;
+    const paint = () => {
+      mount(Nav('') + `<main class="wrap post slim" id="verify-page"><form class="form auth-card" id="verify-form" novalidate>
+        <div class="ok-dot soft">${icon('mail', 28)}</div>
+        <h1>أكّد بريدك الإلكتروني</h1>
+        <p class="muted">أرسلنا كود من ٦ أرقام إلى <b dir="ltr">${esc(u.email)}</b>. تأكيد البريد يحمي حسابك، ومطلوب قبل ما ترسل طلب حجز أو تنشر إعلان.</p>
+        <div class="fld"><label for="v-code">الكود</label><input id="v-code" name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" class="otp" placeholder="••••••" required></div>
+        <div id="v-msg">${st.msg}</div>
+        <button class="btn brand block lg" type="submit" ${st.busy ? 'disabled' : ''}>${st.busy ? 'جارٍ التأكيد…' : 'تأكيد'}</button>
+        <p class="muted" style="text-align:center">ما وصلك؟ شيّك على البريد غير المرغوب (Spam) أو <button type="button" class="link" id="v-resend" ${st.wait ? 'disabled' : ''}>${st.wait ? `أعد الإرسال بعد ${fmt(st.wait)} ث` : 'أعد إرسال الكود'}</button></p>
+        <p style="text-align:center"><a class="link sm" href="${esc(safeNext)}">لاحقاً</a></p>
+      </form></main>` + Footer()); bindNav();
+      const f = document.getElementById('verify-form'), inp = document.getElementById('v-code');
+      inp.focus();
+      inp.addEventListener('input', () => { inp.value = inp.value.replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '').slice(0, 6); if (inp.value.length === 6) f.requestSubmit(); });
+      document.getElementById('v-resend').addEventListener('click', () => sendCode(true));
+      f.addEventListener('submit', async (e) => {
+        e.preventDefault(); if (st.busy) return; const code = inp.value;
+        if (code.length !== 6) { st.msg = `<div class="alert err">${icon('alert', 18)}<span>اكتب الكود كامل (٦ أرقام)</span></div>`; return paint(); }
+        st.busy = true; paint();
+        try {
+          await post('/api/auth/email/verify', { code });
+          const me = await api('/api/auth/me'); setUser(me.user);
+          clearInterval(timer); toast('تم تأكيد بريدك ✓', 'ok'); go(safeNext);
+        } catch (err) { st.busy = false; st.msg = `<div class="alert err">${icon('alert', 18)}<span>${esc(errMsg(err))}</span></div>`; paint(); }
+      });
+    };
+    const tick = () => { clearInterval(timer); timer = setInterval(() => { if (location.pathname !== '/verify') return clearInterval(timer); st.wait = Math.max(0, st.wait - 1); const b = document.getElementById('v-resend'); if (b) { b.disabled = !!st.wait; b.textContent = st.wait ? `أعد الإرسال بعد ${fmt(st.wait)} ث` : 'أعد إرسال الكود'; } if (!st.wait) clearInterval(timer); }, 1000); };
+    const sendCode = async (manual) => {
+      try { await post('/api/auth/email/send-code', {}); st.wait = 60; if (manual) toast('أرسلنا كود جديد', 'ok'); }
+      catch (err) { st.wait = (err.data && err.data.wait) || 0; if (manual || err.status !== 429) toast(errMsg(err), 'err'); }
+      paint(); if (st.wait) tick();
+    };
+    paint(); sendCode(false);
+  });
+
   route('/pay/return', async (r) => {
     const pid = r.q.get('pid'), tapId = r.q.get('tap_id') || r.q.get('id');
     const show = (title, body, actions, cls = '') => { mount(Nav('') + `<main class="wrap post" id="pay-return"><div class="success"><div class="ok-dot ${cls}">${icon(cls ? 'alert' : 'check', 30)}</div><h1>${title}</h1><p>${body}</p><div class="row">${actions}</div></div></main>` + Footer()); bindNav(); };

@@ -16,20 +16,15 @@ Node 18+ required. No `npm install` needed.
 
 ## Demo accounts
 
-| Role   | Email                | Password    |
-|--------|----------------------|-------------|
-| Admin  | admin@rentshare.sa   | Admin123!   |
-| Owner  | khalid@demo.sa       | Owner123!   |
-| Tenant | ahmed@demo.sa        | Tenant123!  |
-
-Other owners (`abdullah`, `noura`, `faisal`, `reem`, `sultan`, `lama`, `haya` `@demo.sa`) use `Owner123!`.
+The seed data has demo listings owned by `@demo.sa` accounts. Their logins are locked on every start (random passwords) and the seed admin account gets a random password unless `ADMIN_PASSWORD` is set. For a local demo only, start with `ALLOW_DEMO_ACCOUNTS=true` to keep the seed passwords.
 
 ## Production
 
 Deployed on Cranl from this repo (Dockerfile build). Environment (see `.env.example`):
 
-- `ADMIN_PASSWORD` — replaces the seed admin password on every boot.
-- `LOCK_DEMO_ACCOUNTS=true` — gives every `@demo.sa` account a random password and ends its sessions, so the demo logins above do not work in production; their listings stay visible.
+- `ADMIN_PASSWORD` — the site admin account's password (without it the account gets a random one on every boot).
+- Demo accounts (`@demo.sa`) are always locked; `ALLOW_DEMO_ACCOUNTS=true` keeps them usable for a local demo only.
+- `RESEND_API_KEY`, `MAIL_FROM`, `SITE_URL` — real email through Resend: 6-digit email verification (required before booking or publishing once set) and booking/listing notification emails. Without the key, emails stay queued and verification is off.
 - `DATA_DIR=/data` — `db.json` and uploads, on a persistent volume. Run a single instance only (JSON-file database).
 - Health check: `GET /healthz`.
 

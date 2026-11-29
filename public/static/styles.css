@@ -1474,3 +1474,9 @@ details.paste textarea{width:100%;border:1px solid #cfe7e2;border-radius:var(--r
 .flow-note svg{flex:none;margin-top:3px}
 .alert.ok{background:#e9f7ef;border-color:#a8dcbc;color:#0f5a32}
 @media(max-width:560px){.pay-now .btn{width:100%}}
+/* ---------- email verification ---------- */
+.auth-card{max-width:440px;margin:28px auto;text-align:center;display:grid;gap:14px}
+.auth-card .fld{text-align:start}
+.ok-dot.soft{background:#e8f6f2;color:#0b766c}
+input.otp{font-size:28px;letter-spacing:12px;text-align:center;font-variant-numeric:tabular-nums;padding:12px}
+.ok-txt{color:#0e7c3a;display:inline-flex;gap:4px;align-items:center;font-weight:600}
