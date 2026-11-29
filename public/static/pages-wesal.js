@@ -33,30 +33,34 @@
   };
 
   // ---------- pay for a listing (30 days) or for featuring it (7 days) ----------
-  const payFor = (listingId, kind = 'listing') => new Promise((resolve) => {
-    const amount = kind === 'featured' ? F().featured : F().listing;
-    const days = kind === 'featured' ? F().featured_days : F().listing_days;
-    const st = { pay: 'mada', busy: false };
+  const payFor = (listingId, kind = 'listing', opts = {}) => new Promise((resolve) => {
+    kind = 'listing';
+    const days = F().listing_days;
+    const st = { pay: 'mada', busy: false, feat: !!opts.featured };
+    const total = () => F().listing + (st.feat ? F().featured : 0);
     const box = document.createElement('div'); box.className = 'pay-ov'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
     const close = (v) => { box.remove(); document.removeEventListener('keydown', esc_); resolve(v); };
     const esc_ = (e) => { if (e.key === 'Escape' && !st.busy) close(null); };
     const paint = () => {
       box.innerHTML = `<form class="pay-card" novalidate>
-        <div class="pay-top"><b>${kind === 'featured' ? 'ميّز إعلانك' : 'انشر إعلانك'}</b><button type="button" class="icon-btn" data-x aria-label="إغلاق">${icon('x', 16)}</button></div>
-        <p class="muted">${kind === 'featured' ? `يظهر إعلانك أول نتائج البحث وفي الصفحة الرئيسية لمدة ${fmt(days)} أيام.` : `يظهر إعلانك للمستأجرين لمدة ${fmt(days)} يوم من وقت الدفع.`}</p>
+        <div class="pay-top"><b>باقة عرض الإعلان</b><button type="button" class="icon-btn" data-x aria-label="إغلاق">${icon('x', 16)}</button></div>
+        <p class="muted">يظهر إعلانك للمستأجرين لمدة ${fmt(days)} يوم من وقت الدفع.</p>
+        <div class="sum-row"><span>باقة عرض الإعلان (${fmt(days)} يوم)</span><b>${fmt(F().listing)} ريال</b></div>
+        <button type="button" class="addon ${st.feat ? 'on' : ''}" data-feat-toggle><span class="chk">${st.feat ? icon('check', 14) : ''}</span><span class="addon-t"><b>${icon('star', 13, 'fill')} أضف الإعلان المميّز</b><small>${FEAT_ITEMS().join(' · ')} — أول ${fmt(F().featured_days)} أيام</small></span><span class="addon-p">+${fmt(F().featured)} ر.س</span></button>
         ${PayMethods(st.pay)}
-        <div class="sum-total"><span>الإجمالي</span><b>${fmt(amount)} ريال</b></div>
-        <button type="submit" class="btn brand block" ${st.busy ? 'disabled' : ''}>${st.busy ? 'جارٍ الدفع…' : `ادفع ${fmt(amount)} ريال`}</button></form>`;
+        <div class="sum-total"><span>الإجمالي</span><b>${fmt(total())} ريال</b></div>
+        <button type="submit" class="btn brand block" ${st.busy ? 'disabled' : ''}>${st.busy ? 'جارٍ الدفع…' : `ادفع ${fmt(total())} ريال`}</button></form>`;
     };
     paint(); document.body.appendChild(box); document.addEventListener('keydown', esc_);
     box.addEventListener('click', (e) => {
       if (e.target === box || e.target.closest('[data-x]')) { if (!st.busy) close(null); return; }
+      if (e.target.closest('[data-feat-toggle]') && !st.busy) { st.feat = !st.feat; paint(); return; }
       const pm = e.target.closest('[data-pay]'); if (pm) { st.pay = pm.dataset.pay; paint(); }
     });
     box.addEventListener('submit', async (e) => {
       e.preventDefault(); if (st.busy) return; st.busy = true; paint();
       try {
-        const p = await post(`/api/owner/listings/${listingId}/pay`, { kind, method: st.pay });
+        const p = await post(`/api/owner/listings/${listingId}/pay`, { kind, featured: st.feat, method: st.pay });
         if (p.covered) { toast('مشمول في اشتراكك الحالي', 'ok'); return close(p); }
         const r = await confirmPayment(p.payment_id);
         close(r);
@@ -65,8 +69,7 @@
   });
   const afterPayToast = (r, kind) => {
     if (!r) return;
-    if (kind === 'featured') toast(`صار إعلانك مميّزاً لمدة ${fmt(F().featured_days)} أيام`, 'ok');
-    else toast(r.listing_status === 'pending_review' ? 'تم الدفع — إعلانك عند الإدارة للمراجعة' : 'تم الدفع — إعلانك منشور', 'ok');
+    toast(r.listing_status === 'pending_review' ? 'تم الدفع — إعلانك عند الإدارة للمراجعة' : r.with_featured ? `تم الدفع — إعلانك منشور ومميّز أول ${fmt(F().featured_days)} أيام` : 'تم الدفع — إعلانك منشور', 'ok');
   };
 
   // ---------- reviews ----------
@@ -98,7 +101,7 @@
     const mv = t.closest('[data-moved-in]');
     if (mv) { if (!confirm('تأكيد استلام السكن؟ بعدها تقدر تقيّم الطرف الآخر.')) return; mv.disabled = true; try { await post(`/api/bookings/${mv.dataset.movedIn}/moved-in`, {}); toast('تم تأكيد الاستلام — قيّم تجربتك', 'ok'); RS.render(); } catch (err) { toast(errMsg(err), 'err'); mv.disabled = false; } return; }
     const pay = t.closest('[data-pay-listing]');
-    if (pay) { const kind = pay.dataset.kind || 'listing'; const r = await payFor(+pay.dataset.payListing, kind); afterPayToast(r, kind); if (r) { if (location.pathname.startsWith('/post')) go('/dashboard/listings'); else RS.render(); } return; }
+    if (pay) { const kind = 'listing'; const r = await payFor(+pay.dataset.payListing, kind, { featured: pay.dataset.featured === '1' }); afterPayToast(r, kind); if (r) { if (location.pathname.startsWith('/post')) go('/dashboard/listings'); else RS.render(); } return; }
     const ad = t.closest('[data-wa-ad]');
     if (ad) { try { await navigator.clipboard.writeText(ad.dataset.waAd); toast('نُسخ إعلان الواتساب — الصقه في أي محادثة أو مجموعة', 'ok'); } catch { window.open(waLink(ad.dataset.waAd), '_blank', 'noopener'); } return; }
     const al = t.closest('#alert-me');
@@ -122,6 +125,18 @@
   });
 
   // ---------- pricing ----------
+  // what the listing package gives — every line is something the platform really does
+  const PKG_ITEMS = () => [
+    `عرض غرفتك أو شقتك على المنصة ${fmt(F().listing_days)} يوم`,
+    'صور وفيديو وموقع على الخريطة',
+    'تنبيه تلقائي للباحثين اللي طلبوا سكن بمواصفات إعلانك',
+    'نرشّح إعلانك لطلبات السكن المناسبة عندنا',
+    'طلبات حجز جادّة — المستأجر يدفع العمولة قبل ما يوصلك الطلب',
+    'تقييمات وشارة «مضيف مميّز» ترفع ثقة المستأجر',
+    'نص جاهز لمشاركة إعلانك على واتساب',
+  ];
+  const FEAT_ITEMS = () => ['أول نتائج البحث في مدينته', 'إطار وعلامة «مميّز» ودبوس بارز على الخريطة', 'في واجهة الصفحة الرئيسية'];
+  const FeatAddon = () => `<div class="pr-addon"><div class="pr-addon-h"><span>${icon('star', 13, 'fill')} إضافة اختيارية: إعلان مميّز</span><b>+${fmt(F().featured)} ريال</b></div><p>${FEAT_ITEMS().join(' · ')} — أول ${fmt(F().featured_days)} أيام. تختارها وأنت تضيف الشقة.</p></div>`;
   const Pricing = () => {
     const f = F(); const u = user();
     const li = (t) => `<li><span class="pr-ok">${icon('check', 13)}</span><span>${t}</span></li>`;
@@ -129,8 +144,7 @@
     return `<div class="pr-head"><h2>أسعار واضحة، مرة وحدة</h2><p>ما فيه أي نسبة من الإيجار. الإيجار كامل للمؤجر. الدفع بمدى أو Apple Pay أو STC Pay أو البطاقة الائتمانية.</p></div>
       <div class="pr-grid">
         ${card('', 'للمستأجر', 'ten', 'التصفّح وطلب الترشيح', '0', 'ريال', ['كل الغرف على الخريطة', 'طلب ترشيح سكن بمواصفاتك', 'حفظ الغرف اللي تعجبك'], `<a class="btn ghost block" href="/browse">تصفّح الغرف</a>`)}
-        ${card('dark', 'للمؤجر', 'own', 'عرض الإعلان', String(f.listing), `ريال / ${f.listing_days} يوم`, ['مراجعة الإعلان قبل النشر', 'صور وفيديو وموقع على الخريطة', 'طلبات حجز ومحادثات داخل المنصة', 'تُدفع بعد مراجعة الإعلان والموافقة عليه'], `<a class="btn brand block" href="${u ? '/post/owner' : '/register?role=owner&next=/post/owner'}">اعرض غرفتك</a>`)}
-        ${card('', `${icon('star', 12, 'fill')} للمؤجر`, 'feat', 'إعلان مميّز', String(f.featured), `ريال / ${f.featured_days} أيام`, ['يظهر أول النتائج في مدينته', 'إطار وعلامة «مميّز» ودبوس بارز على الخريطة', 'يظهر في واجهة الصفحة الرئيسية'], `<a class="btn ghost block" href="${u ? '/dashboard/listings' : '/login?next=/dashboard/listings'}">ميّز إعلانك من حسابي</a>`)}
+        ${card('dark pr-pkg', 'للمؤجر', 'own', 'باقة عرض الإعلان', String(f.listing), `ريال / ${f.listing_days} يوم`, PKG_ITEMS(), `${FeatAddon()}<a class="btn brand block" href="${u ? '/post/owner' : '/register?role=owner&next=/post/owner'}">اعرض غرفتك</a><small class="pr-note">تُدفع بعد مراجعة الإعلان والموافقة عليه</small>`)}
         ${card('', 'للمستأجر', 'ten', 'عمولة الحجز', String(f.commission), 'ريال مرة وحدة', ['تأكيد طلب الحجز على الغرفة', `استرجاع كامل تلقائي لو المؤجر ما وافق خلال ${fmt(f.approvalHours)} ساعة`, 'الإيجار تدفعه للمؤجر وقت الاستلام'], `<a class="btn ink block" href="/browse">ابدأ البحث</a>`)}
       </div>`;
   };
@@ -191,5 +205,5 @@
     bindNav();
   });
 
-  Object.assign(RS, { Pricing, Stars, TopHost, FeaturedTag, recent, fillRecent, payFor, afterPayToast, loadReviews, ReviewBox, MovedInBtn, waLink, daysLeft });
+  Object.assign(RS, { Pricing, PKG_ITEMS, FEAT_ITEMS, Stars, TopHost, FeaturedTag, recent, fillRecent, payFor, afterPayToast, loadReviews, ReviewBox, MovedInBtn, waLink, daysLeft });
 })();

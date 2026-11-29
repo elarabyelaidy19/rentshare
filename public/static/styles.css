@@ -1281,7 +1281,7 @@ html[dir="ltr"] .rail-head h2 .ic,html[dir="ltr"] .rail-btn .ic,html[dir="ltr"] 
 .pr-sec{padding-top:40px}
 .pr-head h2{font-size:clamp(26px,3.4vw,36px);margin:0 0 6px}
 .pr-head p{margin:0 0 28px;color:var(--ink-2)}
-.pr-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.pr-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr) minmax(0,1fr);gap:18px;align-items:start}
 .pr-card{display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid var(--line);border-radius:var(--r-xl);padding:24px;box-shadow:var(--sh-1)}
 .pr-card h3{margin:0;font-size:20px}
 .pr-tag{align-self:flex-start;display:inline-flex;align-items:center;gap:4px;border-radius:var(--r-full);padding:3px 14px;font-size:13px;font-weight:600}
@@ -1302,7 +1302,7 @@ html[dir="ltr"] .rail-head h2 .ic,html[dir="ltr"] .rail-btn .ic,html[dir="ltr"] 
 .pr-card.dark .pr-ok{background:#5fd6bc;color:#073f3a}
 .pr-card.dark .btn.brand{background:#5fd6bc;color:#073f3a;border-color:#5fd6bc}
 .btn.ink{background:#0e2a2b;color:#fff;border-color:#0e2a2b}
-@media(max-width:1000px){.pr-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1000px){.pr-grid{grid-template-columns:minmax(0,1fr);max-width:560px;margin-inline:auto}.pr-grid .pr-pkg{order:-1}}
 @media(max-width:560px){.pr-grid{grid-template-columns:minmax(0,1fr)}}
 /* featured: frame on cards, standout pin on the map */
 .listing-card.is-feat .card-img{box-shadow:0 0 0 3px #e7b54a}
@@ -1424,3 +1424,31 @@ details.paste textarea{width:100%;border:1px solid #cfe7e2;border-radius:var(--r
 .lang-top .ic{color:var(--brand)}
 @media (max-width:743px){.lang-top{height:36px;padding:0 10px;margin-inline-end:4px}}
 .cluster-marker{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:var(--brand);color:#fff;font:700 14px/1 var(--font);border:3px solid #fff;box-shadow:0 0 0 5px rgba(11,118,108,.22),var(--sh-2);transform:translate(0,0)}
+/* ---------- listing package + optional featured add-on ---------- */
+.pr-card.pr-pkg{order:0}
+.pr-addon{background:rgba(255,255,255,.08);border:1px dashed rgba(255,255,255,.45);border-radius:var(--r-md);padding:12px 14px;display:grid;gap:6px}
+.pr-addon-h{display:flex;justify-content:space-between;gap:10px;align-items:center;font-size:14px;font-weight:700}
+.pr-addon-h span{display:inline-flex;gap:6px;align-items:center;color:#ffd77a}
+.pr-addon-h b{color:#ffd77a;white-space:nowrap}
+.pr-addon p{margin:0;font-size:12.5px;line-height:1.7;color:rgba(255,255,255,.82)}
+.pr-note{display:block;text-align:center;font-size:12px;color:rgba(255,255,255,.7);margin-top:-4px}
+.pkg-pick{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.pkg{display:flex;gap:12px;align-items:flex-start;text-align:start;width:100%;padding:16px;border:1px solid var(--line);border-radius:var(--r-md);background:#fff;color:var(--ink);font-family:inherit;cursor:pointer;transition:border-color .15s,box-shadow .15s,background .15s}
+.pkg:hover{border-color:var(--ink)}
+.pkg.on{border-color:var(--brand,var(--ink));box-shadow:inset 0 0 0 1px var(--brand,var(--ink));background:var(--bg-2)}
+.pkg.feat{background:linear-gradient(180deg,#fffaf0,#fff)}
+.pkg.feat.on{background:linear-gradient(180deg,#fff4dc,#fffaf0);border-color:#d79a17;box-shadow:inset 0 0 0 1px #d79a17}
+.pkg .radio{flex:none;margin-top:3px}
+.pkg.on .radio{border:7px solid var(--brand,var(--ink))}
+.pkg.feat.on .radio{border-color:#d79a17}
+.pkg-b{display:grid;gap:6px;flex:1;min-width:0}
+.pkg-b>b{font-size:15.5px}
+.pkg-p{font-size:22px;font-weight:800;line-height:1.2}
+.pkg-p small{font-size:12px;font-weight:500;color:var(--ink-2)}
+.pkg-tag{justify-self:start;display:inline-flex;gap:5px;align-items:center;font-size:11.5px;font-weight:700;background:#ffe7ad;color:#7a4b00;border-radius:999px;padding:2px 9px}
+.pkg ul{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:6px;font-size:13px;line-height:1.55;color:var(--ink-2)}
+.pkg li{display:flex;gap:7px;align-items:flex-start}
+.pkg li svg{flex:none;margin-top:3px;color:var(--brand,var(--ink))}
+.pkg.feat li svg{color:#d79a17}
+.pay-card .addon{margin:4px 0}
+@media(max-width:640px){.pkg-pick{grid-template-columns:1fr}}
