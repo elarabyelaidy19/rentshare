@@ -43,7 +43,7 @@
     const paint = () => {
       box.innerHTML = `<form class="pay-card" novalidate>
         <div class="pay-top"><b>${kind === 'featured' ? 'ميّز إعلانك' : 'انشر إعلانك'}</b><button type="button" class="icon-btn" data-x aria-label="إغلاق">${icon('x', 16)}</button></div>
-        <p class="muted">${kind === 'featured' ? `يظهر إعلانك أول نتائج البحث وفي الصفحة الرئيسية لمدة ${fmt(days)} أيام.` : `يظهر إعلانك للمستأجرين لمدة ${fmt(days)} يوم${META.review ? ' بعد موافقة الإدارة' : ''}. لو ما توافقت الإدارة عليه ترجع لك الرسوم كاملة.`}</p>
+        <p class="muted">${kind === 'featured' ? `يظهر إعلانك أول نتائج البحث وفي الصفحة الرئيسية لمدة ${fmt(days)} أيام.` : `يظهر إعلانك للمستأجرين لمدة ${fmt(days)} يوم من وقت الدفع.`}</p>
         ${PayMethods(st.pay)}
         <div class="sum-total"><span>الإجمالي</span><b>${fmt(amount)} ريال</b></div>
         <button type="submit" class="btn brand block" ${st.busy ? 'disabled' : ''}>${st.busy ? 'جارٍ الدفع…' : `ادفع ${fmt(amount)} ريال`}</button></form>`;
@@ -66,7 +66,7 @@
   const afterPayToast = (r, kind) => {
     if (!r) return;
     if (kind === 'featured') toast(`صار إعلانك مميّزاً لمدة ${fmt(F().featured_days)} أيام`, 'ok');
-    else toast(r.listing_status === 'pending_review' ? 'تم الدفع — إعلانك عند الإدارة للمراجعة، ولو اترفض ترجع الرسوم' : 'تم الدفع — إعلانك منشور', 'ok');
+    else toast(r.listing_status === 'pending_review' ? 'تم الدفع — إعلانك عند الإدارة للمراجعة' : 'تم الدفع — إعلانك منشور', 'ok');
   };
 
   // ---------- reviews ----------
@@ -122,26 +122,26 @@
   });
 
   // ---------- pricing ----------
+  const Pricing = () => {
+    const f = F(); const u = user();
+    const li = (t) => `<li><span class="pr-ok">${icon('check', 13)}</span><span>${t}</span></li>`;
+    const card = (cls, tag, tagCls, title, price, unit, items, btn) => `<div class="pr-card ${cls}"><span class="pr-tag ${tagCls}">${tag}</span><h3>${title}</h3><div class="pr-price"><b>${price}</b><span>${unit}</span></div><ul>${items.map(li).join('')}</ul>${btn}</div>`;
+    return `<div class="pr-head"><h2>أسعار واضحة، مرة وحدة</h2><p>ما فيه أي نسبة من الإيجار. الإيجار كامل للمؤجر. الدفع بمدى أو Apple Pay أو STC Pay أو البطاقة الائتمانية.</p></div>
+      <div class="pr-grid">
+        ${card('', 'للمستأجر', 'ten', 'التصفّح وطلب الترشيح', '0', 'ريال', ['كل الغرف على الخريطة', 'طلب ترشيح سكن بمواصفاتك', 'حفظ الغرف اللي تعجبك'], `<a class="btn ghost block" href="/browse">تصفّح الغرف</a>`)}
+        ${card('dark', 'للمؤجر', 'own', 'عرض الإعلان', String(f.listing), `ريال / ${f.listing_days} يوم`, ['مراجعة الإعلان قبل النشر', 'صور وفيديو وموقع على الخريطة', 'طلبات حجز ومحادثات داخل المنصة', 'تُدفع بعد مراجعة الإعلان والموافقة عليه'], `<a class="btn brand block" href="${u ? '/post/owner' : '/register?role=owner&next=/post/owner'}">اعرض غرفتك</a>`)}
+        ${card('', `${icon('star', 12, 'fill')} للمؤجر`, 'feat', 'إعلان مميّز', String(f.featured), `ريال / ${f.featured_days} أيام`, ['يظهر أول النتائج في مدينته', 'إطار وعلامة «مميّز» ودبوس بارز على الخريطة', 'يظهر في واجهة الصفحة الرئيسية'], `<a class="btn ghost block" href="${u ? '/dashboard/listings' : '/login?next=/dashboard/listings'}">ميّز إعلانك من حسابي</a>`)}
+        ${card('', 'للمستأجر', 'ten', 'عمولة الحجز', String(f.commission), 'ريال مرة وحدة', ['تأكيد طلب الحجز على الغرفة', `استرجاع كامل تلقائي لو المؤجر ما وافق خلال ${fmt(f.approvalHours)} ساعة`, 'الإيجار تدفعه للمؤجر وقت الاستلام'], `<a class="btn ink block" href="/browse">ابدأ البحث</a>`)}
+      </div>`;
+  };
   route('/plans', async () => {
     const u = user();
     let sub = null; if (u && (u.role === 'owner' || u.role === 'admin')) { try { sub = await api('/api/owner/subscription'); } catch { } }
     const legacy = sub && sub.plan && ['active', 'expiring'].includes(sub.status);
-    const f = F();
     mount(Nav('plans') + `
     <main class="wrap" id="pricing-page" style="padding-bottom:88px">
-      <header class="page-head"><span class="eyebrow">الأسعار</span><h1>ادفع بس على الإعلان اللي تنشره</h1><p class="lead">بدون اشتراك شهري. كل إعلان له رسوم ثابتة لمدة ${fmt(f.listing_days)} يوم، وتقدر تميّزه ليظهر أول النتائج. ولا نأخذ أي عمولة من الإيجار.</p></header>
-      ${legacy ? `<div class="alert info" style="margin-bottom:20px">${icon('info', 18)}<span>عندك اشتراك «${esc(sub.plan.name)}» ساري حتى ${fmtDate(sub.sub.ends_at.slice(0, 10))}. إعلاناتك داخل حد الباقة تنشر بدون رسوم لين ينتهي الاشتراك.</span></div>` : ''}
-      <div class="pricing three">
-        <div class="pc featured"><span class="eyebrow">نشر إعلان<span class="pc-tag">للملاك</span></span><div class="pc-price"><b>${fmt(f.listing)}</b> ريال <small class="unit">/ ${fmt(f.listing_days)} يوم</small></div>
-          <ul><li>إعلان غرفة أو شقة كاملة مع شركاء</li><li>صور حتى ١٥ صورة + فيديو للشقة</li><li>مراجعة من فريق المنصة قبل النشر</li><li><b>ترجع الرسوم كاملة</b> لو ما توافق على الإعلان</li><li>طلبات الحجز في لوحتك مع نسبة التوافق</li></ul>
-          <a class="btn block" href="${u ? '/post/owner' : '/register?role=owner&next=/post/owner'}">اعرض غرفتك</a></div>
-        <div class="pc"><span class="eyebrow">إعلان مميّز</span><div class="pc-price"><b>${fmt(f.featured)}</b> ريال <small class="unit">/ ${fmt(f.featured_days)} أيام</small></div>
-          <ul><li>يظهر أول نتائج البحث</li><li>يظهر في «إعلانات مميّزة» بالصفحة الرئيسية</li><li>شارة «مميّز» على الإعلان</li><li>تقدر تجدّده أي وقت</li></ul>
-          <a class="btn ghost block" href="${u ? '/dashboard/listings' : '/login?next=/dashboard/listings'}">ميّز إعلانك</a></div>
-        <div class="pc"><span class="eyebrow">للمستأجر</span><div class="pc-price"><b>${fmt(f.commission)}</b> ريال <small class="unit">عمولة حجز</small></div>
-          <ul><li>تدفعها مرة وحدة عند طلب الحجز</li><li>المؤجر عنده ${fmt(f.approvalHours)} ساعة يوافق</li><li><b>ترجع كاملة تلقائياً</b> لو رفض أو ما رد</li><li>الإيجار تدفعه للمؤجر وقت الاستلام</li></ul>
-          <a class="btn ghost block" href="/browse">تصفّح الغرف</a></div>
-      </div>
+      ${legacy ? `<div class="alert info" style="margin:24px 0 0">${icon('info', 18)}<span>عندك اشتراك «${esc(sub.plan.name)}» ساري حتى ${fmtDate(sub.sub.ends_at.slice(0, 10))}. إعلاناتك داخل حد الباقة تنشر بدون رسوم لين ينتهي الاشتراك.</span></div>` : ''}
+      <section class="pr-sec">${Pricing()}</section>
       <div class="pc soon-card"><span class="eyebrow">تصوير احترافي</span><b>قريباً</b><p class="muted">خدمة تصوير الشقق متوقفة مؤقتاً، وبنرجعها قريب.</p></div>
       <p class="no-comm">${META.payment_mode === 'sandbox' ? 'الوضع الحالي تجريبي — لا يُخصم أي مبلغ فعلي حتى ربط بوابة الدفع.' : ''}</p>
     </main>` + Footer());
@@ -170,5 +170,5 @@
     bindNav();
   });
 
-  Object.assign(RS, { Stars, TopHost, FeaturedTag, recent, fillRecent, payFor, afterPayToast, loadReviews, ReviewBox, MovedInBtn, waLink, daysLeft });
+  Object.assign(RS, { Pricing, Stars, TopHost, FeaturedTag, recent, fillRecent, payFor, afterPayToast, loadReviews, ReviewBox, MovedInBtn, waLink, daysLeft });
 })();

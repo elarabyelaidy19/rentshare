@@ -47,7 +47,7 @@
     RS.baseMap(map);
     const markers = L.layerGroup().addTo(map), metroLayer = L.layerGroup().addTo(map);
     let originMarker = null, radiusCircle = null;
-    const priceIcon = (l, on) => L.divIcon({ className: '', html: `<div class="price-marker ${l.kind === 'apartment' ? 'apt' : ''} ${on ? 'on' : ''}">${l.price_from ? 'من ' : ''}${fmt(l.price)}</div>`, iconSize: [0, 0], iconAnchor: [0, 0] });
+    const priceIcon = (l, on) => L.divIcon({ className: '', html: `<div class="price-marker ${l.kind === 'apartment' ? 'apt' : ''} ${on ? 'on' : ''} ${l.featured ? 'feat' : ''}">${l.featured ? '★ ' : ''}${l.price_from ? 'من ' : ''}${fmt(l.price)}</div>`, iconSize: [0, 0], iconAnchor: [0, 0] });
 
     // ----- metro stations -----
     try {

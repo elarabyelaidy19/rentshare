@@ -27,7 +27,7 @@
       <div class="pc dark">
         <span class="eyebrow">للمالك · نشر إعلان</span>
         <div class="pc-price"><b>${fmt(META.fees.listing)}</b> ر.س <small class="unit">/ ${fmt(META.fees.listing_days)} يوم</small></div>
-        <ul><li>بدون اشتراك شهري — تدفع على الإعلان اللي تنشره</li><li>صور حتى ١٥ صورة + فيديو للشقة</li><li>ترجع الرسوم كاملة لو الإدارة ما وافقت على الإعلان</li><li>إعلان مميّز يظهر أول النتائج: ${fmt(META.fees.featured)} ر.س / ${fmt(META.fees.featured_days)} أيام</li></ul>
+        <ul><li>بدون اشتراك شهري — تدفع على الإعلان اللي تنشره</li><li>صور حتى ١٥ صورة + فيديو للشقة</li><li>تدفعها بعد ما توافق الإدارة على الإعلان</li><li>إعلان مميّز يظهر أول النتائج: ${fmt(META.fees.featured)} ر.س / ${fmt(META.fees.featured_days)} أيام</li></ul>
         <a class="btn brand block" href="/plans">تفاصيل الأسعار</a>
       </div>
       <div class="pc">
@@ -155,7 +155,7 @@
         </div>
       </section>
 
-      <section class="wrap sect" id="pricing"><div class="sect-head"><div><span class="eyebrow">الأسعار</span><h2>ثلاثة خيارات، بدون مفاجآت</h2></div></div>${PricingCards()}</section>
+      <section class="wrap sect pr-sec" id="pricing">${RS.Pricing()}</section>
       <section class="wrap sect" id="safety">${SafetyBlock()}</section>
 
       <section class="wrap wide sect inspire" id="inspire">

@@ -342,7 +342,7 @@ window.RS = (() => {
     const detail = isApt ? Slots(l) : `${l.g === 'f' ? 'للبنات' : 'للشباب'} · ${fmt(l.size)} م² · ${fmt(l.people)} ساكنين${l.distance_km != null ? ` · ${fmt(l.distance_km)} كم` : ''}`;
     const saveLabel = saved ? 'إزالة من المفضلة' : 'حفظ في المفضلة';
     return `
-    <a class="listing-card ${l.is_full ? 'full' : ''}" href="/listing/${l.id}" id="listing-card-${l.id}">
+    <a class="listing-card ${l.is_full ? 'full' : ''} ${l.featured && !l.is_full ? 'is-feat' : ''}" href="/listing/${l.id}" id="listing-card-${l.id}">
       <div class="card-img">
         ${Img(l.cover, (isApt ? l.unit_title : l.room + ' · ' + l.area), null, null, l.g === 'f' ? 'coral' : 'mint', (isApt ? 'صورة الشقة · ' : 'صورة الغرفة · ') + (l.room_name || l.room))}
         ${pill}
