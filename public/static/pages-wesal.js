@@ -2,7 +2,7 @@
    reviews, recently viewed, "alert me to new rooms", WhatsApp sharing, photography "coming soon". */
 (() => {
   'use strict';
-  const { setUser, fmt, esc, icon, fmtDate, fmtDT, api, post, META, user, toast, errMsg, route, go, mount, loadingPage, requireLogin, Nav, bindNav, Footer, PayMethods, confirmPayment } = RS;
+  const { FeeTxt, FeeUntil, setUser, fmt, esc, icon, fmtDate, fmtDT, api, post, META, user, toast, errMsg, route, go, mount, loadingPage, requireLogin, Nav, bindNav, Footer, PayMethods, confirmPayment } = RS;
   const F = () => META.fees || {};
 
   // ---------- small shared bits ----------
@@ -44,12 +44,13 @@
     const paint = () => {
       box.innerHTML = `<form class="pay-card" novalidate>
         <div class="pay-top"><b>باقة عرض الإعلان</b><button type="button" class="icon-btn" data-x aria-label="إغلاق">${icon('x', 16)}</button></div>
-        <p class="muted">يظهر إعلانك للمستأجرين لمدة ${fmt(days)} يوم من وقت الدفع.</p>
-        <div class="sum-row"><span>باقة عرض الإعلان (${fmt(days)} يوم)</span><b>${fmt(F().listing)} ريال</b></div>
+        <p class="muted">يظهر إعلانك للمستأجرين لمدة ${fmt(days)} يوم${F().listing === 0 ? '' : ' من وقت الدفع'}.</p>
+        ${F().listing === 0 && F().listing_list ? `<div class="launch-note">${icon('tag', 16)}<span><b>${esc(META.promo.label || 'عرض الإطلاق')}</b>: نشر الإعلان مجاني ${FeeUntil('listing')} بدل ${fmt(F().listing_list)} ريال</span></div>` : ''}
+        <div class="sum-row"><span>باقة عرض الإعلان (${fmt(days)} يوم)</span>${FeeTxt('listing', 'ريال')}</div>
         <button type="button" class="addon ${st.feat ? 'on' : ''}" data-feat-toggle><span class="chk">${st.feat ? icon('check', 14) : ''}</span><span class="addon-t"><b>${icon('star', 13, 'fill')} أضف الإعلان المميّز</b><small>${FEAT_ITEMS().join(' · ')} — أول ${fmt(F().featured_days)} أيام</small></span><span class="addon-p">+${fmt(F().featured)} ر.س</span></button>
-        ${PayMethods(st.pay)}
-        <div class="sum-total"><span>الإجمالي</span><b>${fmt(total())} ريال</b></div>
-        <button type="submit" class="btn brand block" ${st.busy ? 'disabled' : ''}>${st.busy ? 'جارٍ الدفع…' : `ادفع ${fmt(total())} ريال`}</button></form>`;
+        ${total() ? PayMethods(st.pay) : ''}
+        <div class="sum-total"><span>الإجمالي</span><b>${total() ? fmt(total()) + ' ريال' : 'مجاناً'}</b></div>
+        <button type="submit" class="btn brand block" ${st.busy ? 'disabled' : ''}>${st.busy ? (total() ? 'جارٍ الدفع…' : 'جارٍ النشر…') : total() ? `ادفع ${fmt(total())} ريال` : 'انشر مجاناً'}</button></form>`;
     };
     paint(); document.body.appendChild(box); document.addEventListener('keydown', esc_);
     box.addEventListener('click', (e) => {
@@ -62,6 +63,7 @@
       try {
         const p = await post(`/api/owner/listings/${listingId}/pay`, { kind, featured: st.feat, method: st.pay });
         if (p.covered) { toast('مشمول في اشتراكك الحالي', 'ok'); return close(p); }
+        if (p.free) return close(p);
         const r = await confirmPayment(p.payment_id);
         close(r);
       } catch (err) { toast(errMsg(err), 'err'); st.busy = false; paint(); }
@@ -69,7 +71,7 @@
   });
   const afterPayToast = (r, kind) => {
     if (!r) return;
-    toast(r.listing_status === 'pending_review' ? 'تم الدفع — إعلانك عند الإدارة للمراجعة' : r.with_featured ? `تم الدفع — إعلانك منشور ومميّز أول ${fmt(F().featured_days)} أيام` : 'تم الدفع — إعلانك منشور', 'ok');
+    toast(r.free ? 'تم — إعلانك منشور مجاناً بمناسبة الإطلاق' : r.listing_status === 'pending_review' ? 'تم الدفع — إعلانك عند الإدارة للمراجعة' : r.with_featured ? `تم الدفع — إعلانك منشور ومميّز أول ${fmt(F().featured_days)} أيام` : 'تم الدفع — إعلانك منشور', 'ok');
   };
 
   // ---------- owner edits the partner / tenant requirements of a listing ----------
@@ -178,7 +180,7 @@
     'نص جاهز لمشاركة إعلانك على واتساب',
   ];
   const FEAT_ITEMS = () => ['أول نتائج البحث في مدينته', 'إطار وعلامة «مميّز» ودبوس بارز على الخريطة', 'في واجهة الصفحة الرئيسية'];
-  const FeatAddon = () => `<div class="pr-addon"><div class="pr-addon-h"><span>${icon('star', 13, 'fill')} إضافة اختيارية: إعلان مميّز</span><b>+${fmt(F().featured)} ريال</b></div><p>${FEAT_ITEMS().join(' · ')} — أول ${fmt(F().featured_days)} أيام. تختارها وأنت تضيف الشقة.</p></div>`;
+  const FeatAddon = () => `<div class="pr-addon"><div class="pr-addon-h"><span>${icon('star', 13, 'fill')} إضافة اختيارية: إعلان مميّز</span><b>+${FeeTxt('featured', 'ريال')}</b></div><p>${FEAT_ITEMS().join(' · ')} — أول ${fmt(F().featured_days)} أيام. تختارها وأنت تضيف الشقة.</p></div>`;
   const Pricing = () => {
     const f = F(); const u = user();
     const li = (t) => `<li><span class="pr-ok">${icon('check', 13)}</span><span>${t}</span></li>`;
@@ -186,8 +188,8 @@
     return `<div class="pr-head"><h2>أسعار واضحة، مرة وحدة</h2><p>ما فيه أي نسبة من الإيجار. الإيجار كامل للمؤجر. الدفع بمدى أو Apple Pay أو STC Pay أو البطاقة الائتمانية.</p></div>
       <div class="pr-grid">
         ${card('', 'للمستأجر', 'ten', 'التصفّح وطلب الترشيح', '0', 'ريال', ['كل الغرف على الخريطة', 'طلب ترشيح سكن بمواصفاتك', 'حفظ الغرف اللي تعجبك'], `<a class="btn ghost block" href="/browse">تصفّح الغرف</a>`)}
-        ${card('dark pr-pkg', 'للمؤجر', 'own', 'باقة عرض الإعلان', String(f.listing), `ريال / ${f.listing_days} يوم`, PKG_ITEMS(), `${FeatAddon()}<a class="btn brand block" href="${u ? '/post/owner' : '/register?role=owner&next=/post/owner'}">اعرض غرفتك</a><small class="pr-note">تدفع وقت رفع الإعلان وينتشر مباشرة — ولو نزّلناه في المراجعة ترجع لك</small>`)}
-        ${card('', 'للمستأجر', 'ten', 'عمولة الحجز', String(f.commission), 'ريال مرة وحدة', ['طلب الحجز مجاني — تدفع بعد ما يأكد المؤجر إن الغرفة متاحة', 'بعد الدفع تنفتح المحادثة مع المؤجر وتتبادلون أرقام التواصل', 'الإيجار تدفعه للمؤجر وقت الاستلام'], `<a class="btn ink block" href="/browse">ابدأ البحث</a>`)}
+        ${card('dark pr-pkg', 'للمؤجر', 'own', 'باقة عرض الإعلان', f.listing === 0 ? 'مجاناً' : fmt(f.listing), `${f.listing_list > f.listing ? `<s>${fmt(f.listing_list)}</s> ` : ''}ريال / ${f.listing_days} يوم${f.listing_until ? ` · ${f.listing === 0 ? 'مجاني' : 'بسعر الإطلاق'} ${FeeUntil('listing')}` : ''}`, PKG_ITEMS(), `${FeatAddon()}<a class="btn brand block" href="${u ? '/post/owner' : '/register?role=owner&next=/post/owner'}">اعرض غرفتك</a><small class="pr-note">${f.listing === 0 ? 'انشر الحين مجاناً — وينتشر مباشرة' : 'تدفع وقت رفع الإعلان وينتشر مباشرة — ولو نزّلناه في المراجعة ترجع لك'}</small>`)}
+        ${card('', 'للمستأجر', 'ten', 'عمولة الحجز', fmt(f.commission), `${f.commission_list > f.commission ? `<s>${fmt(f.commission_list)}</s> ` : ''}ريال مرة وحدة${f.commission_list > f.commission ? ` · ${esc(META.promo.label || 'عرض الإطلاق')}${f.commission_until ? ' ' + FeeUntil('commission') : ''}` : ''}`, ['طلب الحجز مجاني — تدفع بعد ما يأكد المؤجر إن الغرفة متاحة', 'بعد الدفع تنفتح المحادثة مع المؤجر وتتبادلون أرقام التواصل', 'الإيجار تدفعه للمؤجر وقت الاستلام'], `<a class="btn ink block" href="/browse">ابدأ البحث</a>`)}
       </div>`;
   };
   route('/plans', async () => {

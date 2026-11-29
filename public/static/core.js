@@ -211,7 +211,9 @@ window.RS = (() => {
   const Nav = (page) => {
     const u = user();
     const mode = page === 'home' ? 'home' : ['browse', 'map', 'requests'].includes(page) ? 'tabs' : 'pill';
-    const promo = META.promo && META.promo.active ? `<div class="launch-bar">${icon('tag', 14)}<span><b>${esc(META.promo.label)}</b> · عمولة الحجز <s>${fmt(META.fees.commission_list)}</s> <b>${fmt(META.fees.commission)} ر.س</b></span><span class="lb-more">· باقات الملاك بخصم يصل إلى ٦٠٪ · عرض طلب السكن <b>مجاني</b></span></div>` : '';
+    const LF = META.fees || {};
+    const lbParts = [LF.listing_list > LF.listing ? `نشر الإعلان ${FeeTxt('listing')}${LF.listing_until ? ` حتى ${fmtDate(LF.listing_until)}` : ''}` : '', LF.commission_list > LF.commission ? `عمولة الحجز ${FeeTxt('commission')}` : ''].filter(Boolean);
+    const promo = META.promo && META.promo.active && lbParts.length ? `<div class="launch-bar">${icon('tag', 14)}<span><b>${esc(META.promo.label)}</b> · ${lbParts[0]}</span>${lbParts[1] ? `<span class="lb-more">· ${lbParts[1]}</span>` : ''}</div>` : '';
     const tab = (href, on, label, art) => `<a href="${href}" class="nav-tab ${on ? 'on' : ''}"${on ? ' aria-current="page"' : ''}>${art}<span>${label}</span></a>`;
     const host = !u ? `<a class="host-link" href="/post/owner">اعرض غرفتك</a>`
       : u.role === 'tenant' ? `<a class="host-link" href="/requests/new">اطلب سكن</a>`
@@ -400,6 +402,9 @@ window.RS = (() => {
     ${META.payment_mode === 'sandbox' ? `<div class="alert warn">${icon('alert', 18)}<span>وضع تجريبي: لا يتم خصم أي مبلغ فعلي. الدفع الحقيقي يُفعّل بعد ربط بوابة الدفع والتحقق من نتيجة العملية.</span></div>` : ''}`;
   // Price with launch discount: list price struck through
   const Price = (now, list, unit = 'ريال') => (META.promo && META.promo.active && list && list > now) ? `<span class="was">${fmt(list)}</span><b>${fmt(now)}</b> ${unit}` : `<b>${fmt(now)}</b> ${unit}`;
+  // a fee from the live prices (set in the control panel): base price struck through during the launch, «مجاناً» when free
+  const FeeTxt = (k, unit = 'ر.س') => { const F = META.fees || {}; const now = +F[k] || 0, list = +F[k + '_list'] || 0; const cur = now === 0 ? 'مجاناً' : `${fmt(now)} ${unit}`; return list > now ? `<s class="was">${fmt(list)}</s> <b>${cur}</b>` : `<b>${cur}</b>`; };
+  const FeeUntil = (k) => { const d = (META.fees || {})[k + '_until']; return d ? `حتى ${fmtDate(d)}` : ''; };
   const PromoTag = (now, list) => (META.promo && META.promo.active && list && list > now) ? `<span class="promo-tag">خصم ${fmt(Math.round((1 - now / list) * 100))}٪ · ${esc(META.promo.label)}</span>` : '';
   const Prog = (steps, step) => `<ol class="prog" id="post-progress">${steps.map((s, i) => `<li class="${i <= step ? 'on' : ''}"><span>${fmt(i + 1)}</span>${s}</li>`).join('')}</ol>`;
   const chips = (list, sel, key) => `<div class="chips" data-chips="${key}">${list.map((t) => `<button type="button" class="chip ${sel.includes(t) ? 'on' : ''}" data-v="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
@@ -491,5 +496,5 @@ window.RS = (() => {
     render();
   };
 
-  return { baseMap, $app, fmt, esc, icon, AMENITY_ICONS, Rail, bindRails, todayPlus, fmtDate, fmtDT, api, post, ApiError, META, user, setUser, toast, errMsg, route, go, replace, render, mount, loadingPage, errorPage, notFound, requireLogin, requireRole, Logo, Img, Ph, GenderBadge, ProBadge, Verified, KindBadge, Slots, Status, Nav, bindNav, Footer, ListingCard, PayMethods, Price, PromoTag, Prog, chips, mkField, captureFields, requireFields, confirmPayment, Uploader, Lightbox, refreshCounts, boot };
+  return { FeeTxt, FeeUntil, baseMap, $app, fmt, esc, icon, AMENITY_ICONS, Rail, bindRails, todayPlus, fmtDate, fmtDT, api, post, ApiError, META, user, setUser, toast, errMsg, route, go, replace, render, mount, loadingPage, errorPage, notFound, requireLogin, requireRole, Logo, Img, Ph, GenderBadge, ProBadge, Verified, KindBadge, Slots, Status, Nav, bindNav, Footer, ListingCard, PayMethods, Price, PromoTag, Prog, chips, mkField, captureFields, requireFields, confirmPayment, Uploader, Lightbox, refreshCounts, boot };
 })();
