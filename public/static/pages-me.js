@@ -112,13 +112,14 @@
     const me = user();
     mount(Nav('') + `<main class="wrap post slim">
       <section class="panel pub-profile">
-        <div class="who"><div class="av big ${p.gender === 'f' ? 'f' : ''}">${esc(p.name[0])}</div><div><h2 style="margin:0">${esc(p.name)} ${p.verified ? Verified() : ''}</h2><div class="muted">${p.role === 'owner' ? 'مؤجر' : 'مستأجر'}${p.age ? ` · ${fmt(p.age)} سنة` : ''}${p.job ? ` · ${esc(p.job)}` : ''} · عضو منذ ${fmtDate(p.member_since)}</div></div>${GenderBadge(p.gender)}</div>
+        <div class="who"><div class="av big ${p.gender === 'f' ? 'f' : ''}">${esc(p.name[0])}</div><div><h2 style="margin:0">${esc(p.name)} ${p.verified ? Verified() : ''}${p.stats.top_host ? ' ' + RS.TopHost() : ''}</h2><div class="muted">${p.role === 'owner' ? 'مؤجر' : 'مستأجر'}${p.age ? ` · ${fmt(p.age)} سنة` : ''}${p.job ? ` · ${esc(p.job)}` : ''} · عضو منذ ${fmtDate(p.member_since)}</div></div>${GenderBadge(p.gender)}</div>
         ${p.masked ? `<div class="alert info">${icon('lock', 18)}<span>يظهر الاسم الأول فقط حتى يكتمل حجز مدفوع بينكما — <a class="link" href="/trust">لماذا؟</a></span></div>` : ''}
         ${p.bio ? `<p class="bio">${esc(p.bio)}</p>` : ''}
         ${p.traits.length ? `<div class="tags">${p.traits.map((t) => `<span class="tag ${me && me.traits.includes(t) ? 'hit' : ''}">${esc(t)}</span>`).join('')}</div>` : ''}
         ${p.role === 'owner' ? `<div class="kpis" style="margin-top:14px"><div class="kpi"><small>إعلانات منشورة</small><b>${fmt(p.stats.listings || 0)}</b></div><div class="kpi"><small>نسبة الرد في الوقت</small><b>${p.stats.response_rate == null ? '—' : fmt(p.stats.response_rate) + '٪'}</b></div><div class="kpi"><small>درجة الالتزام</small><b class="${p.stats.commitment >= 80 ? 'accent' : ''}">${fmt(p.stats.commitment)} / ١٠٠</b></div><div class="kpi"><small>حجوزات مقبولة</small><b>${fmt(p.stats.approved || 0)}</b></div></div><p class="fine">درجة الالتزام تُحسب من سجل حقيقي: الرد خلال المهلة، القبول العادل، وعدم المخالفات. تظهر «—» عندما لا يوجد سجل بعد.</p>`
           : `<div class="kpis" style="margin-top:14px"><div class="kpi"><small>اكتمال الملف</small><b>${fmt(p.completeness)}٪</b></div><div class="kpi"><small>إقامات مكتملة</small><b>${fmt(p.stats.stays || 0)}</b></div></div>`}
         <div class="row-actions" style="margin-top:14px">${me && me.id !== p.id ? RS.ReportLink('user', p.id, 'إبلاغ عن هذا المستخدم') : ''}${me && me.id === p.id ? '<a class="btn sm ghost" href="/profile">تعديل ملفي</a>' : ''}</div>
-      </section></main>` + Footer()); bindNav(); top();
+      </section>
+      <section class="panel"><h3>التقييمات</h3><div id="rv-box"><div class="skel" style="height:60px"></div></div></section></main>` + Footer()); bindNav(); top(); RS.loadReviews('rv-box', p.id);
   });
 })();

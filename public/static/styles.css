@@ -1227,3 +1227,53 @@ main{animation:page-in .3s var(--ease)}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 }
+
+/* ===== Wesal features ===== */
+.feat-tag{display:inline-flex;align-items:center;gap:4px;background:#fff4e0;color:var(--warn);border:1px solid #f3d9a8;border-radius:var(--r-full);padding:2px 10px;font-size:12px;font-weight:600;white-space:nowrap}
+.feat-tag.on-card{position:absolute;bottom:12px;inset-inline-start:12px;z-index:2;box-shadow:var(--sh-1)}
+.card-video{position:absolute;bottom:12px;inset-inline-end:12px;z-index:2;display:inline-flex;align-items:center;gap:4px;background:rgba(0,0,0,.62);color:#fff;border-radius:var(--r-full);padding:2px 9px;font-size:11.5px}
+.card-host{display:flex;gap:10px;align-items:center;font-size:13px;margin-top:2px}
+.card-host .ic.fill,.stars .on .ic{fill:currentColor}
+.tophost{display:inline-flex;align-items:center;gap:4px;background:var(--brand-50);color:var(--brand-ink);border-radius:var(--r-full);padding:2px 10px;font-size:12.5px;font-weight:600;white-space:nowrap;vertical-align:middle}
+.tophost.sm{font-size:11.5px;padding:1px 8px}
+.stars{display:inline-flex;gap:1px;color:#d9a400;vertical-align:middle}
+.stars span:not(.on){color:#d0d0d0}
+.rv-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.rv-avg{font-size:28px;line-height:1}
+.rv-list{display:grid;gap:12px}
+.rv{border-top:1px solid var(--line-2);padding-top:10px}
+.rv-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.rv p{margin:4px 0 0}
+.rv-form{display:grid;gap:8px;border:1px solid var(--line);border-radius:var(--r-md);padding:12px;margin-top:10px}
+.rv-form textarea{width:100%;border:1px solid var(--field);border-radius:var(--r-sm);padding:8px;font:inherit}
+.rv-pick{display:flex;gap:4px}
+.rv-pick button{background:none;border:0;padding:2px;color:#c8c8c8;cursor:pointer}
+.rv-pick button.on{color:#d9a400}
+.rv-pick button.on .ic{fill:currentColor}
+.soon-pill{display:inline-block;background:var(--warn-bg);color:var(--warn);border-radius:var(--r-full);padding:2px 10px;font-size:12px;font-weight:600}
+.soon-pill.sm{font-size:11px;padding:1px 8px;margin-inline-start:6px}
+.soon-card{margin-top:16px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.soon-card b{font-size:18px;color:var(--warn)}
+.soon-card p{margin:0}
+.ok-dot.soon{background:var(--warn-bg);color:var(--warn)}
+.addon.soon{opacity:.6;cursor:not-allowed}
+.pay-ov{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1000;display:grid;place-items:center;padding:16px}
+.pay-card{background:#fff;border-radius:var(--r-lg);padding:20px;width:min(100%,440px);display:grid;gap:12px;box-shadow:var(--sh-3);max-height:92vh;overflow:auto}
+.pay-top{display:flex;justify-content:space-between;align-items:center;font-size:18px}
+.pay-card p{margin:0}
+.cost-box{border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
+.cost-box div{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-bottom:1px solid var(--line-2)}
+.cost-box div:last-child{border-bottom:0}
+.cost-box .tot{background:var(--bg-2);font-weight:600}
+.cost-notes{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:6px}
+.cost-notes li{display:flex;gap:8px;align-items:center}
+.pdp-video,.vid-prev{width:100%;max-height:420px;border-radius:var(--r-md);background:#000}
+.vid-prev{max-width:420px;max-height:260px}
+.video-edit{margin-top:12px}
+.seen-note{display:flex;gap:6px;align-items:center;color:var(--brand-ink);background:var(--brand-50);border-radius:var(--r-sm);padding:6px 10px;font-size:13.5px}
+.alert-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.txt-btn.wa{text-decoration:none;color:inherit}
+.pdp-recent{margin-top:28px}
+.lang-btn{display:inline-flex;align-items:center;gap:6px;background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.feat-tag.on-card{top:50px;bottom:auto}
+html[dir="ltr"] .rail-head h2 .ic,html[dir="ltr"] .rail-btn .ic,html[dir="ltr"] .back-link .ic,html[dir="ltr"] .sc .arrow .ic{transform:scaleX(-1)}

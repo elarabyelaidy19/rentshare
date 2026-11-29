@@ -21,7 +21,7 @@
   const toast = (m, err) => { const t = $('#toast'); t.textContent = m; t.className = 'toast' + (err ? ' err' : ''); t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 3200); };
 
   /* ---------- labels ---------- */
-  const LST = { active: ['منشور', 'ok'], full: ['مكتمل', 'info'], pending_review: ['بانتظار موافقتك', 'wait'], rejected: ['مرفوض', 'bad'], paused: ['متوقف', ''], draft: ['مسودة', ''], archived: ['مؤرشف', ''] };
+  const LST = { active: ['منشور', 'ok'], full: ['مكتمل', 'info'], pending_review: ['بانتظار موافقتك', 'wait'], awaiting_payment: ['بانتظار الدفع', 'wait'], expired: ['انتهت مدته', ''], rejected: ['مرفوض', 'bad'], paused: ['متوقف', ''], draft: ['مسودة', ''], archived: ['مؤرشف', ''] };
   const BST = { pending_payment: ['لم يكمل الدفع', ''], pending_owner: ['بانتظار المالك', 'wait'], approved: ['وافق المالك', 'ok'], declined: ['رفض المالك', 'bad'], expired: ['انتهت المهلة', 'bad'], cancelled: ['ملغي', 'bad'], moved_in: ['تم الاستلام', 'vio'] };
   const ROLE = { tenant: 'مستأجر', owner: 'مالك', admin: 'مسؤول الموقع' };
   const st = (map, s) => { const x = map[s] || [s, '']; return `<span class="st ${x[1]}">${esc(x[0])}</span>`; };
@@ -204,13 +204,15 @@
   };
 
   /* ---------- listings ---------- */
+  const left = (d) => (d ? Math.ceil((ts(d) - Date.now()) / 864e5) : null);
+  const period = (l) => { const p = left(l.paid_until), f = left(l.featured_until); const parts = []; if (p != null) parts.push(p > 0 ? `باقي ${fmt(p)} يوم` : 'انتهت'); if (f != null && f > 0) parts.push(`مميّز ${fmt(f)} أيام`); return parts.join(' · ') || '—'; };
   const renderListings = () => {
     const f = S.listF, q = f.q.trim().toLowerCase();
     const rows = S.data.listings.filter((l) => (!f.st || l.display_status === f.st || l.status === f.st) && (!q || [l.title, l.city, l.district, l.owner_name, l.owner_email].join(' ').toLowerCase().includes(q))).sort((a, b) => ts(b.created_at) - ts(a.created_at));
     const counts = {}; S.data.listings.forEach((l) => { counts[l.display_status] = (counts[l.display_status] || 0) + 1; });
-    return `<div class="sh"><div><h2>كل الإعلانات</h2><p>${fmt(S.data.listings.length)} إعلان. تقدر توقف أو تنشر أو تأرشف أي إعلان.</p></div></div>
+    return `<div class="sh"><div><h2>كل الإعلانات</h2><p>${fmt(S.data.listings.length)} إعلان. تقدر توقف أو تنشر أو تميّز أو تمدّد أو تحذف أي إعلان.</p></div><button class="ghost sm" data-act="csvListings">تصدير CSV</button></div>
       <div class="filters"><label>الحالة<select data-f="listF.st"><option value="">الكل</option>${Object.keys(LST).map((k) => `<option value="${k}" ${f.st === k ? 'selected' : ''}>${LST[k][0]} (${fmt(counts[k] || 0)})</option>`).join('')}</select></label><label>بحث<input data-f="listF.q" value="${esc(f.q)}" placeholder="عنوان، مدينة، مالك…"></label></div>
-      <div class="panel scroll">${rows.length ? `<table><thead><tr><th>الإعلان</th><th>المالك</th><th>السعر</th><th>مشاهدات / استفسارات</th><th>تاريخ</th><th>الحالة</th><th></th></tr></thead><tbody>${rows.map((l) => `<tr><td><a href="#" data-open-listing="${l.id}"><b>${esc(l.title)}</b></a><div class="small">${esc(l.district || '')}، ${esc(l.city || '')} · ${l.kind === 'apartment' ? 'شقة كاملة' : 'غرفة'}</div></td><td>${esc(l.owner_name || '')}${l.owner_verified ? '<span class="vchk">✓</span>' : ''}<div class="small" dir="ltr">${esc(l.owner_email || '')}</div></td><td>${fmt(l.price)}</td><td>${fmt(l.views)} / ${fmt(l.inquiries)}</td><td class="small">${dstr(l.created_at)}</td><td>${st(LST, l.display_status)}</td><td><div class="row">${['pending_review', 'rejected'].includes(l.status) ? `<button class="ok sm" data-act="approve" data-id="${l.id}">موافقة</button>` : ''}${['active'].includes(l.status) ? `<a class="small" href="/listing/${l.id}" target="_blank" rel="noopener">عرض</a><button class="ghost sm" data-act="lstatus" data-id="${l.id}" data-s="paused">إيقاف</button>` : ''}${['paused', 'archived'].includes(l.status) && l.approved_at ? `<button class="ghost sm" data-act="lstatus" data-id="${l.id}" data-s="active">نشر</button>` : ''}${l.status !== 'archived' ? `<button class="ghost sm" data-act="lstatus" data-id="${l.id}" data-s="archived">أرشفة</button>` : ''}</div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">مفيش إعلانات بالفلتر ده.</div>'}</div>`;
+      <div class="panel scroll">${rows.length ? `<table><thead><tr><th>الإعلان</th><th>المالك</th><th>السعر</th><th>مشاهدات / استفسارات</th><th>تاريخ</th><th>المدة</th><th>الحالة</th><th></th></tr></thead><tbody>${rows.map((l) => `<tr><td><a href="#" data-open-listing="${l.id}"><b>${esc(l.title)}</b></a>${l.featured ? ' <span class="st feat">مميّز</span>' : ''}<div class="small">${esc(l.district || '')}، ${esc(l.city || '')} · ${l.kind === 'apartment' ? 'شقة كاملة' : 'غرفة'}${l.video ? ' · فيديو' : ''}</div></td><td>${esc(l.owner_name || '')}${l.owner_verified ? '<span class="vchk">✓</span>' : ''}<div class="small" dir="ltr">${esc(l.owner_email || '')}</div></td><td>${fmt(l.price)}</td><td>${fmt(l.views)} / ${fmt(l.inquiries)}</td><td class="small">${dstr(l.created_at)}</td><td class="small">${period(l)}</td><td>${st(LST, l.display_status)}</td><td><div class="row">${['pending_review', 'rejected'].includes(l.status) ? `<button class="ok sm" data-act="approve" data-id="${l.id}">موافقة</button>` : ''}${l.status === 'active' ? `<button class="ghost sm" data-act="feature" data-id="${l.id}" data-days="${l.featured ? 0 : 7}">${l.featured ? 'إلغاء التمييز' : 'تمييز ٧ أيام'}</button>` : ''}<button class="ghost sm" data-act="extend" data-id="${l.id}">تمديد ٣٠ يوم</button>${['active'].includes(l.status) ? `<a class="small" href="/listing/${l.id}" target="_blank" rel="noopener">عرض</a><button class="ghost sm" data-act="lstatus" data-id="${l.id}" data-s="paused">إيقاف</button>` : ''}${['paused', 'archived'].includes(l.status) && l.approved_at ? `<button class="ghost sm" data-act="lstatus" data-id="${l.id}" data-s="active">نشر</button>` : ''}${l.status !== 'archived' ? `<button class="ghost sm" data-act="lstatus" data-id="${l.id}" data-s="archived">أرشفة</button>` : ''}<button class="warn sm${S.armed === 'l' + l.id ? ' armed' : ''}" data-act="delListing" data-id="${l.id}">${S.armed === 'l' + l.id ? 'متأكد؟ حذف نهائي' : 'حذف'}</button></div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">مفيش إعلانات بالفلتر ده.</div>'}</div>`;
   };
 
   /* ---------- leads (clients) ---------- */
@@ -247,9 +249,9 @@
     const f = S.accF, q = f.q.trim().toLowerCase();
     const rows = S.data.users.filter((u) => (!f.role || u.role === f.role) && (!q || [u.name, u.email, u.job].join(' ').toLowerCase().includes(q))).sort((a, b) => ts(b.created_at) - ts(a.created_at));
     const c = (r) => S.data.users.filter((u) => u.role === r).length;
-    return `<div class="sh"><div><h2>الحسابات المسجّلة</h2><p>${fmt(S.data.users.length)} حساب: ${fmt(c('tenant'))} مستأجر، ${fmt(c('owner'))} مالك.</p></div></div>
+    return `<div class="sh"><div><h2>الحسابات المسجّلة</h2><p>${fmt(S.data.users.length)} حساب: ${fmt(c('tenant'))} مستأجر، ${fmt(c('owner'))} مالك.</p></div><button class="ghost sm" data-act="csvUsers">تصدير CSV</button></div>
       <div class="filters"><label>النوع<select data-f="accF.role"><option value="">الكل</option>${Object.entries(ROLE).map(([k, v]) => `<option value="${k}" ${f.role === k ? 'selected' : ''}>${v} (${fmt(c(k))})</option>`).join('')}</select></label><label>بحث<input data-f="accF.q" value="${esc(f.q)}" placeholder="اسم، إيميل…"></label></div>
-      <div class="panel scroll">${rows.length ? `<table><thead><tr><th>الاسم</th><th>الإيميل</th><th>النوع</th><th>إعلانات / حجوزات</th><th>تاريخ التسجيل</th><th>الحالة</th><th></th></tr></thead><tbody>${rows.map((u) => `<tr><td><b>${esc(u.name)}</b>${u.verified ? '<span class="vchk" title="موثّق">✓</span>' : ''}<div class="small">${[u.age ? fmt(u.age) + ' سنة' : '', u.job, u.gender === 'f' ? 'أنثى' : 'ذكر'].filter(Boolean).map(esc).join(' · ')}</div></td><td dir="ltr" style="text-align:right">${esc(u.email)}</td><td>${esc(ROLE[u.role] || u.role)}</td><td>${fmt(u.listings)} / ${fmt(u.bookings)}</td><td class="small">${dstr(u.created_at)}</td><td>${u.disabled ? '<span class="st bad">موقوف</span>' : u.suspended_until && ts(u.suspended_until) > Date.now() ? '<span class="st wait">مراسلة معلّقة</span>' : '<span class="st ok">نشط</span>'}</td><td><div class="row"><button class="ghost sm" data-act="verify" data-id="${u.id}" data-v="${u.verified ? 0 : 1}">${u.verified ? 'إلغاء التوثيق' : 'توثيق'}</button>${u.role !== 'admin' ? `<button class="${u.disabled ? 'ghost' : 'warn'} sm${S.armed === 'u' + u.id ? ' armed' : ''}" data-act="disable" data-id="${u.id}" data-v="${u.disabled ? 0 : 1}">${u.disabled ? 'تفعيل الحساب' : S.armed === 'u' + u.id ? 'متأكد؟' : 'إيقاف الحساب'}</button>` : ''}</div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">مفيش حسابات بالفلتر ده.</div>'}</div>`;
+      <div class="panel scroll">${rows.length ? `<table><thead><tr><th>الاسم</th><th>الإيميل</th><th>النوع</th><th>إعلانات / حجوزات</th><th>تاريخ التسجيل</th><th>الحالة</th><th></th></tr></thead><tbody>${rows.map((u) => `<tr><td><b>${esc(u.name)}</b>${u.verified ? '<span class="vchk" title="موثّق">✓</span>' : ''}<div class="small">${[u.age ? fmt(u.age) + ' سنة' : '', u.job, u.gender === 'f' ? 'أنثى' : 'ذكر'].filter(Boolean).map(esc).join(' · ')}</div></td><td dir="ltr" style="text-align:right">${esc(u.email)}</td><td>${esc(ROLE[u.role] || u.role)}</td><td>${fmt(u.listings)} / ${fmt(u.bookings)}</td><td class="small">${dstr(u.created_at)}</td><td>${u.disabled ? '<span class="st bad">موقوف</span>' : u.suspended_until && ts(u.suspended_until) > Date.now() ? '<span class="st wait">مراسلة معلّقة</span>' : '<span class="st ok">نشط</span>'}</td><td><div class="row"><button class="ghost sm" data-act="verify" data-id="${u.id}" data-v="${u.verified ? 0 : 1}">${u.verified ? 'إلغاء التوثيق' : 'توثيق'}</button>${u.role !== 'admin' ? `<button class="${u.disabled ? 'ghost' : 'warn'} sm${S.armed === 'u' + u.id ? ' armed' : ''}" data-act="disable" data-id="${u.id}" data-v="${u.disabled ? 0 : 1}">${u.disabled ? 'تفعيل الحساب' : S.armed === 'u' + u.id ? 'متأكد؟' : 'إيقاف الحساب'}</button><button class="warn sm${S.armed === 'd' + u.id ? ' armed' : ''}" data-act="delUser" data-id="${u.id}" title="يحذف الحساب وكل إعلاناته">${S.armed === 'd' + u.id ? `متأكد؟ ${u.listings ? 'هيتحذف معاه ' + fmt(u.listings) + ' إعلان' : 'حذف نهائي'}` : u.role === 'owner' ? 'حذف المؤجر' : 'حذف الحساب'}</button>` : ''}</div></td></tr>`).join('')}</tbody></table>` : '<div class="empty">مفيش حسابات بالفلتر ده.</div>'}</div>`;
   };
 
   /* ---------- drawer ---------- */
@@ -273,7 +275,7 @@
       const iq = S.data.inquiries.filter((i) => i.listing_id === l.id);
       body = `<div class="row" style="justify-content:space-between"><h2>${esc(l.title)}</h2><button class="ghost sm" data-act="closeDrawer">إغلاق</button></div>
         ${l.cover ? `<div style="aspect-ratio:16/9;border-radius:14px;background:url('${esc(l.cover)}') center/cover"></div>` : ''}
-        ${kv([['الحالة', st(LST, l.display_status), 1], ['المالك', `${esc(l.owner_name || '')}${l.owner_verified ? ' ✓' : ''} · <span dir="ltr">${esc(l.owner_email || '')}</span>`, 1], ['المكان', `${l.district || ''}، ${l.city || ''}`], ['النوع', l.kind === 'apartment' ? `شقة كاملة · ${fmt(l.partners_needed)} شريك` : 'غرفة'], ['السعر', fmt(l.price) + ' ريال'], ['إجمالي الإيجار', l.total_rent ? fmt(l.total_rent) + ' ريال' : null], ['الغرف', l.rooms], ['أماكن متاحة', l.slots_left], ['الصور', fmt(l.photos)], ['الصفات المطلوبة', l.traits.join('، ')], ['عن السكن', l.about], ['مشاهدات', fmt(l.views)], ['تاريخ الإنشاء', dstr(l.created_at)], ['تاريخ الموافقة', l.approved_at ? dstr(l.approved_at) : null], ['سبب الرفض', l.reject_reason]])}
+        ${kv([['الحالة', st(LST, l.display_status), 1], ['المالك', `${esc(l.owner_name || '')}${l.owner_verified ? ' ✓' : ''} · <span dir="ltr">${esc(l.owner_email || '')}</span>`, 1], ['المكان', `${l.district || ''}، ${l.city || ''}`], ['النوع', l.kind === 'apartment' ? `شقة كاملة · ${fmt(l.partners_needed)} شريك` : 'غرفة'], ['السعر', fmt(l.price) + ' ريال'], ['إجمالي الإيجار', l.total_rent ? fmt(l.total_rent) + ' ريال' : null], ['الغرف', l.rooms], ['أماكن متاحة', l.slots_left], ['الصور', fmt(l.photos)], ['الصفات المطلوبة', l.traits.join('، ')], ['عن السكن', l.about], ['مشاهدات', fmt(l.views)], ['تاريخ الإنشاء', dstr(l.created_at)], ['تاريخ الموافقة', l.approved_at ? dstr(l.approved_at) : null], ['المدة المدفوعة', period(l), 1], ['أقل مدة سكن', l.min_months ? fmt(l.min_months) + ' أشهر' : null], ['فيديو', l.video ? 'موجود' : null], ['سبب الرفض', l.reject_reason]])}
         <div class="row">${['pending_review', 'rejected'].includes(l.status) ? `<button class="ok sm" data-act="approve" data-id="${l.id}">موافقة ونشر</button>` : ''}${l.status === 'pending_review' ? `<button class="warn sm" data-act="reject" data-id="${l.id}" data-from-drawer="1">رفض</button>` : ''}${l.status === 'active' ? `<a href="/listing/${l.id}" target="_blank" rel="noopener">فتح الإعلان</a>` : ''}</div>
         <h3 style="margin:8px 0 0">الحجوزات (${fmt(bs.length)})</h3>${bs.length ? bs.map((b) => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><a href="#" data-open-lead="${esc(b.key)}">${esc(b.name)}</a>${b.guest ? '<span class="src guest">بدون حساب</span>' : ''}${st(BST, b.status)}<span class="small">${dstr(b.created_at)}</span></div>`).join('') : '<p class="small">مفيش حجوزات.</p>'}
         <h3 style="margin:8px 0 0">الاستفسارات (${fmt(iq.length)})</h3>${iq.length ? iq.map((i) => `<div style="border-bottom:1px solid var(--line);padding:6px 0"><a href="#" data-open-lead="${esc(i.key)}">${esc(i.name || '')}</a> <span class="small">${dstr(i.created_at)}</span><div class="small">${esc(i.message)}</div></div>`).join('') : '<p class="small">مفيش استفسارات.</p>'}`;
@@ -297,8 +299,8 @@
   const render = () => {
     if (!S.data) return;
     const pc = pending().length, newLeads = leads().filter((l) => l.step === 1).length;
-    const tabs = [['ov', 'المتابعة'], ['appr', 'الموافقات', pc], ['leads', 'العملاء', newLeads], ['listings', 'الإعلانات'], ['acc', 'الحسابات']];
-    const body = S.tab === 'appr' ? renderApprovals() : S.tab === 'leads' ? renderLeads() : S.tab === 'listings' ? renderListings() : S.tab === 'acc' ? renderAccounts() : renderOverview();
+    const tabs = [['ov', 'المتابعة'], ['appr', 'الموافقات', pc], ['leads', 'العملاء', newLeads], ['listings', 'الإعلانات'], ['acc', 'الحسابات'], ['rev', 'التقييمات'], ['pay', 'المدفوعات']];
+    const body = S.tab === 'appr' ? renderApprovals() : S.tab === 'leads' ? renderLeads() : S.tab === 'listings' ? renderListings() : S.tab === 'acc' ? renderAccounts() : S.tab === 'rev' ? renderReviews() : S.tab === 'pay' ? renderPayments() : renderOverview();
     const focusF = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null;
     $('#app').innerHTML = `<header class="ctlbar"><div class="in"><div class="row"><div class="logo"><span class="dot"></span>لوحة التحكم</div><span class="small">${new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
       <nav class="tabs" role="tablist">${tabs.map((t) => `<button role="tab" class="${S.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}">${t[1]}${t[2] ? `<span class="cnt">${fmt(t[2])}</span>` : ''}</button>`).join('')}</nav>
@@ -331,6 +333,35 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `rentshare-clients-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
 
+  const download = (name, head, rows) => {
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const lines = [head.map(q).join(',')].concat(rows.map((r) => r.map(q).join(',')));
+    const blob = new Blob(['\ufeff' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `rentshare-${name}-${new Date().toISOString().slice(0, 10)}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  const csvListings = () => download('listings', ['رقم', 'الإعلان', 'المدينة', 'الحي', 'النوع', 'المالك', 'إيميل المالك', 'السعر', 'الحالة', 'مدفوع حتى', 'مميّز حتى', 'مشاهدات', 'استفسارات', 'تاريخ الإنشاء'],
+    S.data.listings.map((l) => [l.id, l.title, l.city, l.district, l.kind === 'apartment' ? 'شقة كاملة' : 'غرفة', l.owner_name, l.owner_email, l.price, (LST[l.display_status] || [l.display_status])[0], l.paid_until || '', l.featured_until || '', l.views, l.inquiries, l.created_at]));
+  const csvUsers = () => download('accounts', ['رقم', 'الاسم', 'الإيميل', 'النوع', 'موثّق', 'موقوف', 'إعلانات', 'حجوزات', 'تاريخ التسجيل'],
+    S.data.users.map((u) => [u.id, u.name, u.email, ROLE[u.role] || u.role, u.verified ? 'نعم' : 'لا', u.disabled ? 'نعم' : 'لا', u.listings, u.bookings, u.created_at]));
+  const PKIND = { commission: 'عمولة حجز', listing: 'نشر إعلان', featured: 'تمييز إعلان', subscription: 'اشتراك (قديم)', photo: 'تصوير' };
+  const PST = { paid: ['مدفوع', 'ok'], refunded: ['مسترجع', 'bad'], failed: ['فشل', 'bad'] };
+  const csvPayments = () => download('payments', ['رقم', 'النوع', 'المبلغ', 'الحالة', 'المستخدم', 'التاريخ'],
+    S.data.payments.map((p) => [p.id, PKIND[p.kind] || p.kind, p.amount, (PST[p.status] || [p.status])[0], (S.data.users.find((u) => u.id === p.user_id) || {}).email || '', p.paid_at || p.created_at]));
+
+  const renderReviews = () => {
+    const rv = S.data.reviews || [];
+    return `<div class="sh"><div><h2>التقييمات</h2><p>${fmt(rv.length)} تقييم بين المستأجرين والمؤجرين بعد الاستلام. تقدر تخفي أي تقييم مسيء.</p></div></div>
+      <div class="panel scroll">${rv.length ? `<table><thead><tr><th>من</th><th>إلى</th><th>التقييم</th><th>النص</th><th>التاريخ</th><th></th></tr></thead><tbody>${rv.map((r) => `<tr><td>${esc(r.from_name || '')}<div class="small">${r.role === 'tenant' ? 'مستأجر' : 'مؤجر'}</div></td><td>${esc(r.to_name || '')}</td><td><b>${fmt(r.rating)}</b> / ٥</td><td class="small">${esc(r.text || '—')}</td><td class="small">${dstr(r.created_at)}</td><td>${r.hidden ? `<span class="st bad">مخفي</span> <button class="ghost sm" data-act="hideReview" data-id="${r.id}" data-v="0">إظهار</button>` : `<button class="ghost sm" data-act="hideReview" data-id="${r.id}" data-v="1">إخفاء</button>`}</td></tr>`).join('')}</tbody></table>` : '<div class="empty">مفيش تقييمات لسه.</div>'}</div>`;
+  };
+  const renderPayments = () => {
+    const ps = S.data.payments.slice().sort((a, b) => b.id - a.id);
+    const sum = (k) => ps.filter((p) => p.status === 'paid' && (!k || p.kind === k)).reduce((n, p) => n + p.amount, 0);
+    const f = S.data.fees || {};
+    return `<div class="sh"><div><h2>المدفوعات</h2><p>الأسعار الحالية: نشر الإعلان ${fmt(f.listing)} ريال / ${fmt(f.listing_days)} يوم · التمييز ${fmt(f.featured)} ريال / ${fmt(f.featured_days)} أيام · عمولة الحجز ${fmt(f.commission)} ريال.</p></div><button class="ghost sm" data-act="csvPayments">تصدير CSV</button></div>
+      <div class="kpis"><div class="kpi"><b>${fmt(sum())}</b><span>إجمالي المدفوع (ريال)</span></div><div class="kpi"><b>${fmt(sum('listing'))}</b><span>نشر إعلانات</span></div><div class="kpi"><b>${fmt(sum('featured'))}</b><span>تمييز</span></div><div class="kpi"><b>${fmt(sum('commission'))}</b><span>عمولات حجز</span></div><div class="kpi"><b>${fmt(ps.filter((p) => p.status === 'refunded').reduce((n, p) => n + p.amount, 0))}</b><span>مسترجع</span></div></div>
+      <div class="panel scroll">${ps.length ? `<table><thead><tr><th>التاريخ</th><th>النوع</th><th>المستخدم</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>${ps.slice(0, 300).map((p) => { const u = S.data.users.find((x) => x.id === p.user_id); return `<tr><td class="small">${dstr(p.paid_at || p.created_at)}</td><td>${esc(PKIND[p.kind] || p.kind)}</td><td>${u ? esc(u.name) + `<div class="small" dir="ltr">${esc(u.email)}</div>` : '<span class="small">زائر</span>'}</td><td><b>${fmt(p.amount)}</b></td><td>${st(PST, p.status)}</td></tr>`; }).join('')}</tbody></table>` : '<div class="empty">مفيش مدفوعات لسه.</div>'}</div>`;
+  };
+
   /* ---------- events ---------- */
   document.addEventListener('click', (e) => {
     const t = e.target.closest('[data-tab],[data-range],[data-lview],[data-act],[data-open-lead],[data-open-listing]');
@@ -357,6 +388,18 @@
         if (t.dataset.v === '1' && S.armed !== 'u' + id) { S.armed = 'u' + id; render(); setTimeout(() => { if (S.armed === 'u' + id) { S.armed = null; render(); } }, 4000); break; }
         S.armed = null; act(() => api(`/api/control/users/${id}`, { method: 'PATCH', body: { disabled: t.dataset.v === '1' } }), t.dataset.v === '1' ? 'اتوقف الحساب' : 'اتفعّل الحساب'); break;
       case 'csv': csv(); break;
+      case 'csvListings': csvListings(); break;
+      case 'csvUsers': csvUsers(); break;
+      case 'csvPayments': csvPayments(); break;
+      case 'feature': act(() => api(`/api/control/listings/${id}/feature`, { method: 'POST', body: { days: +t.dataset.days } }), +t.dataset.days ? 'الإعلان صار مميّز ٧ أيام' : 'اتلغى التمييز'); break;
+      case 'extend': act(() => api(`/api/control/listings/${id}/extend`, { method: 'POST', body: { days: 30 } }), 'اتمدّد الإعلان ٣٠ يوم'); break;
+      case 'delListing':
+        if (S.armed !== 'l' + id) { S.armed = 'l' + id; render(); setTimeout(() => { if (S.armed === 'l' + id) { S.armed = null; render(); } }, 4000); break; }
+        S.armed = null; S.drawer = null; act(() => api(`/api/control/listings/${id}`, { method: 'DELETE' }), 'اتحذف الإعلان'); break;
+      case 'delUser':
+        if (S.armed !== 'd' + id) { S.armed = 'd' + id; render(); setTimeout(() => { if (S.armed === 'd' + id) { S.armed = null; render(); } }, 5000); break; }
+        S.armed = null; act(() => api(`/api/control/users/${id}`, { method: 'DELETE' }), 'اتحذف الحساب وإعلاناته'); break;
+      case 'hideReview': act(() => api(`/api/control/reviews/${id}`, { method: 'PATCH', body: { hidden: t.dataset.v === '1' } }), t.dataset.v === '1' ? 'اتخفى التقييم' : 'التقييم رجع يظهر'); break;
       case 'closeDrawer': S.drawer = null; render(); break;
       case 'saveNote': setLead(t.dataset.key, { note: ($('#leadNote') || {}).value || '' }); break;
       default:
