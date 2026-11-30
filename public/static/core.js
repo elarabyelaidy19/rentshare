@@ -395,7 +395,7 @@ window.RS = (() => {
   });
 
   // Shared form bits
-  const PayMethods = (pay) => META.payment_mode !== 'sandbox' ? `
+  const PayMethods = (pay) => META.payment_mode === 'off' ? `<div class="alert warn">${icon('alert', 18)}<span>الدفع الإلكتروني غير متاح الآن — جرّب بعد شوي.</span></div>` : META.payment_mode !== 'sandbox' ? `
     <div class="pay-tap"><div class="pay-logos"><span>مدى</span><span>Visa</span><span>Mastercard</span><span>Apple Pay</span><span>STC Pay</span></div>
       <p class="fine">${icon('lock', 14)} بتنتقل لصفحة الدفع الآمنة من ${META.payment_provider === 'moyasar' ? 'ميسّر (Moyasar)' : 'Tap'}، وتختار طريقة الدفع هناك. بيانات بطاقتك ما تمر على شير رنت.</p>
       ${META.payment_mode === 'test' ? `<div class="alert warn">${icon('alert', 18)}<span>وضع الاختبار: استخدم بطاقات الاختبار من ${META.payment_provider === 'moyasar' ? 'Moyasar' : 'Tap'} — ما يُخصم أي مبلغ حقيقي.</span></div>` : ''}</div>` : `

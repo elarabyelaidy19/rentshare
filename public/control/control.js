@@ -350,12 +350,14 @@
     if (!S.data) return;
     const pc = pending().length, newLeads = leads().filter((l) => l.step === 1).length;
     const tabs = [['ov', 'المتابعة'], ['appr', 'الموافقات', pc], ['leads', 'العملاء', newLeads], ['listings', 'الإعلانات'], ['acc', 'الحسابات'], ['rev', 'التقييمات'], ['pay', 'المدفوعات'], ['price', 'الأسعار']];
+    const pay = S.data.payment || {};
+    const payBanner = pay.mode === 'live' ? '' : `<div class="pay-banner ${pay.mode === 'test' ? 'warn' : 'bad'}"><b>${pay.mode === 'test' ? 'الدفع في وضع الاختبار' : pay.mode === 'off' ? 'الدفع متوقف — بوابة الدفع مش مربوطة' : 'الدفع في الوضع التجريبي الداخلي'}</b><span>${pay.mode === 'test' ? 'المفتاح الحالي تجريبي (sk_test_) — ما يُخصم أي مبلغ حقيقي. حط المفتاح السري الحقيقي (sk_live_) في إعدادات السيرفر.' : (pay.issues || []).map(esc).join(' · ') || 'أضف MOYASAR_SECRET_KEY في إعدادات السيرفر.'}</span></div>`;
     const body = S.tab === 'appr' ? renderApprovals() : S.tab === 'leads' ? renderLeads() : S.tab === 'listings' ? renderListings() : S.tab === 'acc' ? renderAccounts() : S.tab === 'rev' ? renderReviews() : S.tab === 'pay' ? renderPayments() : S.tab === 'price' ? renderPricing() : renderOverview();
     const focusF = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null;
     $('#app').innerHTML = `<header class="ctlbar"><div class="in"><div class="row"><div class="logo"><span class="dot"></span>لوحة التحكم</div><span class="small">${new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
       <nav class="tabs" role="tablist">${tabs.map((t) => `<button role="tab" class="${S.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}">${t[1]}${t[2] ? `<span class="cnt">${fmt(t[2])}</span>` : ''}</button>`).join('')}</nav>
       <div class="row"><span class="small" dir="ltr">${esc(S.me.email || '')}</span><button class="ghost sm" data-act="logout">خروج</button></div></div></header>
-      <main class="wrap">${body}<p class="foot">اللوحة دي خاصة بيك: الدخول بإيميل وكلمة مرور من إعدادات الخادم ومنفصل عن حسابات الموقع. آخر تحديث للبيانات ${new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}.</p></main>${renderDrawer()}`;
+      <main class="wrap">${payBanner}${body}<p class="foot">اللوحة دي خاصة بيك: الدخول بإيميل وكلمة مرور من إعدادات الخادم ومنفصل عن حسابات الموقع. آخر تحديث للبيانات ${new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}.</p></main>${renderDrawer()}`;
     if (focusF) { const el = $(`[data-f="${focusF}"]`); if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } }
     if (S.tab === 'ov') requestAnimationFrame(afterOverview);
   };
