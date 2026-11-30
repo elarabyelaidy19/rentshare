@@ -158,7 +158,10 @@ window.RS = (() => {
   const errorPage = (err) => mount(Nav('') + `<main class="wrap post"><div class="success"><h1>تعذّر تحميل الصفحة</h1><p>${esc(errMsg(err))}</p><div class="row"><a class="btn" href="${esc(location.pathname)}">إعادة المحاولة</a><a class="btn ghost" href="/">الرئيسية</a></div></div></main>` + Footer());
   const notFound = () => mount(Nav('') + `<main class="wrap post"><div class="success"><h1>الصفحة غير موجودة</h1><p>الرابط اللي فتحته غير متاح أو انتهت مدته.</p><div class="row"><a class="btn" href="/browse">تصفّح الغرف</a><a class="btn ghost" href="/">الرئيسية</a></div></div></main>` + Footer());
   const requireLogin = (next) => { if (user()) return true; go('/login?next=' + encodeURIComponent(next || location.pathname + location.search)); return false; };
-  const requireRole = (role, next) => { if (!requireLogin(next)) return false; const u = user(); if (u.role === role || u.role === 'admin') return true; mount(Nav('') + `<main class="wrap post"><div class="success"><h1>غير مسموح</h1><p>هذه الصفحة مخصّصة لحساب ${role === 'owner' ? 'المالك' : role === 'admin' ? 'مدير المنصة' : 'المستأجر'}.</p><a class="btn" href="/">الرئيسية</a></div></main>` + Footer()); return false; };
+  // one account rents and hosts: opening an owner page in tenant mode (or the other way) just switches the mode
+  const switchMode = async (mode, to) => { try { const r = await post('/api/auth/mode', { mode }); setUser(r.user); toast(mode === 'owner' ? 'صرت في وضع المؤجر' : 'صرت في وضع المستأجر', 'ok'); } catch (err) { toast(errMsg(err), 'err'); } if (to) go(to); else render(); };
+  const requireRole = (role, next) => { if (!requireLogin(next)) return false; const u = user(); if (u.role === role || u.role === 'admin') return true;
+    if (['owner', 'tenant'].includes(role) && ['owner', 'tenant'].includes(u.role)) { loadingPage(); switchMode(role); return false; } mount(Nav('') + `<main class="wrap post"><div class="success"><h1>غير مسموح</h1><p>هذه الصفحة مخصّصة لحساب ${role === 'owner' ? 'المالك' : role === 'admin' ? 'مدير المنصة' : 'المستأجر'}.</p><a class="btn" href="/">الرئيسية</a></div></main>` + Footer()); return false; };
 
   // ---------- components ----------
   const MarkDoors = (s = 28, dark = false) => {
@@ -217,7 +220,8 @@ window.RS = (() => {
     const promo = META.promo && META.promo.active && lbParts.length ? `<div class="launch-bar">${icon('tag', 14)}<span><b>${esc(META.promo.label)}</b> · ${lbParts[0]}</span>${lbParts[1] ? `<span class="lb-more">· ${lbParts[1]}</span>` : ''}</div>` : '';
     const tab = (href, on, label, art) => `<a href="${href}" class="nav-tab ${on ? 'on' : ''}"${on ? ' aria-current="page"' : ''}>${art}<span>${label}</span></a>`;
     const host = !u ? `<a class="host-link" href="/post/owner">اعرض غرفتك</a>`
-      : u.role === 'tenant' ? `<a class="host-link" href="/requests/new">اطلب سكن</a>`
+      : u.role === 'tenant' ? `<a class="host-link" href="/dashboard" data-mode="owner">وضع المؤجر</a>`
+      : u.role === 'owner' ? `<a class="host-link" href="/browse" data-mode="tenant">وضع المستأجر</a>`
       : page === 'dashboard' ? `<a class="host-link" href="/browse">التبديل إلى التصفّح</a>` : `<a class="host-link" href="/dashboard">لوحة المالك</a>`;
     return promo + `
     <header class="nav nav--${mode}" id="site-nav">
@@ -286,6 +290,7 @@ window.RS = (() => {
           + (u.role === 'tenant' ? a('/my/bookings', 'حجوزاتي', true) + a('/favorites', 'المفضلة', true) : a('/dashboard', 'لوحة المالك', true) + a('/post/owner', 'اعرض غرفة جديدة', true)),
         (u.role === 'admin' ? a('/admin', 'إدارة المنصة') : '') + (u.role === 'tenant' ? a('/my/requests', 'طلباتي') + a('/my/alerts', 'تنبيهات الغرف') : a('/plans', 'الأسعار') + a('/photography', 'خدمة التصوير', false, '<span class="soon-pill sm">قريباً</span>') + a('/favorites', 'المفضلة') + a('/my/alerts', 'تنبيهات الغرف')) + a('/profile', 'ملفي الشخصي'),
         a('/map', 'البحث على الخريطة') + (u.role === 'tenant' ? a('/requests/new', 'اطلب سكن') : '') + a('/trust', 'الثقة والأمان'),
+        u.role === 'tenant' ? `<a href="/dashboard" data-mode="owner" role="menuitem"><span>التبديل لوضع المؤجر</span><small class="muted">اعرض غرفتك بنفس الحساب</small></a>` : u.role === 'owner' ? `<a href="/browse" data-mode="tenant" role="menuitem"><span>التبديل لوضع المستأجر</span><small class="muted">دوّر واحجز بنفس الحساب</small></a>` : '',
         `<a href="#" id="logout-link" role="menuitem"><span>تسجيل الخروج</span></a>`,
       ].filter(Boolean).join(sep) : [
         a('/login', 'تسجيل الدخول', true) + a('/register', 'إنشاء حساب'),
@@ -497,5 +502,6 @@ window.RS = (() => {
     render();
   };
 
-  return { FeeTxt, FeeUntil, baseMap, $app, fmt, esc, icon, AMENITY_ICONS, Rail, bindRails, todayPlus, fmtDate, fmtDT, api, post, ApiError, META, user, setUser, toast, errMsg, route, go, replace, render, mount, loadingPage, errorPage, notFound, requireLogin, requireRole, Logo, Img, Ph, GenderBadge, ProBadge, Verified, KindBadge, Slots, Status, Nav, bindNav, Footer, ListingCard, PayMethods, Price, PromoTag, Prog, chips, mkField, captureFields, requireFields, confirmPayment, Uploader, Lightbox, refreshCounts, boot };
+  document.addEventListener('click', (e) => { const m = e.target.closest('[data-mode]'); if (!m || !user()) return; e.preventDefault(); switchMode(m.dataset.mode, m.getAttribute('href')); });
+  return { switchMode, FeeTxt, FeeUntil, baseMap, $app, fmt, esc, icon, AMENITY_ICONS, Rail, bindRails, todayPlus, fmtDate, fmtDT, api, post, ApiError, META, user, setUser, toast, errMsg, route, go, replace, render, mount, loadingPage, errorPage, notFound, requireLogin, requireRole, Logo, Img, Ph, GenderBadge, ProBadge, Verified, KindBadge, Slots, Status, Nav, bindNav, Footer, ListingCard, PayMethods, Price, PromoTag, Prog, chips, mkField, captureFields, requireFields, confirmPayment, Uploader, Lightbox, refreshCounts, boot };
 })();

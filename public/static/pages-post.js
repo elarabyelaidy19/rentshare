@@ -90,7 +90,7 @@
     if (r.role === 'seeker') return go('/browse');
     if (!requireLogin()) return;
     const u = user();
-    if (u.role === 'tenant') { mount(Nav('post') + `<main class="wrap post"><div class="success"><h1>حساب مالك مطلوب</h1><p>نشر الغرف متاح لحسابات الملاك فقط. حسابك الحالي مستأجر — تقدر تنشئ حساب مالك ببريد آخر.</p><div class="row"><a class="btn" href="/register?role=owner">حساب مالك جديد</a><a class="btn ghost" href="/browse">تصفّح الغرف</a></div></div></main>` + Footer()); bindNav(); return; }
+    if (u.role === 'tenant') { loadingPage(); return RS.switchMode('owner', location.pathname + location.search); }
     loadingPage();
     let dash; try { dash = await api('/api/owner/dashboard'); } catch (e) { return RS.errorPage(e); }
     const sub = dash.subscription;
