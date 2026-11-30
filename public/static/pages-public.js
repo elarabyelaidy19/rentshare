@@ -634,7 +634,7 @@
     const f = document.getElementById('login-form');
     f.addEventListener('submit', async (e) => {
       e.preventDefault(); const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'جارٍ الدخول…';
-      try { const { user: u } = await post('/api/auth/login', { email: f.email.value, password: f.password.value }); setUser(u); toast(`أهلاً ${u.name}`, 'ok'); const nx = r.q.get('next') || (u.role === 'owner' ? '/dashboard' : u.role === 'admin' ? '/admin' : '/');
+      try { const { user: u } = await post('/api/auth/login', { email: f.email.value, password: f.password.value, mode: ['owner', 'tenant'].includes(r.q.get('mode')) ? r.q.get('mode') : undefined }); setUser(u); toast(`أهلاً ${u.name}`, 'ok'); const nx = r.q.get('next') || (u.role === 'owner' ? '/dashboard' : u.role === 'admin' ? '/admin' : '/');
         // an account that hasn't confirmed its email yet goes to /verify first (the code is sent there)
         go(META.mail_enabled && !u.email_verified_at && u.role !== 'admin' ? '/verify?next=' + encodeURIComponent(nx) : nx); }
       catch (err) { document.getElementById('login-err').innerHTML = `<div class="alert err">${icon('alert', 18)}<span>${esc(errMsg(err))}</span></div>`; btn.disabled = false; btn.textContent = 'دخول'; }
@@ -648,6 +648,7 @@
         <div class="auth-head"><h1>إنشاء حساب</h1></div>
         <h2>أهلاً بك في شير رنت</h2>
         <div class="role-pick two-up" id="role-pick"><button type="button" class="pm ${st.role === 'tenant' ? 'on' : ''}" data-role="tenant"><b>مستأجر</b><small>أبحث عن غرفة أو شركاء</small></button><button type="button" class="pm ${st.role === 'owner' ? 'on' : ''}" data-role="owner"><b>مالك</b><small>عندي شقة أو غرف للتأجير</small></button></div>
+        <p class="fine" style="margin:-4px 0 4px">${icon('refresh', 13)} نفس الحساب ينفع للاتنين: تقدر تبدّل بين وضع المستأجر والمؤجر في أي وقت من القائمة.</p>
         <div class="fld"><label>القسم</label><div class="seg big" id="reg-gender"><button type="button" data-g="m" class="${st.gender === 'm' ? 'on' : ''}">${st.role === 'owner' ? 'سكن شباب' : 'شاب'}</button><button type="button" data-g="f" class="${st.gender === 'f' ? 'on' : ''}">${st.role === 'owner' ? 'سكن بنات' : 'بنت'}</button></div></div>
         <div class="fld-group">
           <div class="fld"><label for="r-name">الاسم الأول</label><input id="r-name" name="name" autocomplete="given-name" required></div>
@@ -665,8 +666,14 @@
       f.addEventListener('submit', async (e) => {
         e.preventDefault(); if (!requireFields(['name', 'email', 'password'], 'reg-form')) return;
         const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'جارٍ الإنشاء…';
-        try { const { user: u } = await post('/api/auth/register', { name: f.elements.name.value, email: f.elements.email.value, password: f.elements.password.value, role: st.role, gender: st.gender, age: f.elements.age ? Number(f.elements.age.value) || undefined : undefined, job: f.elements.job ? f.elements.job.value : undefined, accept_terms: true, ref: r.q.get('ref') || undefined }); setUser(u); toast('تم إنشاء حسابك', 'ok'); const nx = r.q.get('next') || (u.role === 'owner' ? '/plans?welcome=1' : '/'); go(META.mail_enabled ? '/verify?next=' + encodeURIComponent(nx) : nx); }
-        catch (err) { document.getElementById('reg-err').innerHTML = `<div class="alert err">${icon('alert', 18)}<span>${esc(errMsg(err))}</span></div>`; btn.disabled = false; btn.textContent = 'إنشاء الحساب'; }
+        try { const { user: u, existing } = await post('/api/auth/register', { name: f.elements.name.value, email: f.elements.email.value, password: f.elements.password.value, role: st.role, gender: st.gender, age: f.elements.age ? Number(f.elements.age.value) || undefined : undefined, job: f.elements.job ? f.elements.job.value : undefined, accept_terms: true, ref: r.q.get('ref') || undefined }); setUser(u); toast(existing ? `عندك حساب بنفس الإيميل — دخلناك عليه في ${u.role === 'owner' ? 'وضع المؤجر' : 'وضع المستأجر'}` : 'تم إنشاء حسابك', 'ok'); const nx = r.q.get('next') || (u.role === 'owner' ? (existing ? '/dashboard' : '/plans?welcome=1') : '/'); go(META.mail_enabled && !u.email_verified_at ? '/verify?next=' + encodeURIComponent(nx) : nx); }
+        catch (err) {
+          // the email already has an account: same account works for renting and hosting — just sign in
+          const exists = err.data && err.data.error === 'exists';
+          const loginHref = `/login?mode=${st.role}${r.q.get('next') ? '&next=' + encodeURIComponent(r.q.get('next')) : ''}`;
+          document.getElementById('reg-err').innerHTML = exists ? `<div class="alert info">${icon('info', 18)}<span>${esc(errMsg(err))} <a class="link" href="${loginHref}">ادخل بحسابك ${st.role === 'owner' ? 'كمؤجر' : 'كمستأجر'}</a></span></div>` : `<div class="alert err">${icon('alert', 18)}<span>${esc(errMsg(err))}</span></div>`;
+          btn.disabled = false; btn.textContent = 'إنشاء الحساب';
+        }
       });
     };
     paint();
