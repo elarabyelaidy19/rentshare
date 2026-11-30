@@ -74,6 +74,42 @@
     toast(r.free ? 'تم — إعلانك منشور مجاناً بمناسبة الإطلاق' : r.listing_status === 'pending_review' ? 'تم الدفع — إعلانك عند الإدارة للمراجعة' : r.with_featured ? `تم الدفع — إعلانك منشور ومميّز أول ${fmt(F().featured_days)} أيام` : 'تم الدفع — إعلانك منشور', 'ok');
   };
 
+  // ---------- republish (same details) ----------
+  const republishFlow = (id, cur) => {
+    const st = { pick: (cur.rented || []).slice(), busy: false };
+    const isApt = cur.kind === 'apartment';
+    const box = document.createElement('div'); box.className = 'pay-ov'; box.setAttribute('role', 'dialog'); box.setAttribute('aria-modal', 'true');
+    const close = () => { box.remove(); document.removeEventListener('keydown', esc_); };
+    const esc_ = (e) => { if (e.key === 'Escape' && !st.busy) close(); };
+    const paint = () => {
+      box.innerHTML = `<form class="pay-card" novalidate>
+        <div class="pay-top"><b>أعد نشر ${isApt ? 'الغرف' : 'الغرفة'}</b><button type="button" class="icon-btn" data-x aria-label="إغلاق">${icon('x', 16)}</button></div>
+        <p class="muted">نرجّع الإعلان للمنصة بنفس التفاصيل — الصور، السعر، مواصفات ${isApt ? 'الشركاء' : 'المستأجر'} والفواتير — و${isApt ? 'الغرف اللي تختارها ترجع' : 'الغرفة ترجع'} «متاحة». تقدر تعدّل التفاصيل بعدين من لوحة المالك.</p>
+        ${isApt ? `<div class="fld"><label>الغرف اللي فضيت</label><div class="room-pick">${(cur.rooms || []).map((r) => `<button type="button" class="pm ${st.pick.includes(r.id) || r.status === 'available' ? 'on' : ''}" data-rp-room="${r.id}" ${r.status === 'available' ? 'disabled' : ''}><span><span class="radio"></span> <b>${esc(r.name)}</b></span><span>${r.status === 'available' ? 'متاحة' : r.status === 'rented' ? 'مؤجرة' : esc(r.status)} · ${fmt(r.share)} ر.س</span></button>`).join('')}</div></div>` : ''}
+        <div class="sum-row"><span>رسوم النشر</span>${FeeTxt('listing', 'ريال')}</div>
+        <p class="fine">لو باقي مدة مدفوعة على الإعلان القديم تنتقل للجديد تلقائياً.</p>
+        <button type="submit" class="btn brand block" ${st.busy ? 'disabled' : ''}>${st.busy ? 'جارٍ التجهيز…' : 'أعد النشر'}</button></form>`;
+    };
+    paint(); document.body.appendChild(box); document.addEventListener('keydown', esc_);
+    box.addEventListener('click', (e) => {
+      if (e.target === box || e.target.closest('[data-x]')) { if (!st.busy) close(); return; }
+      const r = e.target.closest('[data-rp-room]'); if (r && !r.disabled) { const v = +r.dataset.rpRoom; st.pick = st.pick.includes(v) ? st.pick.filter((x) => x !== v) : [...st.pick, v]; paint(); }
+    });
+    box.addEventListener('submit', async (e) => {
+      e.preventDefault(); if (st.busy) return;
+      if (isApt && !st.pick.length && !(cur.rooms || []).some((r) => r.status === 'available')) return toast('اختر الغرف اللي فضيت', 'err');
+      st.busy = true; paint();
+      try {
+        const r = await post(`/api/owner/listings/${id}/republish`, { room_ids: st.pick });
+        close();
+        if (r.status === 'active') { toast(r.carried ? 'رجع إعلانك يظهر — المدة المدفوعة انتقلت للإعلان الجديد' : 'رجع إعلانك يظهر للمستأجرين', 'ok'); return RS.render(); }
+        const paid = await payFor(r.id, 'listing', { featured: !!cur.featured });
+        if (paid) afterPayToast(paid, 'listing'); else toast('الإعلان جاهز — انشره من «الإعلانات» متى ما بغيت', 'info');
+        RS.render();
+      } catch (err) { toast(errMsg(err), 'err'); st.busy = false; paint(); }
+    });
+  };
+
   // ---------- owner edits the partner / tenant requirements of a listing ----------
   const editWho = (id, cur) => {
     const st = { traits: (cur.traits || []).slice(), busy: false };
@@ -142,6 +178,9 @@
       } catch (err) { toast(errMsg(err), 'err'); pb.disabled = false; pb.textContent = label; }
       return;
     }
+    // republish a room whose tenant left — same details, back on the platform
+    const rp = t.closest('[data-republish]');
+    if (rp) { let cur = {}; try { cur = JSON.parse(rp.dataset.rep); } catch { } republishFlow(+rp.dataset.republish, cur); return; }
     const ew = t.closest('[data-edit-who]');
     if (ew) { let cur = {}; try { cur = JSON.parse(ew.dataset.who); } catch { } editWho(+ew.dataset.editWho, cur); return; }
     const pay = t.closest('[data-pay-listing]');
