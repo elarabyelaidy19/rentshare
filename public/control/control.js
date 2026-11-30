@@ -369,7 +369,7 @@
       <div class="side-bd" data-act="menuClose"></div>
       <div class="main-col">
       <header class="mbar"><button class="ghost sm menu-btn" data-act="menuToggle" aria-label="القائمة">☰</button><b>${esc(cur[1])}</b><span class="small"></span></header>
-      <main class="wrap">${paused ? pausedBanner : payBanner}${body}<p class="foot">اللوحة دي خاصة بيك: الدخول بإيميل وكلمة مرور من إعدادات الخادم ومنفصل عن حسابات الموقع. آخر تحديث للبيانات ${new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}.</p></main></div></div>${renderDrawer()}`;
+      <main class="wrap">${paused ? pausedBanner : ''}${body}<p class="foot">اللوحة دي خاصة بيك: الدخول بإيميل وكلمة مرور من إعدادات الخادم ومنفصل عن حسابات الموقع. آخر تحديث للبيانات ${new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}.</p></main></div></div>${renderDrawer()}`;
     if (focusF) { const el = $(`[data-f="${focusF}"]`); if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } }
     if (S.tab === 'ov') requestAnimationFrame(afterOverview);
   };
