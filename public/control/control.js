@@ -350,12 +350,15 @@
     if (!S.data) return;
     const pc = pending().length, newLeads = leads().filter((l) => l.step === 1).length;
     const tabs = [['ov', 'المتابعة'], ['appr', 'الموافقات', pc], ['leads', 'العملاء', newLeads], ['listings', 'الإعلانات'], ['acc', 'الحسابات'], ['rev', 'التقييمات'], ['pay', 'المدفوعات'], ['price', 'الأسعار']];
+    const pay = S.data.payment || {};
+    const ipLine = pay.mode === 'live' ? '' : `<div class="ip-line">عنوان IP بتاع السيرفر (حطه في Moyasar ← مفاتيح الربط ← عناوين IP المسموحة): ${S.serverIp ? S.serverIp.map((x) => `<code dir="ltr">${esc(x)}</code>`).join(' ') : `<button class="ghost sm" data-act="serverIp">${S.ipBusy ? 'جارٍ…' : 'اعرض العنوان'}</button>`}</div>`;
+    const payBanner = pay.mode === 'live' ? '' : `<div class="pay-banner ${pay.mode === 'test' ? 'warn' : 'bad'}">${ipLine}<b>${pay.mode === 'test' ? 'الدفع في وضع الاختبار' : pay.mode === 'off' ? 'الدفع متوقف — بوابة الدفع مش مربوطة' : 'الدفع في الوضع التجريبي الداخلي'}</b><span>${pay.mode === 'test' ? 'المفتاح الحالي تجريبي (sk_test_) — ما يُخصم أي مبلغ حقيقي. حط المفتاح السري الحقيقي (sk_live_) في إعدادات السيرفر.' : (pay.issues || []).map(esc).join(' · ') || 'أضف MOYASAR_SECRET_KEY في إعدادات السيرفر.'}</span></div>`;
     const body = S.tab === 'appr' ? renderApprovals() : S.tab === 'leads' ? renderLeads() : S.tab === 'listings' ? renderListings() : S.tab === 'acc' ? renderAccounts() : S.tab === 'rev' ? renderReviews() : S.tab === 'pay' ? renderPayments() : S.tab === 'price' ? renderPricing() : renderOverview();
     const focusF = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null;
     $('#app').innerHTML = `<header class="ctlbar"><div class="in"><div class="row"><div class="logo"><span class="dot"></span>لوحة التحكم</div><span class="small">${new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
       <nav class="tabs" role="tablist">${tabs.map((t) => `<button role="tab" class="${S.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}">${t[1]}${t[2] ? `<span class="cnt">${fmt(t[2])}</span>` : ''}</button>`).join('')}</nav>
       <div class="row"><span class="small" dir="ltr">${esc(S.me.email || '')}</span><button class="ghost sm" data-act="logout">خروج</button></div></div></header>
-      <main class="wrap">${body}<p class="foot">اللوحة دي خاصة بيك: الدخول بإيميل وكلمة مرور من إعدادات الخادم ومنفصل عن حسابات الموقع. آخر تحديث للبيانات ${new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}.</p></main>${renderDrawer()}`;
+      <main class="wrap">${payBanner}${body}<p class="foot">اللوحة دي خاصة بيك: الدخول بإيميل وكلمة مرور من إعدادات الخادم ومنفصل عن حسابات الموقع. آخر تحديث للبيانات ${new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}.</p></main>${renderDrawer()}`;
     if (focusF) { const el = $(`[data-f="${focusF}"]`); if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } }
     if (S.tab === 'ov') requestAnimationFrame(afterOverview);
   };
@@ -492,6 +495,7 @@
         S.armed = null; act(() => api(`/api/control/users/${id}`, { method: 'DELETE' }), 'اتحذف الحساب وإعلاناته'); break;
       case 'hideReview': act(() => api(`/api/control/reviews/${id}`, { method: 'PATCH', body: { hidden: t.dataset.v === '1' } }), t.dataset.v === '1' ? 'اتخفى التقييم' : 'التقييم رجع يظهر'); break;
       case 'republish': if (!confirm('ترجّع الغرفة متاحة وتعيد نشر الإعلان بنفس التفاصيل؟')) break; act(async () => { const r = await api(`/api/control/listings/${id}/republish`, { method: 'POST', body: {} }); S.drawer = { type: 'listing', id: r.id }; }, 'اتعاد نشر الإعلان'); break;
+      case 'serverIp': S.ipBusy = true; render(); api('/api/control/server-ip').then((r) => { S.serverIp = r.ips; }).catch((err) => toast(err.message, 1)).finally(() => { S.ipBusy = false; render(); }); break;
       case 'closeDrawer': S.drawer = null; render(); break;
       case 'drawerBack': S.drawer = S.drawer && S.drawer.back; render(); break;
       case 'reportCsv': { const r = report(S.drawer.key); download('report', r.csvHead || r.head, r.rows.map((x) => x.csv || [])); break; }
