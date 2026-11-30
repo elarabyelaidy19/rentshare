@@ -136,8 +136,12 @@ window.RS = (() => {
     e.preventDefault(); go(href);
   });
   let renderSeq = 0;
+  // page title: a default per section; pages with their own subject (a listing, a city) set a better one
+  const DEFAULT_TITLE = 'شير رنت ShareRent — غرف وشقق مشتركة للإيجار في السعودية';
+  const setTitle = (t) => { document.title = t ? `${t} | شير رنت ShareRent` : DEFAULT_TITLE; };
   async function render() {
     const seq = ++renderSeq;
+    if (seq > 1) setTitle('');
     const path = location.pathname.replace(/\/+$/, '') || '/';
     const q = new URLSearchParams(location.search);
     document.querySelectorAll('.menu').forEach((m) => m.remove());
@@ -503,5 +507,5 @@ window.RS = (() => {
   };
 
   document.addEventListener('click', (e) => { const m = e.target.closest('[data-mode]'); if (!m || !user()) return; e.preventDefault(); switchMode(m.dataset.mode, m.getAttribute('href')); });
-  return { switchMode, FeeTxt, FeeUntil, baseMap, $app, fmt, esc, icon, AMENITY_ICONS, Rail, bindRails, todayPlus, fmtDate, fmtDT, api, post, ApiError, META, user, setUser, toast, errMsg, route, go, replace, render, mount, loadingPage, errorPage, notFound, requireLogin, requireRole, Logo, Img, Ph, GenderBadge, ProBadge, Verified, KindBadge, Slots, Status, Nav, bindNav, Footer, ListingCard, PayMethods, Price, PromoTag, Prog, chips, mkField, captureFields, requireFields, confirmPayment, Uploader, Lightbox, refreshCounts, boot };
+  return { setTitle, switchMode, FeeTxt, FeeUntil, baseMap, $app, fmt, esc, icon, AMENITY_ICONS, Rail, bindRails, todayPlus, fmtDate, fmtDT, api, post, ApiError, META, user, setUser, toast, errMsg, route, go, replace, render, mount, loadingPage, errorPage, notFound, requireLogin, requireRole, Logo, Img, Ph, GenderBadge, ProBadge, Verified, KindBadge, Slots, Status, Nav, bindNav, Footer, ListingCard, PayMethods, Price, PromoTag, Prog, chips, mkField, captureFields, requireFields, confirmPayment, Uploader, Lightbox, refreshCounts, boot };
 })();

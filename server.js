@@ -158,7 +158,11 @@ const server = http
     if (url.pathname === '/control' || url.pathname === '/control/') return send(res, 200, fs.readFileSync(path.join(CONTROL_DIR, 'index.html')), MIME['.html'], { 'X-Robots-Tag': 'noindex, nofollow', 'X-Frame-Options': 'DENY' });
     if (url.pathname.startsWith('/control/')) return serveFile(res, CONTROL_DIR, url.pathname.slice('/control'.length));
     if (url.pathname === '/favicon.ico') return serveFile(res, PUBLIC, '/static/favicon.svg');
-    send(res, 200, fs.readFileSync(path.join(PUBLIC, 'index.html')), MIME['.html']);
+    // search engines: robots, sitemap, and every page served with its own title / description / structured data
+    const SEO = require('./lib/seo');
+    if (url.pathname === '/robots.txt') return send(res, 200, SEO.robots(), 'text/plain; charset=utf-8');
+    if (url.pathname === '/sitemap.xml') return send(res, 200, SEO.sitemap(), 'application/xml; charset=utf-8');
+    send(res, 200, SEO.render(fs.readFileSync(path.join(PUBLIC, 'index.html'), 'utf8'), url.pathname, url.searchParams), MIME['.html']);
   })
   .listen(PORT, HOST, () => console.log(`ShareRent running on http://${HOST}:${PORT}`));
 
