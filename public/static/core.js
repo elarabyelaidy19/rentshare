@@ -414,6 +414,7 @@ window.RS = (() => {
   const Price = (now, list, unit = 'ريال') => (META.promo && META.promo.active && list && list > now) ? `<span class="was">${fmt(list)}</span><b>${fmt(now)}</b> ${unit}` : `<b>${fmt(now)}</b> ${unit}`;
   // a fee from the live prices (set in the control panel): base price struck through during the launch, «مجاناً» when free
   const FeeTxt = (k, unit = 'ر.س') => { const F = META.fees || {}; const now = +F[k] || 0, list = +F[k + '_list'] || 0; const cur = now === 0 ? 'مجاناً' : `${fmt(now)} ${unit}`; return list > now ? `<s class="was">${fmt(list)}</s> <b>${cur}</b>` : `<b>${cur}</b>`; };
+  const feePlain = (k) => { const v = +((META.fees || {})[k]) || 0; return v ? `${fmt(v)} ر.س` : 'مجاناً'; };
   const FeeUntil = (k) => { const d = (META.fees || {})[k + '_until']; return d ? `حتى ${fmtDate(d)}` : ''; };
   const PromoTag = (now, list) => (META.promo && META.promo.active && list && list > now) ? `<span class="promo-tag">خصم ${fmt(Math.round((1 - now / list) * 100))}٪ · ${esc(META.promo.label)}</span>` : '';
   const Prog = (steps, step) => `<ol class="prog" id="post-progress">${steps.map((s, i) => `<li class="${i <= step ? 'on' : ''}"><span>${fmt(i + 1)}</span>${s}</li>`).join('')}</ol>`;
@@ -507,5 +508,5 @@ window.RS = (() => {
   };
 
   document.addEventListener('click', (e) => { const m = e.target.closest('[data-mode]'); if (!m || !user()) return; e.preventDefault(); switchMode(m.dataset.mode, m.getAttribute('href')); });
-  return { setTitle, switchMode, FeeTxt, FeeUntil, baseMap, $app, fmt, esc, icon, AMENITY_ICONS, Rail, bindRails, todayPlus, fmtDate, fmtDT, api, post, ApiError, META, user, setUser, toast, errMsg, route, go, replace, render, mount, loadingPage, errorPage, notFound, requireLogin, requireRole, Logo, Img, Ph, GenderBadge, ProBadge, Verified, KindBadge, Slots, Status, Nav, bindNav, Footer, ListingCard, PayMethods, Price, PromoTag, Prog, chips, mkField, captureFields, requireFields, confirmPayment, Uploader, Lightbox, refreshCounts, boot };
+  return { feePlain, setTitle, switchMode, FeeTxt, FeeUntil, baseMap, $app, fmt, esc, icon, AMENITY_ICONS, Rail, bindRails, todayPlus, fmtDate, fmtDT, api, post, ApiError, META, user, setUser, toast, errMsg, route, go, replace, render, mount, loadingPage, errorPage, notFound, requireLogin, requireRole, Logo, Img, Ph, GenderBadge, ProBadge, Verified, KindBadge, Slots, Status, Nav, bindNav, Footer, ListingCard, PayMethods, Price, PromoTag, Prog, chips, mkField, captureFields, requireFields, confirmPayment, Uploader, Lightbox, refreshCounts, boot };
 })();
