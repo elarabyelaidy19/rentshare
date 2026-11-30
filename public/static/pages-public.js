@@ -392,6 +392,7 @@
       ${u ? `<div class="book-after">${RS.ReportLink('listing', l.id, 'الإبلاغ عن هذا الإعلان')}</div>` : ''}</aside>`;
     const sticky = l.is_full || own ? '' : `<div class="sticky-cta" id="sticky-cta"><div><b id="sticky-price">${l.price_from ? 'من ' : ''}${fmt(l.price)} ر.س</b><small>شهرياً${isApt ? ' للفرد' : ''} · عمولة ${fmt(META.fees.commission)} ر.س</small></div><a class="btn brand" id="sticky-book" href="/book/${l.id}">${isApt ? 'انضم كشريك' : 'احجز'}</a></div>`;
 
+    RS.setTitle(`${isApt ? 'شقة مشتركة' : l.room + ' للإيجار'} في ${l.area}، ${l.city} — ${fmt(l.price)} ريال شهرياً`);
     mount(Nav('detail') + `
     <main class="wrap pdp" id="listing-detail">
       <a class="back-link" href="/browse?g=${l.g}${isApt ? '&kind=apartment' : ''}">${icon('chevron-right', 16)}رجوع للنتائج</a>
