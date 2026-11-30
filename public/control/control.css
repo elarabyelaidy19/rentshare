@@ -178,3 +178,5 @@ table.rep td{vertical-align:top}
 .pay-banner.warn{background:#fff6e0;border:1px solid #f0d58c;color:#6b4d00}
 .ip-line{font-weight:600;margin-bottom:6px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .ip-line code{background:#fff;border:1px solid currentColor;border-radius:6px;padding:2px 8px;font-size:15px;user-select:all}
+.pay-setup{margin-bottom:16px}.pay-setup h3{margin:0 0 4px}
+.pay-setup .ip-line code{background:#f4f6f5;border:1px solid var(--line)}
