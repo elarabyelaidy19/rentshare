@@ -187,7 +187,7 @@
         <div class="two"><div class="fld"><label for="f-avail">متاحة من</label><input id="f-avail" data-f="availableFrom" type="date" min="${todayPlus(0)}" value="${esc(st.availableFrom)}"></div>
           <div class="fld"><label for="f-min">أقل مدة سكن</label><select id="f-min" data-f="minMonths"><option value="">بدون حد أدنى</option>${[3, 6, 12].map((m) => `<option value="${m}" ${String(st.minMonths) === String(m) ? 'selected' : ''}>${m === 12 ? 'سنة' : fmt(m) + ' أشهر'}</option>`).join('')}</select></div></div>
         <div class="fld"><label>الفواتير المشمولة في الإيجار</label>${chips(META.bills || [], st.bills, 'bills')}</div></details>
-      ${covered ? `<div class="match-box"><div class="match-head"><span>رسوم الإعلان</span><b>مشمول في اشتراكك</b></div><p class="fine">اشتراكك الحالي يغطي هذا الإعلان.</p></div>` : `
+      ${META.fees.payments_paused && !covered ? `<div class="launch-note">${icon('tag', 16)}<span><b>النشر مجاني حالياً</b> — إعلانك يوصل لفريق المنصة للمراجعة، وينتشر أول ما نوافق عليه (عادةً خلال ساعات). يوصلك إشعار وإيميل.</span></div>` : covered ? `<div class="match-box"><div class="match-head"><span>رسوم الإعلان</span><b>مشمول في اشتراكك</b></div><p class="fine">اشتراكك الحالي يغطي هذا الإعلان.</p></div>` : `
       <div class="fld"><label>اختر الباقة</label>
       <div class="pkg-pick">
         <button type="button" class="pkg ${!st.feature ? 'on' : ''}" data-pkg="basic"><span class="radio"></span><span class="pkg-b"><b>باقة عرض الإعلان</b><span class="pkg-p">${META.fees.listing === 0 ? 'مجاناً' : fmt(META.fees.listing)} <small>${META.fees.listing_list > META.fees.listing ? `<s>${fmt(META.fees.listing_list)}</s> ` : ''}${META.fees.listing === 0 ? '' : 'ريال '}/ ${fmt(META.fees.listing_days)} يوم${META.fees.listing_until ? ' · ' + RS.FeeUntil('listing') : ''}</small></span>
@@ -200,8 +200,8 @@
     const total = () => META.fees.listing + (st.feature ? META.fees.featured : 0);
 
     const Success = () => { const s = st.result.status; return `<main class="wrap post"><div class="success wide"><div class="ok-dot">${icon('check', 30)}</div>
-      <h1>${s === 'active' ? (st.result.with_featured ? 'تم نشر إعلانك مميّزاً!' : 'تم نشر إعلانك!') : s === 'pending_review' ? 'إعلانك وصل للمراجعة' : s === 'awaiting_payment' ? 'باقي الدفع' : 'تم حفظ الإعلان كمسودة'}</h1>
-      <p>${s === 'active' ? `إعلانك ظاهر الآن للمستأجرين${st.result.with_featured ? ` ومميّز أول ${fmt(META.fees.featured_days)} أيام` : ''}. فريق المنصة يراجعه خلال وقت قصير. لما يوصلك طلب حجز أكّد إن الغرفة متاحة ووافق — بعدها المستأجر يدفع العمولة وتنفتح المحادثة بينكم.` : s === 'awaiting_payment' ? (total() ? `باقي الدفع: ادفع ${fmt(total())} ر.س وينتشر إعلانك مباشرة.` : 'باقي خطوة: اضغط «انشر مجاناً» وينتشر إعلانك مباشرة.') : 'تقدر تنشره من لوحة المالك متى ما جهزت.'}</p>
+      <h1>${s === 'active' ? (st.result.with_featured ? 'تم نشر إعلانك مميّزاً!' : 'تم نشر إعلانك!') : s === 'pending_review' ? 'إعلانك وصل للمراجعة ✓' : s === 'awaiting_payment' ? 'باقي الدفع' : 'تم حفظ الإعلان كمسودة'}</h1>
+      <p>${s === 'pending_review' ? 'فريق المنصة بيراجع الإعلان وينشره أول ما يوافق — عادةً خلال ساعات. يوصلك إشعار وإيميل، وتقدر تتابع حالته من «الإعلانات» في لوحة المالك.' : s === 'active' ? `إعلانك ظاهر الآن للمستأجرين${st.result.with_featured ? ` ومميّز أول ${fmt(META.fees.featured_days)} أيام` : ''}. فريق المنصة يراجعه خلال وقت قصير. لما يوصلك طلب حجز أكّد إن الغرفة متاحة ووافق — بعدها المستأجر يدفع العمولة وتنفتح المحادثة بينكم.` : s === 'awaiting_payment' ? (total() ? `باقي الدفع: ادفع ${fmt(total())} ر.س وينتشر إعلانك مباشرة.` : 'باقي خطوة: اضغط «انشر مجاناً» وينتشر إعلانك مباشرة.') : 'تقدر تنشره من لوحة المالك متى ما جهزت.'}</p>
       <div class="row">${s === 'awaiting_payment' ? `<button type="button" class="btn" data-pay-listing="${st.result.id}" data-featured="${st.feature ? 1 : 0}">${total() ? `ادفع ${fmt(total())} ريال وانشر` : 'انشر مجاناً'}</button>` : ''}<a class="btn ${s === 'awaiting_payment' ? 'ghost' : ''}" href="/dashboard/listings">لوحة المالك</a>${s === 'active' ? `<a class="btn ghost" href="/listing/${st.result.id}">عرض الإعلان</a>` : ''}</div></div></main>`; };
 
     const Summary = () => { const un = unit(); const rent = st.kind === 'room' ? +st.roomRent || (un && (un.rooms.find((x) => x.id === st.roomId) || {}).share) : +st.totalRent || (un && un.total_rent); return `<aside class="summary" id="post-summary"><span class="eyebrow">ملخص</span><h3>${st.kind === 'apartment' ? 'شقة كاملة مع شركاء' : 'غرفة في شقة'}</h3>
@@ -218,7 +218,7 @@
       if (st.step === 4) { mount(Nav('post') + Success() + Footer()); bindNav(); window.scrollTo(0, 0); return; }
       const saved = st.unitId && !st.pickExisting && st.step < 2 ? `<div class="alert info">${icon('check-circle', 18)}<span>تم حفظ الشقة. أي تعديل على بياناتها تسويه من لوحة المالك ← الوحدات والغرف.</span></div>` : '';
       const body = saved + [stepWhatWhere, stepDetails, stepMedia, stepPublish][st.step]();
-      const nextLabel = st.step === 3 ? (st.busy ? 'جارٍ الإرسال…' : coveredBySub(need()) ? 'انشر الإعلان' : (total() ? `ادفع ${fmt(total())} ريال وانشر` : 'انشر مجاناً')) : st.step === 1 && !st.unitId ? (st.busy ? 'جارٍ الحفظ…' : 'احفظ وكمّل للصور') : 'التالي';
+      const nextLabel = st.step === 3 ? (st.busy ? 'جارٍ الإرسال…' : coveredBySub(need()) ? 'انشر الإعلان' : (META.fees.payments_paused ? 'أرسل الإعلان للمراجعة' : total() ? `ادفع ${fmt(total())} ريال وانشر` : 'انشر مجاناً')) : st.step === 1 && !st.unitId ? (st.busy ? 'جارٍ الحفظ…' : 'احفظ وكمّل للصور') : 'التالي';
       mount(Nav('post') + `
       <main class="wrap post" id="post-page">
         <div class="post-head"><div><span class="eyebrow">للملاك</span><h1>اعرض غرفتك أو شقتك</h1></div>${Prog(STEPS, st.step)}</div>

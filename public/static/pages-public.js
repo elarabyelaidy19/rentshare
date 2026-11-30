@@ -508,7 +508,7 @@
         <ol class="timeline flow-steps">
           <li class="now"><span class="tdot">١</span><div><b>ترسل طلب الحجز — مجاناً</b><span>بدون أي دفع الحين.</span></div></li>
           <li><span class="tdot">٢</span><div><b>المؤجر يأكد إن الغرفة متاحة ويوافق</b><span>خلال ${fmt(META.fees.approvalHours)} ساعة، ويوصلك إشعار.</span></div></li>
-          <li><span class="tdot">٣</span><div><b>تدفع عمولة الحجز ${Price(META.fees.commission, META.fees.commission_list, 'ر.س')}</b><span>خلال ${fmt(META.fees.payHours || 24)} ساعة من الموافقة — الغرفة محجوزة لك فيها.</span></div></li>
+          ${META.fees.commission === 0 ? `<li><span class="tdot">٣</span><div><b>عمولة الحجز مجانية حالياً</b><span>أول ما يوافق المؤجر يتأكد حجزك على طول.</span></div></li>` : `<li><span class="tdot">٣</span><div><b>تدفع عمولة الحجز ${Price(META.fees.commission, META.fees.commission_list, 'ر.س')}</b><span>خلال ${fmt(META.fees.payHours || 24)} ساعة من الموافقة — الغرفة محجوزة لك فيها.</span></div></li>`}
           <li><span class="tdot">٤</span><div><b>تنفتح المحادثة مع المؤجر</b><span>تتبادلون أرقام التواصل وتتفقون على الاستلام. حصّتك ${fmt(share())} ر.س/شهر تدفعها للمؤجر مباشرة.</span></div></li>
         </ol>
         <div class="inline-note">${icon('lock', 18)}<span>قبل الدفع ما فيه محادثة ولا تبادل أرقام بأي شكل — هذا يحميك ويحمي المؤجر.</span></div>`;
@@ -520,7 +520,7 @@
         <ol class="timeline">
           <li class="done"><span class="tdot">${icon('check', 14)}</span><div><b>أرسلت طلب الحجز</b><span>${esc(isApt ? (room() || {}).name || '' : l.room)} · ${esc(l.area)}، ${esc(l.city)} · الانتقال ${fmtDate(st.fields.moveDate)}${st.duration ? ' · ' + durLabel() : ''}</span></div></li>
           <li class="now"><span class="tdot">٢</span><div><b>بانتظار تأكيد المؤجر إن الغرفة متاحة</b><span>${esc(l.host)} يشوف بياناتك ونسبة تطابقك ${fmt(res.match_pct != null ? res.match_pct : pct())}٪ ويرد ${res.owner_deadline ? 'قبل ' + fmtDT(res.owner_deadline) : 'خلال ' + fmt(META.fees.approvalHours) + ' ساعة'}.</span></div></li>
-          <li><span class="tdot">٣</span><div><b>تدفع العمولة ${fmt(META.fees.commission)} ر.س</b><span>يوصلك إشعار بالدفع أول ما يوافق — عندك ${fmt(META.fees.payHours || 24)} ساعة.</span></div></li>
+          ${META.fees.commission === 0 ? `<li><span class="tdot">٣</span><div><b>يتأكد الحجز أول ما يوافق</b><span>العمولة مجانية حالياً — يوصلك إشعار.</span></div></li>` : `<li><span class="tdot">٣</span><div><b>تدفع العمولة ${fmt(META.fees.commission)} ر.س</b><span>يوصلك إشعار بالدفع أول ما يوافق — عندك ${fmt(META.fees.payHours || 24)} ساعة.</span></div></li>`}
           <li><span class="tdot">٤</span><div><b>تنفتح المحادثة مع المؤجر</b><span>تتبادلون أرقام التواصل وتتفقون على الاستلام، وتدفع حصّتك ${fmt(res.share)} ر.س للمؤجر مباشرة.</span></div></li>
         </ol>
         <div class="row"><a class="btn" href="/booking/${esc(res.ref)}">متابعة الطلب</a>${u ? `<a class="btn ghost" href="/my/bookings">حجوزاتي</a>` : `<a class="btn ghost" href="/register?next=/my/bookings">أنشئ حساباً لحفظ الطلب</a>`}</div>

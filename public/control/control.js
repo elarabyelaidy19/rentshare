@@ -355,12 +355,21 @@
     const le = pay.last_error;
     const errBanner = le ? `<div class="pay-banner bad">${ipLine}<b>آخر محاولة دفع فشلت (${esc(dstr(le.at))} · ${fmt(le.amount)} ريال)</b><span dir="auto">رد ${esc(le.provider === 'moyasar' ? 'Moyasar' : le.provider || 'البوابة')}: «${esc(le.message)}»${le.status ? ` (HTTP ${esc(le.status)})` : ''}</span><span>${/ip|forbidden|not allowed|unauthori|403|401/i.test(le.message + ' ' + le.status) ? 'غالباً عنوان IP بتاع السيرفر مش مضاف في Moyasar ← عناوين IP المسموحة (أو المفتاح غلط).' : /amount|minimum/i.test(le.message) ? 'المبلغ أقل من الحد الأدنى اللي البوابة بتقبله — جرّب مبلغ أكبر.' : ''}</span></div>` : '';
     const payBanner = pay.mode === 'live' ? errBanner : `<div class="pay-banner ${pay.mode === 'test' ? 'warn' : 'bad'}">${ipLine}<b>${pay.mode === 'test' ? 'الدفع في وضع الاختبار' : pay.mode === 'off' ? 'الدفع متوقف — بوابة الدفع مش مربوطة' : 'الدفع في الوضع التجريبي الداخلي'}</b><span>${pay.mode === 'test' ? 'المفتاح الحالي تجريبي (sk_test_) — ما يُخصم أي مبلغ حقيقي. حط المفتاح السري الحقيقي (sk_live_) في إعدادات السيرفر.' : (pay.issues || []).map(esc).join(' · ') || 'أضف MOYASAR_SECRET_KEY في إعدادات السيرفر.'}</span></div>`;
+    const paused = !!(S.data.fees && S.data.fees.payments_paused);
+    const pausedBanner = paused ? `<div class="pay-banner info"><b>الدفع موقوف مؤقتاً</b><span>النشر مجاني والإعلانات الجديدة بتستنى موافقتك في «الموافقات»، وعمولة الحجز مجانية (المحادثة تنفتح أول ما المؤجر يوافق). شغّل الدفع من «الأسعار» لما Moyasar يتفعّل.</span></div>` : '';
     const body = S.tab === 'appr' ? renderApprovals() : S.tab === 'leads' ? renderLeads() : S.tab === 'listings' ? renderListings() : S.tab === 'acc' ? renderAccounts() : S.tab === 'rev' ? renderReviews() : S.tab === 'pay' ? renderPayments() : S.tab === 'price' ? renderPricing() : renderOverview();
     const focusF = document.activeElement && document.activeElement.dataset ? document.activeElement.dataset.f : null;
-    $('#app').innerHTML = `<header class="ctlbar"><div class="in"><div class="row"><div class="logo"><span class="dot"></span>لوحة التحكم</div><span class="small">${new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</span></div>
-      <nav class="tabs" role="tablist">${tabs.map((t) => `<button role="tab" class="${S.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}">${t[1]}${t[2] ? `<span class="cnt">${fmt(t[2])}</span>` : ''}</button>`).join('')}</nav>
-      <div class="row"><span class="small" dir="ltr">${esc(S.me.email || '')}</span><button class="ghost sm" data-act="logout">خروج</button></div></div></header>
-      <main class="wrap">${payBanner}${body}<p class="foot">اللوحة دي خاصة بيك: الدخول بإيميل وكلمة مرور من إعدادات الخادم ومنفصل عن حسابات الموقع. آخر تحديث للبيانات ${new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}.</p></main>${renderDrawer()}`;
+    const cur = tabs.find((t) => t[0] === S.tab) || tabs[0];
+    $('#app').innerHTML = `<div class="shell ${S.menuOpen ? 'menu-open' : ''}">
+      <aside class="side" aria-label="أقسام اللوحة">
+        <div class="side-head"><div class="logo"><span class="dot"></span>لوحة التحكم</div><span class="small">${new Date().toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long' })}</span></div>
+        <nav class="side-nav" role="tablist">${tabs.map((t) => `<button role="tab" aria-selected="${S.tab === t[0]}" class="${S.tab === t[0] ? 'on' : ''}" data-tab="${t[0]}"><span>${t[1]}</span>${t[2] ? `<span class="cnt">${fmt(t[2])}</span>` : ''}</button>`).join('')}</nav>
+        <div class="side-foot"><span class="small" dir="ltr">${esc(S.me.email || '')}</span><button class="ghost sm" data-act="logout">خروج</button></div>
+      </aside>
+      <div class="side-bd" data-act="menuClose"></div>
+      <div class="main-col">
+      <header class="mbar"><button class="ghost sm menu-btn" data-act="menuToggle" aria-label="القائمة">☰</button><b>${esc(cur[1])}</b><span class="small"></span></header>
+      <main class="wrap">${paused ? pausedBanner : payBanner}${body}<p class="foot">اللوحة دي خاصة بيك: الدخول بإيميل وكلمة مرور من إعدادات الخادم ومنفصل عن حسابات الموقع. آخر تحديث للبيانات ${new Date().toLocaleTimeString('ar-EG', { hour: 'numeric', minute: '2-digit' })}.</p></main></div></div>${renderDrawer()}`;
     if (focusF) { const el = $(`[data-f="${focusF}"]`); if (el) { el.focus(); if (el.setSelectionRange && el.value) el.setSelectionRange(el.value.length, el.value.length); } }
     if (S.tab === 'ov') requestAnimationFrame(afterOverview);
   };
@@ -423,6 +432,7 @@
     };
     return `<div class="sh"><div><h2>الأسعار</h2><p>غيّر أي سعر هنا ويتطبّق على الموقع خلال دقيقة — بدون Deploy. سعر الإطلاق يشتغل لحد تاريخ نهايته، وبعدها يرجع السعر الأساسي تلقائي.</p></div></div>
       <form id="pricing-form" class="price-form">
+        <label class="panel pause-box"><input type="checkbox" name="payments_paused" ${p.payments_paused ? 'checked' : ''}><span><b>إيقاف الدفع مؤقتاً</b><small>لحد ما بوابة الدفع تتفعّل رسمياً: نشر الإعلانات مجاني والإعلان الجديد يستنى موافقتك في «الموافقات»، وعمولة الحجز مجانية (المحادثة تنفتح أول ما المؤجر يوافق)، والإعلان المميّز يختفي. الأسعار اللي تحت بترجع تشتغل أول ما تشيل العلامة.</small></span></label>
         ${feeBox('listing', 'رسوم نشر الإعلان (المؤجر)', 'يدفعها المؤجر وقت رفع الإعلان. لو سعرها صفر، الإعلان ينتشر مجاناً من غير صفحة دفع.', live.listing, live.listing_list, live.listing_until)}
         ${feeBox('commission', 'عمولة الحجز (المستأجر)', 'يدفعها المستأجر بعد موافقة المؤجر، وبعدها تنفتح المحادثة.', live.commission, live.commission_list, live.commission_until)}
         ${feeBox('featured', 'إضافة الإعلان المميّز', 'إضافة اختيارية مع باقة الإعلان.', live.featured, live.featured_list, live.featured_until)}
@@ -440,8 +450,9 @@
     e.preventDefault();
     const fd = new FormData(e.target), body = { listing: {}, commission: {}, featured: {} };
     for (const [k, v] of fd.entries()) { const [a, b] = k.split('.'); if (b) body[a][b] = v; else body[a] = v; }
+    body.payments_paused = !!e.target.querySelector('[name=payments_paused]').checked;
     const btn = e.target.querySelector('[type=submit]'); btn.disabled = true;
-    try { S.pricing = await api('/api/control/pricing', { method: 'POST', body }); S.data.fees = S.pricing.live; render(); toast('اتحفظت الأسعار — هتظهر على الموقع خلال دقيقة'); }
+    try { S.pricing = await api('/api/control/pricing', { method: 'POST', body }); S.data.fees = S.pricing.live; await load(); toast('اتحفظت الأسعار — هتظهر على الموقع خلال دقيقة'); }
     catch (err) { toast(err.message, 1); btn.disabled = false; }
   });
 
@@ -465,7 +476,7 @@
     if (t.dataset.act === 'closeDrawerBg') { if (e.target === t) { S.drawer = null; render(); } return; }
     if (t.tagName === 'A' && !t.dataset.openLead && !t.dataset.openListing) return;
     e.preventDefault();
-    if (t.dataset.tab) { S.tab = t.dataset.tab; S.drawer = null; S.rejecting = null; render(); window.scrollTo(0, 0); if (S.tab === 'price') loadPricing(); return; }
+    if (t.dataset.tab) { S.menuOpen = false; S.tab = t.dataset.tab; S.drawer = null; S.rejecting = null; render(); window.scrollTo(0, 0); if (S.tab === 'price') loadPricing(); return; }
     if (t.dataset.range) { S.range = t.dataset.range === 'all' ? 'all' : +t.dataset.range; render(); return; }
     if (t.dataset.lview) { S.lview = t.dataset.lview; render(); return; }
     const fromReport = S.drawer && S.drawer.type === 'report' ? S.drawer : null;
@@ -503,6 +514,8 @@
       case 'republish': if (!confirm('ترجّع الغرفة متاحة وتعيد نشر الإعلان بنفس التفاصيل؟')) break; act(async () => { const r = await api(`/api/control/listings/${id}/republish`, { method: 'POST', body: {} }); S.drawer = { type: 'listing', id: r.id }; }, 'اتعاد نشر الإعلان'); break;
       case 'serverIp': S.ipBusy = true; render(); api('/api/control/server-ip').then((r) => { S.serverIp = r.ips; }).catch((err) => toast(err.message, 1)).finally(() => { S.ipBusy = false; render(); }); break;
       case 'closeDrawer': S.drawer = null; render(); break;
+      case 'menuToggle': S.menuOpen = !S.menuOpen; render(); break;
+      case 'menuClose': S.menuOpen = false; render(); break;
       case 'drawerBack': S.drawer = S.drawer && S.drawer.back; render(); break;
       case 'reportCsv': { const r = report(S.drawer.key); download('report', r.csvHead || r.head, r.rows.map((x) => x.csv || [])); break; }
       case 'saveNote': setLead(t.dataset.key, { note: ($('#leadNote') || {}).value || '' }); break;
