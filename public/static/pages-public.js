@@ -654,6 +654,7 @@
         <div class="fld-group">
           <div class="fld"><label for="r-name">الاسم الأول</label><input id="r-name" name="name" autocomplete="given-name" required></div>
           <div class="fld"><label for="r-email">البريد الإلكتروني</label><input id="r-email" name="email" type="email" dir="ltr" autocomplete="email" required></div>
+          <div class="fld"><label for="r-phone">رقم الجوال <span class="muted">(ما يظهر لأي أحد)</span></label><input id="r-phone" name="phone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel" placeholder="05xxxxxxxx" required></div>
           <div class="fld"><label for="r-pass">كلمة المرور (٨ أحرف على الأقل)</label><input id="r-pass" name="password" type="password" dir="ltr" autocomplete="new-password" minlength="8" required></div>
         </div>
         <div id="reg-err"></div>
@@ -665,9 +666,9 @@
       document.getElementById('role-pick').addEventListener('click', (e) => { const b = e.target.closest('[data-role]'); if (b) { st.role = b.dataset.role; paint(); } });
       document.getElementById('reg-gender').addEventListener('click', (e) => { const b = e.target.closest('[data-g]'); if (b) { st.gender = b.dataset.g; f.querySelectorAll('#reg-gender button').forEach((x) => x.classList.toggle('on', x === b)); } });
       f.addEventListener('submit', async (e) => {
-        e.preventDefault(); if (!requireFields(['name', 'email', 'password'], 'reg-form')) return;
+        e.preventDefault(); if (!requireFields(['name', 'email', 'phone', 'password'], 'reg-form')) return;
         const btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = 'جارٍ الإنشاء…';
-        try { const { user: u, existing } = await post('/api/auth/register', { name: f.elements.name.value, email: f.elements.email.value, password: f.elements.password.value, role: st.role, gender: st.gender, age: f.elements.age ? Number(f.elements.age.value) || undefined : undefined, job: f.elements.job ? f.elements.job.value : undefined, accept_terms: true, ref: r.q.get('ref') || undefined }); setUser(u); toast(existing ? `عندك حساب بنفس الإيميل — دخلناك عليه في ${u.role === 'owner' ? 'وضع المؤجر' : 'وضع المستأجر'}` : 'تم إنشاء حسابك', 'ok'); const nx = r.q.get('next') || (u.role === 'owner' ? (existing ? '/dashboard' : '/plans?welcome=1') : '/'); go(META.mail_enabled && !u.email_verified_at ? '/verify?next=' + encodeURIComponent(nx) : nx); }
+        try { const { user: u, existing } = await post('/api/auth/register', { name: f.elements.name.value, email: f.elements.email.value, phone: f.elements.phone.value, password: f.elements.password.value, role: st.role, gender: st.gender, age: f.elements.age ? Number(f.elements.age.value) || undefined : undefined, job: f.elements.job ? f.elements.job.value : undefined, accept_terms: true, ref: r.q.get('ref') || undefined }); setUser(u); toast(existing ? `عندك حساب بنفس الإيميل — دخلناك عليه في ${u.role === 'owner' ? 'وضع المؤجر' : 'وضع المستأجر'}` : 'تم إنشاء حسابك', 'ok'); const nx = r.q.get('next') || (u.role === 'owner' ? (existing ? '/dashboard' : '/plans?welcome=1') : '/'); go(META.mail_enabled && !u.email_verified_at ? '/verify?next=' + encodeURIComponent(nx) : nx); }
         catch (err) {
           // the email already has an account: same account works for renting and hosting — just sign in
           const exists = err.data && err.data.error === 'exists';

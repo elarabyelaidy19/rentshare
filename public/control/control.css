@@ -207,3 +207,7 @@ table.rep td{vertical-align:top}
   .mbar b{font-size:17px}.menu-btn{font-size:18px;line-height:1;padding:6px 10px;color:var(--ink);border-color:#ddd}
 }
 @media (prefers-reduced-motion:reduce){.side{transition:none}}
+.seg-f{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.seg-f button{background:#fff;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:8px 16px;font-weight:600}
+.seg-f button span{color:var(--muted);font-weight:500;margin-inline-start:4px}
+.seg-f button.on{background:var(--navy);border-color:var(--navy);color:#fff}.seg-f button.on span{color:rgba(255,255,255,.8)}
